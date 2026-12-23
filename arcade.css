@@ -118,3 +118,28 @@ footer a:hover{color:var(--tx)}
 @media (max-width:900px){.play-wrap{grid-template-columns:1fr}}
 @media (max-width:600px){.stage{aspect-ratio:auto;height:min(62vh,420px);border-radius:14px}}
 @media (prefers-reduced-motion:reduce){#boot{display:none}.disc img,.ring,.tile{transition:none}}
+
+/* ── The room skin (2026-12-24). The Arcade is a shop on the contentpad.io street: blue tile, black cabinets, pink neon.
+   Flat tile blue and square corners on every page; the home page's room lives in index.html. ── */
+@font-face{font-family:Michroma;src:url(/fonts/michroma.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--bg:#121a55;--glass:#1b2670;--glass2:#24308a;--line:rgba(185,192,245,.26);--line2:rgba(200,207,255,.5);--tx:#fff;--dim:#c3c9f7;--mute:#a3acec;--blue:#ff6fd0;--ice:#ff9be0;--pink:#ff6fd0;--r:0px}
+html,body{font-family:"Instrument Sans",Inter,system-ui,sans-serif}html{background:#121a55}
+.sky{background:#121a55}.sky:after,.scan,#dust{display:none}
+.chrome{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none}
+.disp{text-transform:none;letter-spacing:-.04em}
+.bar{background:#0c1240;backdrop-filter:none;-webkit-backdrop-filter:none}.logo img{box-shadow:none}.logo .arc{letter-spacing:-.02em}
+.nav a{border-radius:0;font:600 16px/1.2 "Instrument Sans",sans-serif;letter-spacing:0;text-transform:none}.nav a.on,.nav a:hover{background:none;border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.clock{display:none}
+.btn{border-radius:0;font:600 16px/1.2 "Instrument Sans",sans-serif;letter-spacing:0;text-transform:none;background:none;border:2px solid #fff;padding:13px 22px}
+.btn.ghost{background:none}.btn:hover{background:#fff;color:#0c1240}.btn.play{background:#ff6fd0;border-color:#ff6fd0;color:#1b0520;box-shadow:none;text-shadow:none}.btn.play:hover{background:#fff;border-color:#fff;filter:none;transform:none}
+.tile,.card,.mem,.ring,.stage,.disc{border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}.tile,.card,.mem{border:0}.stage{border:0;box-shadow:0 0 0 10px #05071c}
+.tile:hover{transform:none;box-shadow:none;outline:3px solid #ff6fd0}.tile .art:after,.disc:after{display:none}
+.chip{border:0;border-radius:0;background:#0c1240;color:#c3c9f7;font:600 14px/1.3 "Instrument Sans",sans-serif;letter-spacing:0;text-transform:none}.chip.r{background:#ff6fd0;color:#1b0520}
+.badge{border:0;border-radius:0;font:700 13px/1.2 "Instrument Sans",sans-serif;letter-spacing:0;text-transform:none;background:#0c1240}.badge.new{background:#ffe14d;color:#1b0520}.badge.r{background:#ff6fd0;color:#1b0520}
+.card h4,.mem h4,.sec h2{letter-spacing:-.03em;text-transform:none;color:#fff}.card h4{font-size:17px}.sec h2{font-size:clamp(22px,2.4vw,32px);letter-spacing:-.05em}.card p,.keys{font-size:16px}.keys kbd{border-radius:0;background:#0c1240;font-size:14px}
+.score b{text-shadow:none}.stagebar h1{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.05em}
+footer{background:#0c1240;color:#a3acec;font-size:15px;letter-spacing:0;border:0}
+.acct-chip{border-radius:0!important;background:none!important;border:2px solid #fff!important;font:600 15px/1.2 "Instrument Sans",sans-serif!important;letter-spacing:0!important;text-transform:none!important;padding:9px 14px!important}.acct-chip:hover{background:#fff!important;color:#0c1240!important;box-shadow:none!important}
+#acct .box{border-radius:0!important;background:#1b2670!important;box-shadow:none!important}#acct h3{letter-spacing:-.04em!important;text-transform:none!important}#acct label{letter-spacing:0!important;text-transform:none!important;font-size:15px!important}#acct input[type=email],#acct input[type=text]{border-radius:0!important;background:#0c1240!important}
+.lb li{border-radius:0!important;background:none!important;border-top:1px solid rgba(185,192,245,.26);font-size:16px!important;padding:10px 0!important}.lb li.you{background:#24308a!important;box-shadow:none!important;padding:10px!important}.lb li b{font-size:14px!important}.lb-sel{border-radius:0!important}
