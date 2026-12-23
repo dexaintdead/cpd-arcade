@@ -436,7 +436,7 @@
     function paint() {
       el.innerHTML = '<div class="lb-empty">Loading…</div>';
       call('GET', '/arcade/leaderboard?game=' + encodeURIComponent(game) + (cur ? '&board=' + encodeURIComponent(cur) : '') + '&limit=' + (o.limit || 10)).then(function (j) {
-        if (!j.ok) { el.innerHTML = '<div class="lb-empty">' + (j.error === 'offline' ? 'Leaderboards are switching on soon.' : 'Couldn\'t load the leaderboard.') + '</div>'; return; }
+        if (!j.ok) { if (j.error === 'unknown_game' && o.none) return o.none(); el.innerHTML = '<div class="lb-empty">' + (j.error === 'offline' ? 'Leaderboards are switching on soon.' : 'Couldn\'t load the leaderboard.') + '</div>'; return; }
         cur = j.board;
         var pick = (o.picker && j.boards.length > 1) ? '<select class="lb-sel" aria-label="Leaderboard">' + j.boards.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === cur ? ' selected' : '') + '>' + esc(b.title) + '</option>'; }).join('') + '</select>' : '';
         // time boards (lap records) come back in ms with unit 'time'
