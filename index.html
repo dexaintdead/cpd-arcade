@@ -14,15 +14,15 @@
 <title>ContentPad Arcade — original games, free to play</title>
 <meta name="description" content="The ContentPad Arcade: original browser games made in ContentPad's own studio. Free to play on desktop, phone or with a controller, with leaderboards.">
 <link rel="canonical" href="https://arcade.contentpad.io/">
-<!-- Social + answer-engine card (2026-10-05): matches the contentpad.io liquid house style. -->
-<meta name="theme-color" content="#050611">
+<!-- Social + answer-engine card (2026-10-05): the arcade room. New filename each time: share caches key on the URL. -->
+<meta name="theme-color" content="#121a55">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ContentPad Arcade">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="The ContentPad Arcade: original games, made in our own studio.">
 <meta property="og:description" content="Original browser games from ContentPad. Free to play on desktop, phone or with a controller, with leaderboards.">
 <meta property="og:url" content="https://arcade.contentpad.io/">
-<meta property="og:image" content="https://arcade.contentpad.io/og-arcade-1005.jpg">
+<meta property="og:image" content="https://arcade.contentpad.io/og-arcade-1224.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,87 +30,132 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The ContentPad Arcade: original games, made in our own studio.">
 <meta name="twitter:description" content="Original browser games from ContentPad. Free to play on desktop, phone or with a controller, with leaderboards.">
-<meta name="twitter:image" content="https://arcade.contentpad.io/og-arcade-1005.jpg">
+<meta name="twitter:image" content="https://arcade.contentpad.io/og-arcade-1224.jpg">
 <meta name="twitter:image:alt" content="The ContentPad Arcade. Original games, made in our own studio. Free to play.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://arcade.contentpad.io/#website","url":"https://arcade.contentpad.io/","name":"ContentPad Arcade","description":"Original browser games made in ContentPad's own creative studio. Free to play, with controller support and leaderboards.","inLanguage":"en","publisher":{"@type":"Organization","@id":"https://contentpad.io/#org","name":"ContentPad","url":"https://contentpad.io/"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ItemList","@id":"https://arcade.contentpad.io/#games","name":"Games in the ContentPad Arcade","numberOfItems":14,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://arcade.contentpad.io/games/hudson-par3","name":"Hudson Par 3"},{"@type":"ListItem","position":2,"url":"https://arcade.contentpad.io/games/rooftop-buckets","name":"Rooftop Buckets"},{"@type":"ListItem","position":3,"url":"https://arcade.contentpad.io/games/midnight-getaway","name":"YESTERDAYLAND: Midnight Getaway"},{"@type":"ListItem","position":4,"url":"https://arcade.contentpad.io/games/midnight-mart","name":"YESTERDAYLAND: Midnight Mart"},{"@type":"ListItem","position":5,"url":"https://arcade.contentpad.io/games/pregame-leaked","name":"Pregame Papers: Leaked"},{"@type":"ListItem","position":6,"url":"https://arcade.contentpad.io/games/pregame-yearbook","name":"Pregame Papers: The Unhinged Yearbook"},{"@type":"ListItem","position":7,"url":"https://arcade.contentpad.io/games/oak-hill-farm","name":"Oak Hill Farm: Farm Friends"},{"@type":"ListItem","position":8,"url":"https://arcade.contentpad.io/games/night-drive","name":"YESTERDAYLAND: Night Drive"},{"@type":"ListItem","position":9,"url":"https://arcade.contentpad.io/games/toy-tokyo-catcher","name":"Gacha Rush: Toy Tokyo UFO Catcher"},{"@type":"ListItem","position":10,"url":"https://arcade.contentpad.io/games/high-flying","name":"Slappy Tha Bear: High Flying"},{"@type":"ListItem","position":11,"url":"https://arcade.contentpad.io/games/dad-casino","name":"Dex Ain't Dead Casino"},{"@type":"ListItem","position":12,"url":"https://arcade.contentpad.io/games/nightmare-on-46th","name":"Nightmare on 46th Street"},{"@type":"ListItem","position":13,"url":"https://arcade.contentpad.io/games/skyline-dash","name":"Maverick: Skyline Dash"},{"@type":"ListItem","position":14,"url":"https://arcade.contentpad.io/games/tre-and-jada","name":"Tre & Jada"}]},{"@type":"FAQPage","@id":"https://arcade.contentpad.io/#faq","mainEntity":[{"@type":"Question","name":"Is the ContentPad Arcade free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every game is free to play in your web browser at arcade.contentpad.io, with nothing to download. The casino uses play money only."}},{"@type":"Question","name":"Can I play with a controller?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every game works with a standard USB or Bluetooth game controller, and every game also plays with a keyboard. Most play on a phone with touch controls."}},{"@type":"Question","name":"Who makes the games?","acceptedAnswer":{"@type":"Answer","text":"ContentPad Studios, the in-house studio of ContentPad. The art, characters, voices and music are made in ContentPad Studio. Many games are made with partners such as Toy Tokyo, Oak Hill Farm, Harbor NYC, Slapwoods and Pregame Papers."}},{"@type":"Question","name":"Can my brand get a game in the Arcade?","acceptedAnswer":{"@type":"Answer","text":"Yes. ContentPad builds games with brands, shops, venues and creators and puts them in front of everyone in the Arcade. Email support@contentpad.io."}}]}]}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="arcade.css?v=5">
-<style>.lbgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.lbgrid .card h4 small{color:var(--mute);letter-spacing:.1em}
-/* Brand pages: the landing pages that wrap a game (2026-10-07) */
-.bp{position:relative}
-.bp>button{padding:8px 14px;border-radius:999px;color:var(--dim);font:700 13px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:1px solid transparent;background:none;cursor:pointer}
-.bp>button:hover,.bp.open>button{color:#fff;background:rgba(61,107,255,.22);border-color:var(--line2);box-shadow:0 0 16px rgba(61,107,255,.35)}
-.bp .menu{position:absolute;top:calc(100% + 8px);left:0;z-index:40;min-width:340px;display:none;padding:8px;border-radius:14px;background:rgba(6,8,24,.96);border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.6)}
-.bp.open .menu{display:block}
-.bp .menu a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;border:0;box-shadow:none;background:none}
-.bp .menu a:hover,.bp .menu a:focus-visible{background:rgba(61,107,255,.22)}
-.bp .menu img{width:38px;height:38px;border-radius:9px;object-fit:cover;flex:none}
-.bp .menu small{display:block;color:var(--dim);font-weight:600;font-size:12px}
-@media (max-width:560px){.bp .menu{left:auto;right:0;min-width:min(300px,calc(100vw - 24px))}}
-/* account.js hides the header nav on phones; keep the Brand pages button */
-@media (max-width:520px){header.bar .nav{display:flex!important;margin-left:auto}header.bar .nav>a{display:none}.bp>button{padding:7px 10px;font-size:11px;letter-spacing:.04em}}
-.bplist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-.bplist a{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;background:rgba(10,14,40,.6);border:1px solid var(--line);color:#fff;text-decoration:none}
-.bplist a:hover{border-color:var(--line2);box-shadow:0 0 22px rgba(61,107,255,.3)}
-.bplist img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
-.bplist b{display:block;font-size:15px}.bplist small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}
-/* About + FAQ (2026-10-10): static text for people and answer engines */
-.about{display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
-.about .prose p{color:var(--dim);font-size:15.5px;line-height:1.7;margin:0 0 12px}.about .prose a{color:#fff;text-decoration:underline}
-.faq{display:grid;gap:10px}.faq details{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
-.faq summary{cursor:pointer;font-weight:800;color:#fff;font-size:14.5px;line-height:1.4}.faq details p{margin:9px 0 0;color:var(--dim);line-height:1.6;font-size:14.5px}
-@media (max-width:820px){.about{grid-template-columns:1fr}}
+<link rel="preload" as="image" href="/rooms/arcade.webp">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/michroma.woff2" crossorigin>
+<link rel="stylesheet" href="arcade.css?v=6">
+<style>
+@font-face{font-family:"Bodoni Moda";src:url(/fonts/bodoni.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--pad:max(20px,5vw);--night:#0a0f38}
+html{scroll-behavior:smooth}body{background:#121a55;font-size:18px;line-height:1.55;overflow-x:clip}
+a:focus-visible,button:focus-visible{outline:3px solid #ffe14d;outline-offset:4px}
+[id]{scroll-margin-top:60px}
+#cpn{margin-bottom:-36px;background:rgba(5,7,28,.94)!important}#cpn .cpn-brand{display:none!important}#cpn .cpn-cur{border:0!important;padding-left:6px!important}
+h1,h2,h3{font-family:Michroma,sans-serif;font-weight:400;margin:0;letter-spacing:-.055em;text-wrap:balance}
+h2{font-size:clamp(30px,4.5vw,72px);line-height:1.06}h3{letter-spacing:-.045em}p{margin:0;text-wrap:pretty}
+
+/* the room */
+.room{position:relative;height:100svh;min-height:600px;overflow:hidden;background:#070a26}
+.pan{position:absolute;inset:0;overflow:hidden}
+.set{position:absolute;left:50%;top:0;width:2720px;height:1530px;transform-origin:0 0;transform:scale(var(--s,.6)) translateX(-50%);background:url(/rooms/arcade.webp) 0 0/100% 100%}
+.room .bar{position:absolute;z-index:5;left:0;right:0;top:40px;background:none;border:0}.room .bar .wrap{max-width:none;height:auto;padding:0 max(20px,3.4vw);gap:clamp(14px,2vw,30px)}
+.room .logo img{height:28px;border-radius:0}.room .nav{gap:0;margin-left:10px}.room .nav a{padding:8px 11px;color:#fff}.out{margin-left:auto;font-weight:600;font-size:16px;white-space:nowrap}.out:hover{text-decoration:underline;text-underline-offset:5px}.out+.acct-chip{margin-left:0!important}
+.hi{position:absolute;z-index:2;left:0;right:0;top:calc(346px*var(--rs,.6));padding:0 20px;text-align:center;pointer-events:none}
+.hi h1{font-size:clamp(30px,calc(98px*var(--rs,.6)),92px);line-height:1;text-shadow:0 0 34px #0a0c30,0 0 10px #0a0c30}.hi p{margin-top:calc(16px*var(--rs,.6) + 2px);font-weight:600;font-size:clamp(16px,1.3vw,20px);text-shadow:0 0 12px #0a0c30,0 0 4px #0a0c30}
+.cab{position:absolute;z-index:2;cursor:pointer}.cab:focus-visible{outline-width:8px;outline-offset:6px}
+.marq,.crt{position:absolute;pointer-events:none;transition:opacity .35s,filter .35s}
+.marq{width:276px;height:70px;display:grid;place-items:center;text-align:center;font:400 23px/1.12 Michroma,sans-serif;letter-spacing:-.05em;color:#ffd4f3;opacity:.62;overflow:hidden}
+.marq.on{opacity:1;color:#1b0520;background:#ff8fdc;box-shadow:0 0 70px 6px rgba(255,111,208,.6)}
+.crt{left:0;top:0;width:420px;height:284px;transform-origin:0 0;border-radius:22px/26px;overflow:hidden;background:#05060f;filter:brightness(.62) saturate(.8)}
+.crt img{width:100%;height:100%;object-fit:cover}.crt::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.2),transparent 34%),radial-gradient(80% 80% at 50% 50%,transparent 60%,rgba(0,0,0,.5))}
+.crt.on{filter:none;box-shadow:0 0 90px 10px rgba(255,150,226,.55)}
+.empty{display:none}
+.deck{position:absolute;z-index:3;left:0;right:0;bottom:0;margin:0;padding:34px max(20px,3.4vw) clamp(18px,3svh,30px);display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,48px);background:linear-gradient(transparent,rgba(7,10,38,.88) 40%)}
+.step{flex:none;width:56px;height:56px;border:2px solid #fff;background:none;color:#fff;font:400 34px/1 "Instrument Sans",sans-serif;padding:0 0 6px;cursor:pointer}.step:hover{background:#fff;color:#0a0f38}
+.info{width:min(900px,100%);min-width:0;display:grid;grid-template-columns:1fr auto;gap:4px clamp(20px,3vw,44px);align-items:center}
+.info h2{font-size:clamp(20px,2.1vw,32px);line-height:1.12}.info p{grid-column:1;margin:0;font-size:17px;line-height:1.4;color:#d5daff}.info .do{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:20px}.info .do a:last-child{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+
+/* the floor: every game */
+.floor{padding:clamp(64px,8vw,130px) var(--pad)}.floor.dark{background:var(--night)}.floor.pink{background:#ff6fd0;color:#1b0520}.in{max-width:1400px;margin:0 auto}
+.head{display:grid;grid-template-columns:1.3fr 1fr;gap:22px clamp(28px,5vw,80px);align-items:end;margin-bottom:clamp(34px,4vw,62px)}.head p{font-size:clamp(17px,1.4vw,21px)}
+.chipsf{display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:flex-end}.chipsf button{background:none;border:0;border-bottom:3px solid transparent;color:#c3c9f7;font:600 17px/1.2 "Instrument Sans",sans-serif;padding:9px 0;cursor:pointer}.chipsf button:hover{color:#fff}.chipsf button[aria-pressed=true]{color:#fff;border-color:#ff6fd0}
+.games{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(36px,4vw,60px) clamp(18px,2vw,30px)}.game{grid-column:span 2;min-width:0}.games.all .game:nth-child(-n+4){grid-column:span 3}
+.game .art{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;background:#0a0f38;border:clamp(6px,.7vw,10px) solid #05071c}.game .art img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.game .art:hover img{transform:scale(1.04)}
+.game .art .pl{position:absolute;left:0;bottom:0;padding:11px 18px;background:#ff6fd0;color:#1b0520;font-weight:700;font-size:17px;line-height:1.2}.game .art:hover .pl{background:#fff}
+.game .art .tag{position:absolute;right:0;top:0;padding:7px 12px;background:#05071c;font-weight:700;font-size:15px;line-height:1.2}.game .art .tag.nw{right:auto;left:0;background:#ffe14d;color:#1b0520}
+.game h3{font-size:clamp(20px,1.75vw,27px);line-height:1.15;margin:18px 0 6px}.game p{color:#c3c9f7;font-size:17px;line-height:1.45}.game .m{margin-top:8px;font-size:16px}.game .m b{color:#ffe14d;font-weight:600}.game .m a{font-weight:600;text-decoration:underline;text-underline-offset:5px;color:#fff}
+
+.brands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:30px clamp(18px,2vw,30px)}.brands img{width:100%;aspect-ratio:3/2;object-fit:cover}.brands b{display:block;margin:16px 0 4px;font:400 clamp(19px,1.6vw,25px)/1.15 Michroma,sans-serif;letter-spacing:-.045em}.brands a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.brands small{font-size:17px}
+.lbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:44px clamp(24px,3vw,48px)}.lbg h3{font-size:19px;line-height:1.2;margin-bottom:4px}.lbg small{display:block;margin-bottom:12px;font-size:16px;color:#a3acec}
+.saves{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;background:#ffe14d;color:#1b0520;padding:clamp(22px,3vw,40px)}.saves h3{font-size:clamp(20px,2vw,30px)}.saves ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 26px}.saves .btn{border-color:#1b0520;color:#1b0520}.saves .btn:hover{background:#1b0520;color:#ffe14d}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:44px clamp(32px,6vw,100px);margin-top:clamp(56px,7vw,110px);align-items:start}.about h2{font-size:clamp(28px,3.4vw,52px);margin-bottom:24px}.about .prose p{color:#d5daff;margin:0 0 16px}.about .prose a{color:#fff;text-decoration:underline;text-underline-offset:5px}
+.faq details{border-top:1px solid rgba(185,192,245,.4)}.faq details:last-child{border-bottom:1px solid rgba(185,192,245,.4)}.faq summary{cursor:pointer;list-style:none;position:relative;padding:20px 44px 20px 0;font-weight:600;font-size:20px;line-height:1.3}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";position:absolute;right:4px;top:15px;font-size:28px;font-weight:400}.faq details[open] summary::after{content:"\2212"}.faq p{padding:0 40px 22px 0;color:#d5daff}
+.next{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin-top:clamp(64px,8vw,120px);padding-top:26px;border-top:2px solid #fff}.next .n{font:700 clamp(36px,5vw,76px)/1.05 "Bodoni Moda",serif;letter-spacing:-.025em}.next a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}.next .b{margin-left:auto;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+footer{margin:0;padding:28px 0 44px}footer .wrap{max-width:none;padding:0 var(--pad)}footer a{margin-left:18px}
+
+/* lights off until a button is pressed: the same boot screen as before, over the dark room */
+#boot{background:rgba(3,4,18,.86)}#boot .glow{display:none}#boot .mark{animation-duration:.6s;animation-delay:.1s}#boot .mark img{box-shadow:none;border-radius:0;height:34px}#boot .mark b{letter-spacing:-.06em;padding:0;font-size:clamp(46px,9vw,120px);line-height:1.1}
+#boot .mark small.press{letter-spacing:0;text-transform:none;font:600 20px/1.3 "Instrument Sans",sans-serif;color:#ff9be0;text-shadow:none;animation-delay:.6s}#boot .mark small.press:before,#boot .mark small.press:after{display:none}
+
+@media(max-width:1000px){.room .nav{display:none}.games.all .game:nth-child(-n+4),.game{grid-column:span 3}}
+@media(max-width:900px){
+ .pan{overflow-x:auto;scrollbar-width:none}.pan::-webkit-scrollbar{display:none}.set{left:0;transform:scale(var(--s,.55))}
+ .hi h1{font-size:clamp(28px,8.6vw,60px)}
+ .deck{align-items:flex-end;gap:12px;padding:70px 16px 20px;background:linear-gradient(transparent,rgba(7,10,38,.95) 32%)}.step{width:50px;height:54px}.info{display:block;text-align:center;flex:1}.info h2{font-size:clamp(18px,5vw,26px)}.info p{font-size:16px;margin:6px 0 14px}.info .do{justify-content:center}.info .do .btn{padding:15px 26px}
+ .head,.about{grid-template-columns:1fr}.chipsf{justify-content:flex-start}.next .b{margin-left:0;width:100%}
+}
+@media(max-width:600px){.games{display:block}.game{margin-bottom:44px}.room .bar .wrap{gap:12px;padding:0 16px}.room .logo img{height:24px;width:auto}.out{font-size:15px}.info .do a:last-child{display:none}}
+@media(prefers-reduced-motion:no-preference){.walked .crt,.walked .marq{animation:lit .7s .2s both}.walked .hi,.walked .deck,.walked .room .bar{animation:fadein .6s both}@keyframes lit{0%,30%{opacity:0}36%{opacity:.9}44%{opacity:.1}}@keyframes fadein{from{opacity:0}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="sky"></div><canvas id="dust"></canvas><div class="scan"></div>
-<div id="boot" role="button" tabindex="0" aria-label="Press any button to enter the ContentPad Arcade"><div class="glow"></div><div class="mark"><img src="https://contentpad.io/contentpad-logo-nav.png" alt=""><b class="chrome">ARCADE</b><small class="press">press any button</small></div></div>
-
-<header class="bar"><div class="wrap">
-  <a class="logo" href="./" aria-label="ContentPad Arcade home"><img src="https://contentpad.io/contentpad-logo-nav.png" alt="ContentPad"><span class="arc chrome">ARCADE</span></a>
-  <nav class="nav" aria-label="Arcade"><a class="on" href="./">Games</a><a href="/games/">All games</a><div class="bp" id="bp" hidden><button type="button" aria-haspopup="true" aria-expanded="false" id="bpBtn">Brand pages ▾</button><div class="menu" role="menu" id="bpMenu"></div></div></nav>
-  <span class="clock" id="clock" aria-hidden="true"></span>
-</div></header>
-
-<main class="wrap">
-  <section class="menu" id="menu" aria-label="Featured game">
-    <a class="disc" id="disc" href="#"><img id="discImg" alt=""></a>
-    <div class="info" id="info"></div>
+<div id="boot" role="button" tabindex="0" aria-label="Press any button to enter the ContentPad Arcade"><div class="glow"></div><div class="mark"><img src="https://contentpad.io/contentpad-logo-nav.png" alt=""><b>Arcade</b><small class="press">Press any button</small></div></div>
+<!-- THE ROOM (2026-12-24). A photo of an arcade with five blank cabinets (rooms/arcade.webp, drawn as 2720x1530). The screens are
+     live: they show whichever games are switched on in Arcade HQ, five at a time, and the arrows, a keyboard, a controller or a
+     swipe go through all of them. People arrive from contentpad.io through its liquid glass walk-in (?walk=1) and leave with
+     ?out=arcade. The baked list in #live is for search engines and first paint; the script repaints it from games.js. -->
+<header class="room" id="top">
+  <div class="bar"><div class="wrap">
+    <a class="logo" href="https://contentpad.io/?out=arcade" aria-label="ContentPad home"><img src="https://contentpad.io/contentpad-logo-nav.png" width="125" height="28" alt="ContentPad"></a>
+    <nav class="nav" aria-label="Arcade"><a href="#games">All games</a><a href="#brandpages">Brand pages</a><a href="#boards">Leaderboards</a></nav>
+    <a class="out" href="https://contentpad.io/?out=arcade">Back to the street</a>
+  </div></div>
+  <div class="hi"><h1>Got a quarter?</h1><p>Keep it. Every game in here is free.</p></div>
+  <div class="pan" id="pan"><div class="set" id="set"><span class="marq" style="left:424px;top:576px"></span><span class="crt" style="transform:matrix3d(0.51826086,0.037721836,0,4.4091711e-05,0.0042561651,0.53650933,0,4.7047404e-05,0,0,1,0,479.15625,714.59375,0,1)"><img alt=""></span><a class="cab" href="#games" data-c="0" style="left:372px;top:552px;width:400px;height:716px"></a><span class="marq" style="left:825px;top:576px"></span><span class="crt" style="transform:matrix3d(0.48199405,0,0,0,-0.056166098,0.45409193,0,-4.4014085e-05,0,0,1,0,871.21875,715.875,0,1)"><img alt=""></span><a class="cab" href="#games" data-c="1" style="left:796px;top:552px;width:312px;height:716px"></a><span class="marq" style="left:1222px;top:576px"></span><span class="crt" style="transform:matrix3d(0.48199405,0,0,0,-0.11818597,0.41285483,0,-8.6941401e-05,0,0,1,0,1258.1562,717.15625,0,1)"><img alt=""></span><a class="cab" href="#games" data-c="2" style="left:1206px;top:552px;width:308px;height:716px"></a><span class="marq" style="left:1622px;top:576px"></span><span class="crt" style="transform:matrix3d(0.48504464,0,0,0,-0.02726535,0.47291965,0,-2.2007042e-05,0,0,1,0,1646.375,715.875,0,1)"><img alt=""></span><a class="cab" href="#games" data-c="3" style="left:1606px;top:552px;width:320px;height:716px"></a><span class="marq" style="left:2022px;top:576px"></span><span class="crt" style="transform:matrix3d(0.49419643,0,0,0,-0.026071594,0.46875473,0,-2.1602005e-05,0,0,1,0,2037.1562,717.15625,0,1)"><img alt=""></span><a class="cab" href="#games" data-c="4" style="left:1956px;top:552px;width:394px;height:716px"></a></div></div>
+  <section class="deck" id="deck" aria-label="Choose a game">
+    <button class="step" type="button" id="prev" aria-label="Previous game">‹</button>
+    <div class="info" id="info" aria-live="polite"></div>
+    <button class="step" type="button" id="next" aria-label="Next game">›</button>
   </section>
-  <div class="rail" id="rail" role="listbox" aria-label="Choose a game"></div>
+</header>
+<script>
+/* before first paint: size the room, and know whether the visitor just walked in from the street */
+(function(){var q=new URLSearchParams(location.search),set=document.getElementById('set'),room=document.getElementById('top');
+if(q.get('walk')==='1'){document.documentElement.classList.add('walked');try{sessionStorage.setItem('arcade_boot','1')}catch(e){}q.delete('walk');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}}
+function fit(){var s=Math.max(innerWidth/2720,room.offsetHeight/1530);set.style.setProperty('--s',s);room.style.setProperty('--rs',s);window.__roomScale=s}
+fit();addEventListener('resize',fit)})();
+</script>
 
-  <section class="sec" id="games">
-    <h2 class="disp chrome">Games <small id="countLive"></small></h2>
-    <div class="grid" id="live"><a class="tile" href="/games/pregame-leaked"><div class="art"><img src="https://arcade.contentpad.io/pp/cover-leaked.jpg" alt="Pregame Papers: Leaked" loading="lazy"><span class="badge r">21+</span></div><div class="meta"><h3 class="disp">Pregame Papers: Leaked</h3><p>Somebody leaked the group chats. Fill the blanks blind, then perform them out loud.</p></div></a><a class="tile" href="/games/pregame-yearbook"><div class="art"><img src="https://arcade.contentpad.io/pp/cover-yearbook.jpg" alt="Pregame Papers: The Unhinged Yearbook" loading="lazy"><span class="badge r">21+</span></div><div class="meta"><h3 class="disp">Pregame Papers: The Unhinged Yearbook</h3><p>Vote your friends into crude superlatives, draw their yearbook photo, crown the Valedictorian of Bad Decisions.</p></div></a><a class="tile" href="/games/oak-hill-farm"><div class="art"><img src="https://arcade.contentpad.io/ohf/cover.jpg" alt="Oak Hill Farm: Farm Friends" loading="lazy"></div><div class="meta"><h3 class="disp">Oak Hill Farm: Farm Friends</h3><p>Four seasons of chores at Oak Hill Farm, plus story levels, bonus games and a coloring book. Make friends with every animal!</p></div></a><a class="tile" href="/games/hudson-par3"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/de649713-7cae-48b6-9552-dc90665df0ff.png" alt="Hudson Par 3" loading="lazy"><span class="badge">NEW</span></div><div class="meta"><h3 class="disp">Hudson Par 3</h3><p>Nine par-3 holes on floodlit piers over the Hudson. Three-click swing, wind, slopes, sand and water. 1–4 players.</p></div></a><a class="tile" href="/games/rooftop-buckets"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/4a39838b-901c-41e4-979d-f39f32ab0d89.png" alt="Rooftop Buckets" loading="lazy"><span class="badge">NEW</span></div><div class="meta"><h3 class="disp">Rooftop Buckets</h3><p>3D arcade basketball on a Manhattan roof. Sixty seconds, a moving rim, a sweet spot on the release. 2 players.</p></div></a><a class="tile" href="/games/midnight-getaway"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/614d5455-0106-423d-84be-d76e5a1badb8.png" alt="YESTERDAYLAND: Midnight Getaway" loading="lazy"><span class="badge">NEW</span></div><div class="meta"><h3 class="disp">YESTERDAYLAND: Midnight Getaway</h3><p>You&#39;re the wheel. Pick up the crew, reach the safehouse, lose the heat. Drift, nitro, takedowns.</p></div></a><a class="tile" href="/games/midnight-mart"><div class="art"><img src="https://arcade.contentpad.io/shots/og-midnight-mart.jpg" alt="YESTERDAYLAND: Midnight Mart" loading="lazy"><span class="badge">NEW</span></div><div class="meta"><h3 class="disp">YESTERDAYLAND: Midnight Mart</h3><p>An original 1986 maze chase. Pick up every receipt before the mall cops on the graveyard shift catch you. Co-op.</p></div></a><a class="tile" href="/games/night-drive"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/a31bcb5b-75b6-4c8b-811c-b601f36c44aa.jpg" alt="YESTERDAYLAND: Night Drive" loading="lazy"></div><div class="meta"><h3 class="disp">YESTERDAYLAND: Night Drive</h3><p>Go back for a while. Six night drives and a whole city, 1984 to 1986. Race, drift, outrun the police, or get out and walk.</p></div></a><a class="tile" href="/games/toy-tokyo-catcher"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/5f632fc8-2fbd-4cd4-bae8-9e8f842d56c3.png" alt="Gacha Rush: Toy Tokyo UFO Catcher" loading="lazy"></div><div class="meta"><h3 class="disp">Gacha Rush: Toy Tokyo UFO Catcher</h3><p>Grab a capsule. Every one is a real Toy Tokyo pull, or crew.</p></div></a><a class="tile" href="/games/high-flying"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/c76accf6-c3bb-4794-8f57-6d9f0879f7c5.png" alt="Slappy Tha Bear: High Flying" loading="lazy"><span class="badge r">21+</span></div><div class="meta"><h3 class="disp">Slappy Tha Bear: High Flying</h3><p>Slappy Tha Bear vs. the Buzzkill Armada. Pew pew pew. Blast your way to the top of the sky.</p></div></a><a class="tile" href="/games/dad-casino"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/227b6d27-8cf7-4ad2-b411-6cf6e9b7e5ee.png" alt="Dex Ain&#39;t Dead Casino" loading="lazy"><span class="badge r">18+</span></div><div class="meta"><h3 class="disp">Dex Ain&#39;t Dead Casino</h3><p>Blackjack, baccarat, roulette, craps and the slots. Dex deals. Play money only.</p></div></a><a class="tile" href="/games/nightmare-on-46th"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/ccc90bc0-3155-47c2-8c1a-a6a9596b4ce6.png" alt="Nightmare on 46th Street" loading="lazy"></div><div class="meta"><h3 class="disp">Nightmare on 46th Street</h3><p>Six legends. One cursed DJ. Survive till 3 AM.</p></div></a><a class="tile" href="/games/skyline-dash"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/6402676d-dc77-4014-9ccd-39cd14f81267.png" alt="Maverick: Skyline Dash" loading="lazy"></div><div class="meta"><h3 class="disp">Maverick: Skyline Dash</h3><p>Skate the rooftops. Chain the tricks. Bank the combo.</p></div></a><a class="tile" href="/games/tre-and-jada"><div class="art"><img src="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/f65c9ecd-ff8b-43cf-ab89-76f862120282.png" alt="Tre &amp; Jada" loading="lazy"><span class="badge r">18+</span></div><div class="meta"><h3 class="disp">Tre &amp; Jada</h3><p>Keep the relationship alive. Keep your wallet alive. Pick one.</p></div></a></div>
-  </section>
+<main>
+  <section class="floor" id="games"><div class="in">
+    <div class="head"><h2>Pick a machine.</h2><div class="chipsf" id="filters" role="group" aria-label="Show"></div></div>
+    <div class="games" id="live"><article class="game"><a class="art" href="play.html?g=pregame-leaked" aria-label="Play Pregame Papers: Leaked"><img src="https://arcade.contentpad.io/pp/cover-leaked.jpg" data-full="https://arcade.contentpad.io/pp/cover-leaked.jpg" alt="" loading="lazy" decoding="async"><span class="tag">21+</span><span class="pl">Play</span></a><h3><a href="play.html?g=pregame-leaked">Pregame Papers: Leaked</a></h3><p>Somebody leaked the group chats. Fill the blanks blind, then perform them out loud.</p><p class="m">Keyboard, controller, phone. <a href="/games/pregame-leaked">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=oak-hill-farm" aria-label="Play Oak Hill Farm: Farm Friends"><img src="https://arcade.contentpad.io/ohf/cover.jpg" data-full="https://arcade.contentpad.io/ohf/cover.jpg" alt="" loading="lazy" decoding="async"><span class="pl">Play</span></a><h3><a href="play.html?g=oak-hill-farm">Oak Hill Farm: Farm Friends</a></h3><p>Four seasons of chores at Oak Hill Farm, plus story levels, bonus games and a coloring book. Make friends with every animal!</p><p class="m">Keyboard, controller, phone. <a href="/games/oak-hill-farm">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=midnight-mart" aria-label="Play YESTERDAYLAND: Midnight Mart"><img src="https://share.contentpad.io/arcade/art/a2a988e8-fbbd-4510-8238-b1c311f61608/91390ed2-0c53-4e9f-bd57-a6d39fd27307.png?w=1000" data-full="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/91390ed2-0c53-4e9f-bd57-a6d39fd27307.png" alt="" loading="lazy" decoding="async"><span class="pl">Play</span></a><h3><a href="play.html?g=midnight-mart">YESTERDAYLAND: Midnight Mart</a></h3><p>The store closed an hour ago. Pick up every receipt before the four mall cops on the graveyard shift catch you. A slushie turns the tables.</p><p class="m">Keyboard, controller, phone. <a href="/games/midnight-mart">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=night-drive" aria-label="Play YESTERDAYLAND: Night Drive"><img src="https://share.contentpad.io/arcade/art/a2a988e8-fbbd-4510-8238-b1c311f61608/a31bcb5b-75b6-4c8b-811c-b601f36c44aa.jpg?w=1000" data-full="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/a31bcb5b-75b6-4c8b-811c-b601f36c44aa.jpg" alt="" loading="lazy" decoding="async"><span class="pl">Play</span></a><h3><a href="play.html?g=night-drive">YESTERDAYLAND: Night Drive</a></h3><p>Go back for a while. Race the Midnight Circuit, or stop the car, get out, and find what's behind the lamps. Now with people, motorcycles and THE STATIC.</p><p class="m">Keyboard, controller, phone. <a href="/games/night-drive">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=toy-tokyo-catcher" aria-label="Play Gacha Rush: Toy Tokyo UFO Catcher"><img src="https://share.contentpad.io/arcade/art/a2a988e8-fbbd-4510-8238-b1c311f61608/5f632fc8-2fbd-4cd4-bae8-9e8f842d56c3.png?w=1000" data-full="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/5f632fc8-2fbd-4cd4-bae8-9e8f842d56c3.png" alt="" loading="lazy" decoding="async"><span class="pl">Play</span></a><h3><a href="play.html?g=toy-tokyo-catcher">Gacha Rush: Toy Tokyo UFO Catcher</a></h3><p>Grab a capsule. Every one is a real Toy Tokyo pull, or crew.</p><p class="m">Keyboard, controller, phone. <a href="/games/toy-tokyo-catcher">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=high-flying" aria-label="Play Slappy Tha Bear: High Flying"><img src="https://share.contentpad.io/arcade/art/a2a988e8-fbbd-4510-8238-b1c311f61608/c76accf6-c3bb-4794-8f57-6d9f0879f7c5.png?w=1000" data-full="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/c76accf6-c3bb-4794-8f57-6d9f0879f7c5.png" alt="" loading="lazy" decoding="async"><span class="tag">21+</span><span class="pl">Play</span></a><h3><a href="play.html?g=high-flying">Slappy Tha Bear: High Flying</a></h3><p>Slappy Tha Bear vs. the Buzzkill Armada. Pew pew pew. Blast your way to the top of the sky.</p><p class="m">Keyboard, controller, phone. <a href="/games/high-flying">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=dad-casino" aria-label="Play Dex Ain't Dead Casino"><img src="https://share.contentpad.io/arcade/art/a2a988e8-fbbd-4510-8238-b1c311f61608/227b6d27-8cf7-4ad2-b411-6cf6e9b7e5ee.png?w=1000" data-full="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/227b6d27-8cf7-4ad2-b411-6cf6e9b7e5ee.png" alt="" loading="lazy" decoding="async"><span class="tag">18+</span><span class="pl">Play</span></a><h3><a href="play.html?g=dad-casino">Dex Ain't Dead Casino</a></h3><p>Blackjack, baccarat, roulette, craps and the slots. Dex deals. Play money only.</p><p class="m">Keyboard, controller, phone. <a href="/games/dad-casino">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=nightmare-on-46th" aria-label="Play Nightmare on 46th Street"><img src="https://share.contentpad.io/arcade/art/a2a988e8-fbbd-4510-8238-b1c311f61608/ccc90bc0-3155-47c2-8c1a-a6a9596b4ce6.png?w=1000" data-full="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/ccc90bc0-3155-47c2-8c1a-a6a9596b4ce6.png" alt="" loading="lazy" decoding="async"><span class="pl">Play</span></a><h3><a href="play.html?g=nightmare-on-46th">Nightmare on 46th Street</a></h3><p>Six legends. One cursed DJ. Survive till 3 AM.</p><p class="m">Keyboard, controller, phone. <a href="/games/nightmare-on-46th">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=skyline-dash" aria-label="Play Maverick: Skyline Dash"><img src="https://share.contentpad.io/arcade/art/a2a988e8-fbbd-4510-8238-b1c311f61608/6402676d-dc77-4014-9ccd-39cd14f81267.png?w=1000" data-full="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/6402676d-dc77-4014-9ccd-39cd14f81267.png" alt="" loading="lazy" decoding="async"><span class="pl">Play</span></a><h3><a href="play.html?g=skyline-dash">Maverick: Skyline Dash</a></h3><p>Skate the rooftops. Chain the tricks. Bank the combo.</p><p class="m">Keyboard, controller, phone. <a href="/games/skyline-dash">How to play</a></p></article><article class="game"><a class="art" href="play.html?g=tre-and-jada" aria-label="Play Tre &amp; Jada"><img src="https://share.contentpad.io/arcade/art/a2a988e8-fbbd-4510-8238-b1c311f61608/f65c9ecd-ff8b-43cf-ab89-76f862120282.png?w=1000" data-full="https://media.cpdblackbook.com/a2a988e8-fbbd-4510-8238-b1c311f61608/f65c9ecd-ff8b-43cf-ab89-76f862120282.png" alt="" loading="lazy" decoding="async"><span class="tag">18+</span><span class="pl">Play</span></a><h3><a href="play.html?g=tre-and-jada">Tre &amp; Jada</a></h3><p>Keep the relationship alive. Keep your wallet alive. Pick one.</p><p class="m">Keyboard, controller, phone. <a href="/games/tre-and-jada">How to play</a></p></article></div>
+  </div></section>
 
-  <section class="sec" id="brandpages" hidden>
-    <h2 class="disp chrome">Brand pages <small>the game, on its brand's own page</small></h2>
-    <div class="bplist" id="bpList"></div>
-  </section>
-  <section class="sec" id="boards" hidden>
-    <h2 class="disp chrome">Leaderboards <small>top players, all devices</small></h2>
-    <div class="grid lbgrid" id="lbs"></div>
-  </section>
+  <section class="floor pink" id="brandpages" hidden><div class="in">
+    <div class="head"><h2>Some of these games come with a whole world.</h2><p>Brands we made a game for, and the page that goes with it.</p></div>
+    <div class="brands" id="bpList"></div>
+  </div></section>
 
-  <section class="sec" id="about">
-    <h2 class="disp chrome">About the Arcade</h2>
-    <div class="about">
-      <div class="prose"><p>The ContentPad Arcade is a free collection of original games you play right in your browser. Everything in it was made in ContentPad's own studio: the art, the characters, the voices and the music.</p><p>Play with your keyboard, plug in a controller, or pick up your phone. Sign in with your email and your saves and leaderboard scores follow you to any device.</p><p>Many of the games are made with partners: a toy shop in the East Village, a family farm in New Jersey, a Hell's Kitchen nightclub, a party-game brand. Have a brand, a store, a character or a story that should be playable? <a href="mailto:support@contentpad.io?subject=Make%20a%20game%20with%20ContentPad">Make a game with us.</a> See <a href="/games/">every game</a>.</p></div>
-      <div class="faq"><details><summary>Is the ContentPad Arcade free?</summary><p>Yes. Every game is free to play in your web browser at arcade.contentpad.io, with nothing to download. The casino uses play money only.</p></details><details><summary>Can I play with a controller?</summary><p>Yes. Every game works with a standard USB or Bluetooth game controller, and every game also plays with a keyboard. Most play on a phone with touch controls.</p></details><details><summary>Who makes the games?</summary><p>ContentPad Studios, the in-house studio of ContentPad. The art, characters, voices and music are made in ContentPad Studio. Many games are made with partners such as Toy Tokyo, Oak Hill Farm, Harbor NYC, Slapwoods and Pregame Papers.</p></details><details><summary>Can my brand get a game in the Arcade?</summary><p>Yes. ContentPad builds games with brands, shops, venues and creators and puts them in front of everyone in the Arcade. Email support@contentpad.io.</p></details></div>
-    </div>
-  </section>
+  <section class="floor dark" id="boards" hidden><div class="in">
+    <div class="head"><h2>High scores.</h2><p>Top players on every device. Sign in and your scores and saves follow you.</p></div>
+    <div class="lbg" id="lbs"></div>
+  </div></section>
 
-  <section class="sec">
-    <div class="mem"><div class="chipcard" aria-hidden="true"></div><div><h4 id="savesH">SAVE DATA · THIS DEVICE</h4><ul id="saves"></ul></div><button class="btn ghost" type="button" id="savesBtn" style="grid-column:1/-1;justify-self:start;display:none">Sign in to save to the cloud</button></div>
-  </section>
+  <section class="floor" id="about"><div class="in">
+    <div class="saves"><div><h3 id="savesH">Your saves on this device</h3><ul id="saves"></ul></div><button class="btn" type="button" id="savesBtn" style="display:none">Sign in to keep them</button></div>
+    <div class="about"><div><h2>About the Arcade</h2><div class="prose"><p>The ContentPad Arcade is a free collection of original games you play right in your browser. Everything in it was made in ContentPad's own studio: the art, the characters, the voices and the music.</p><p>Play with your keyboard, plug in a controller, or pick up your phone. Sign in with your email and your saves and leaderboard scores follow you to any device.</p><p>Many of the games are made with partners: a toy shop in the East Village, a family farm in New Jersey, a Hell's Kitchen nightclub, a party-game brand. Have a brand, a store, a character or a story that should be playable? <a href="mailto:support@contentpad.io?subject=Make%20a%20game%20with%20ContentPad">Make a game with us.</a> See <a href="/games/">every game</a>.</p></div></div><div class="faq"><details><summary>Is the ContentPad Arcade free?</summary><p>Yes. Every game is free to play in your web browser at arcade.contentpad.io, with nothing to download. The casino uses play money only.</p></details><details><summary>Can I play with a controller?</summary><p>Yes. Every game works with a standard USB or Bluetooth game controller, and every game also plays with a keyboard. Most play on a phone with touch controls.</p></details><details><summary>Who makes the games?</summary><p>ContentPad Studios, the in-house studio of ContentPad. The art, characters, voices and music are made in ContentPad Studio. Many games are made with partners such as Toy Tokyo, Oak Hill Farm, Harbor NYC, Slapwoods and Pregame Papers.</p></details><details><summary>Can my brand get a game in the Arcade?</summary><p>Yes. ContentPad builds games with brands, shops, venues and creators and puts them in front of everyone in the Arcade. Email support@contentpad.io.</p></details></div></div>
+    <div class="next"><span>Next door</span><a class="n" href="https://contentpartiesanddeals.com/">Magazine</a><a class="b" href="https://contentpad.io/?out=arcade">Back to the street</a></div>
+  </div></section>
 </main>
 
 <footer><div class="wrap">
-  <span>© 2026 ContentPad Studios · Original games and characters. All rights reserved.</span>
-  <span><a href="https://contentpad.io/">contentpad.io</a> · <a href="https://contentpartiesanddeals.com/">The Magazine</a></span>
+  <span>© 2026 ContentPad Studios. Original games and characters. All rights reserved.</span>
+  <span><a href="/games/">Every game</a> <a href="https://contentpad.io/">contentpad.io</a> <a href="https://contentpartiesanddeals.com/">The Magazine</a></span>
 </div></footer>
 
 <script src="gamepad.js?v=1"></script>
@@ -118,120 +163,146 @@
 <script src="arcade.js?v=3"></script>
 <script src="account.js?v=14"></script>
 <script>
-// Wait for the game switches (Arcade HQ → Games), at most 2.5 s; the boot screen covers it.
+// Wait for the game switches (Arcade HQ → Games), at most 2.5 s; the baked list below is already on the page.
 (window.ArcadeStatus ? window.ArcadeStatus.ready : Promise.resolve()).then(function () {
   'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   var G = (window.ARCADE_GAMES || []).filter(function (g) { return g.status === 'live' && (!window.ArcadeStatus || window.ArcadeStatus.listed(g.slug)); });
-  (function brandPages() {
-    var L = G.filter(function (g) { return g.landing && g.landing.url; });
-    if (!L.length) return;
-    function row(g) {
-      return '<img src="' + esc(g.cover) + '" alt="" loading="lazy"><span><b>' + esc(g.landing.title || g.title) + '</b><small>' + esc(g.landing.brand ? g.landing.brand + ' · ' : '') + esc(g.title) + '</small></span>';
-    }
-    document.getElementById('bpMenu').innerHTML = L.map(function (g) { return '<a role="menuitem" href="' + esc(g.landing.url) + '">' + row(g) + '</a>'; }).join('');
-    document.getElementById('bpList').innerHTML = L.map(function (g) { return '<a href="' + esc(g.landing.url) + '">' + row(g) + '</a>'; }).join('');
-    document.getElementById('bp').hidden = false; document.getElementById('brandpages').hidden = false;
-    var bp = document.getElementById('bp'), btn = document.getElementById('bpBtn');
-    function set(on) { bp.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
-    btn.addEventListener('click', function (e) { e.stopPropagation(); set(!bp.classList.contains('open')); });
-    document.addEventListener('click', function (e) { if (!bp.contains(e.target)) set(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
-  })();
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function best(g) { try { var n = +localStorage.getItem(g.slug === 'skyline-dash' ? 'skyline_best' : 'arcade_best_' + g.slug) || 0; return n ? (g.scorePrefix || '') + n.toLocaleString('en-US') : 0; } catch (e) { return 0; } }
   function isNew(g) { return g.released && (Date.now() - new Date(g.released).getTime()) < 21 * 864e5; }
   function href(g) { return 'play.html?g=' + encodeURIComponent(g.slug); }
-  function chips(g) {
-    return (g.rating ? '<span class="chip r">' + esc(g.rating) + '</span>' : '') + '<span class="chip">' + esc(g.genre) + '</span>' +
-      (g.controller ? '<span class="chip">🎮 Controller</span>' : '') + (g.mobile ? '<span class="chip">📱 Phone</span>' : '');
-  }
-  var sel = 0;
-  // Titles are never cut off: shrink the featured title until its longest word fits the panel.
-  function fitTitle() {
-    var h = document.querySelector('#info h1'); if (!h) return;
-    h.style.fontSize = ''; var size = parseFloat(getComputedStyle(h).fontSize), guard = 0;
-    while (h.scrollWidth > h.clientWidth + 1 && size > 14 && guard++ < 40) { size -= 1; h.style.fontSize = size + 'px'; }
-  }
-  addEventListener('resize', fitTitle);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
-  function show(i, blip) {
-    if (!G.length) return;
-    sel = (i + G.length) % G.length; var g = G[sel], b = best(g);
-    document.getElementById('discImg').src = g.cover; document.getElementById('disc').href = href(g);
-    document.getElementById('disc').setAttribute('aria-label', 'Play ' + g.title);
-    document.getElementById('info').innerHTML =
-      '<div class="kick">' + (sel === 0 ? 'FEATURED' : 'GAME ' + (sel + 1) + ' / ' + G.length) + (g.badge ? ' · ' + esc(g.badge).toUpperCase() : '') + '</div>' +
-      '<h1 class="chrome">' + esc(g.title) + '</h1><p>' + esc(g.tagline) + '</p>' +
-      '<div class="chips">' + chips(g) + '</div>' +
-      '<div class="btns"><a class="btn play" href="' + href(g) + '">▶ Play</a>' + (b ? '<span class="btn ghost">' + esc(g.scoreLabel || 'Best') + ': ' + b + '</span>' : '') + '</div>' +
-      (G.length > 1 ? '<div class="hint"><kbd>←</kbd><kbd>→</kbd> choose · <kbd>Enter</kbd> play · controller works too</div>' : '');
-    fitTitle();
-    [].forEach.call(document.querySelectorAll('.ring'), function (r, k) { r.classList.toggle('sel', k === sel); r.setAttribute('aria-selected', k === sel); });
-    var r = document.querySelectorAll('.ring')[sel]; if (r && blip) r.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-    if (blip && window.arcadeBlip) window.arcadeBlip(sel % 2 ? 990 : 880);
-  }
-  var rail = document.getElementById('rail');
-  rail.innerHTML = G.length > 1 ? G.map(function (g, i) { return '<button class="ring" type="button" role="option" data-i="' + i + '"><img src="' + esc(g.cover) + '" alt="" loading="lazy"><span>' + esc(g.title) + '</span></button>'; }).join('') : '';
-  if (G.length < 2) rail.remove();
-  [].forEach.call(document.querySelectorAll('.ring'), function (r) { r.addEventListener('click', function () { show(+r.dataset.i, true); }); r.addEventListener('dblclick', function () { location.href = href(G[+r.dataset.i]); }); });
-  show(0);
+  function guide(g) { return '/games/' + encodeURIComponent(g.slug); }
+  function name(g) { return g.title.replace(/^YESTERDAYLAND: |^Pregame Papers: |^Oak Hill Farm: |^Maverick: |^Slappy Tha Bear: /, '').replace(/^Gacha Rush:.*/, 'Gacha Rush').replace(/ 46th Street$/, ' 46th'); }
+  // Covers come from the Vault at full size; ask the share worker for one that fits. If it can't, use the original.
+  function pic(g, w) { var m = /^https:\/\/media\.cpdblackbook\.com\/(.+)$/.exec(g.cover); return m ? 'https://share.contentpad.io/arcade/art/' + m[1] + '?w=' + w : g.cover; }
+  document.addEventListener('error', function (e) { var i = e.target; if (i.tagName === 'IMG' && i.dataset.full && i.src !== i.dataset.full) i.src = i.dataset.full; }, true);
+  function img(g, w) { return '<img src="' + esc(pic(g, w)) + '" data-full="' + esc(g.cover) + '" alt="" loading="lazy" decoding="async">'; }
 
-  document.getElementById('countLive').textContent = G.length + (G.length === 1 ? ' game' : ' games');
-  function paintTiles() { document.getElementById('live').innerHTML = G.map(function (g) {
-    var b = best(g);
-    return '<a class="tile" href="' + href(g) + '">' +
-      '<div class="art"><img src="' + esc(g.cover) + '" alt="" loading="lazy">' + (isNew(g) ? '<span class="badge new">New</span>' : '') + (g.rating ? '<span class="badge r">' + esc(g.rating) + '</span>' : '') + '</div>' +
-      '<div class="meta"><h3 class="disp">' + esc(g.title) + '</h3><p>' + esc(g.tagline) + '</p>' +
-      '<div class="row">' + chips(g) + (b ? '<span class="chip" style="color:var(--gold)">' + esc(g.scoreLabel || 'Best') + ' ' + b + '</span>' : '') + '</div></div></a>';
-  }).join(''); }
-  paintTiles();
+  /* ── the five cabinets ── */
+  // Newly released games stand first; these are the regulars. Every other game follows, in games.js order.
+  var REG = ['midnight-mart', 'nightmare-on-46th', 'night-drive', 'toy-tokyo-catcher', 'skyline-dash'];
+  function rank(g) { var r = REG.indexOf(g.slug); return isNew(g) ? -1 : r < 0 ? 9 : r; }
+  var Q = G.map(function (g, i) { return [rank(g), i, g]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+  var set = $('set'), pan = $('pan'), cabs = [].slice.call(set.querySelectorAll('.cab')), crts = [].slice.call(set.querySelectorAll('.crt')), marqs = [].slice.call(set.querySelectorAll('.marq'));
+  var n = Q.length, first = 0, sel = Math.min(2, Math.max(0, n - 1)), centres = [562, 963, 1360, 1760, 2160], moving = 0;
+  function at(c) { return n > c ? (first + c) % n : -1; }
+  function paint() {
+    cabs.forEach(function (a, c) {
+      var k = at(c), g = Q[k], on = k === sel;
+      a.classList.toggle('empty', !g); crts[c].classList.toggle('empty', !g); marqs[c].textContent = g ? name(g) : ''; if (!g) return;
+      var im = crts[c].firstElementChild; if (im.dataset.slug !== g.slug) { im.dataset.slug = g.slug; im.dataset.full = g.cover; im.src = pic(g, 720); }
+      crts[c].classList.toggle('on', on); marqs[c].classList.toggle('on', on);
+      a.href = href(g); a.setAttribute('aria-label', 'Play ' + g.title); a.tabIndex = on ? 0 : -1;
+    });
+    var g = Q[sel], b = best(g);
+    $('info').innerHTML = '<h2>' + esc(g.title) + '</h2><p>' + esc(g.tagline) + (b ? ' <b>' + esc(g.scoreLabel || 'Best') + ' ' + b + '.</b>' : '') + '</p><div class="do"><a class="btn play" href="' + href(g) + '">Play' + (g.rating ? ', ' + esc(g.rating) : '') + '</a><a href="' + guide(g) + '">How to play</a></div>';
+  }
+  function centre(smooth) {
+    if (pan.scrollWidth <= pan.clientWidth + 2) return;
+    var c = (sel - first + n) % n; moving = Date.now() + 700;
+    pan.scrollTo({ left: centres[c] * (window.__roomScale || .5) - pan.clientWidth / 2, behavior: smooth && !still ? 'smooth' : 'auto' });
+  }
+  function show(k, blip) {
+    if (!n) return; var d = k - sel; sel = (k + n) % n;
+    var c = (sel - first + n) % n;
+    if (c > 4) first = d < 0 ? sel : (sel - 4 + n) % n;   // off the end of the row: the next game moves in
+    paint(); centre(true); if (blip && window.arcadeBlip) window.arcadeBlip(sel % 2 ? 990 : 880);
+  }
+  if (n) {
+    paint(); centre(false);
+    cabs.forEach(function (a, c) {
+      a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && at(c) >= 0 && at(c) !== sel) { sel = at(c); paint(); } });
+      a.addEventListener('focus', function () { if (at(c) >= 0 && at(c) !== sel) { sel = at(c); paint(); } });
+    });
+    $('prev').addEventListener('click', function () { show(sel - 1, true); }); $('next').addEventListener('click', function () { show(sel + 1, true); });
+    if (n < 2) $('prev').hidden = $('next').hidden = true;
+    // on a phone, swiping the room picks the machine in the middle
+    var t = 0; pan.addEventListener('scroll', function () {
+      clearTimeout(t); t = setTimeout(function () {
+        if (Date.now() < moving) return; var x = (pan.scrollLeft + pan.clientWidth / 2) / (window.__roomScale || .5), c = 0;
+        centres.forEach(function (v, i) { if (i < n && Math.abs(v - x) < Math.abs(centres[c] - x)) c = i; }); if (at(c) !== sel) { sel = at(c); paint(); }
+      }, 90);
+    }, { passive: true });
+    addEventListener('resize', function () { centre(false); });
+  } else $('deck').hidden = true;
+
+  /* ── every game ── */
+  var F = 'all', kinds = [['all', 'All ' + n, function () { return true; }]];
+  (function () {
+    var by = {}; G.forEach(function (g) { by[g.genre] = (by[g.genre] || 0) + 1; });
+    if (G.some(isNew)) kinds.push(['new', 'New', isNew]);
+    Object.keys(by).forEach(function (k) { if (by[k] > 1 || k === 'Kids') kinds.push([k, k === 'Kids' ? 'For kids' : k, function (g) { return g.genre === k; }]); });
+    var ph = G.filter(function (g) { return g.mobile; }).length; if (ph && ph < n) kinds.push(['phone', 'On a phone', function (g) { return g.mobile; }]);
+    if (G.some(function (g) { return g.rating; })) { kinds.push(['family', 'No age limit', function (g) { return !g.rating; }]); kinds.push(['adult', '18 and up', function (g) { return g.rating; }]); }
+  })();
+  function paintGames() {
+    var f = kinds.filter(function (k) { return k[0] === F; })[0] || kinds[0], L = G.filter(f[2]);
+    $('live').className = 'games' + (F === 'all' ? ' all' : '');
+    $('live').innerHTML = L.map(function (g) {
+      var b = best(g), how = ['Keyboard']; if (g.controller) how.push('controller'); if (g.mobile) how.push('phone');
+      return '<article class="game"><a class="art" href="' + href(g) + '" aria-label="Play ' + esc(g.title) + '">' + img(g, 1000) + (isNew(g) ? '<span class="tag nw">New</span>' : '') + (g.rating ? '<span class="tag">' + esc(g.rating) + '</span>' : '') + '<span class="pl">Play</span></a>' +
+        '<h3><a href="' + href(g) + '">' + esc(g.title) + '</a></h3><p>' + esc(g.tagline) + '</p><p class="m">' + how.join(', ') + '. ' + (b ? '<b>' + esc(g.scoreLabel || 'Best') + ' ' + b + '.</b> ' : '') + '<a href="' + guide(g) + '">How to play</a></p></article>';
+    }).join('');
+    [].forEach.call($('filters').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === F)); });
+  }
+  $('filters').innerHTML = kinds.map(function (k) { return '<button type="button" data-f="' + esc(k[0]) + '" aria-pressed="false">' + esc(k[1]) + '</button>'; }).join('');
+  $('filters').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { F = b.dataset.f; paintGames(); } });
+  paintGames();
+
+  /* ── brand pages ── */
+  (function () {
+    var seen = {}, L = G.filter(function (g) { var u = g.landing && g.landing.url; if (!u || seen[u]) return false; return (seen[u] = 1); });
+    if (!L.length) { var a = document.querySelector('.nav a[href="#brandpages"]'); if (a) a.remove(); return; }
+    $('bpList').innerHTML = L.map(function (g) { return '<a href="' + esc(g.landing.url) + '">' + img(g, 720) + '<b>' + esc(g.landing.title || g.title) + '</b>' + (g.landing.brand && g.landing.brand !== g.landing.title ? '<small>' + esc(g.landing.brand) + '</small>' : '') + '</a>'; }).join('');
+    $('brandpages').hidden = false;
+  })();
+
+  /* ── saves, accounts, leaderboards ── */
   function paintSaves() {
     var AC = window.ArcadeAccount, who = AC && AC.player;
-    var saves = G.map(function (g) { var b = best(g); return b ? '<li>' + esc(g.title) + ' · <b>' + esc(g.scoreLabel || 'Best') + ' ' + b + '</b></li>' : ''; }).join('');
-    document.getElementById('saves').innerHTML = saves || '<li>No save data yet. Play something.</li>';
-    document.getElementById('savesH').textContent = who ? 'SAVE DATA · CLOUD · ' + String(who.name).toUpperCase() : 'SAVE DATA · THIS DEVICE';
-    document.getElementById('savesBtn').style.display = (AC && !who && window.__arcadeOnline) ? '' : 'none';
+    $('saves').innerHTML = G.map(function (g) { var b = best(g); return b ? '<li>' + esc(name(g)) + ', <b>' + esc(g.scoreLabel || 'Best') + ' ' + b + '</b></li>' : ''; }).join('') || '<li>Nothing saved yet. Play something.</li>';
+    $('savesH').textContent = who ? 'Your saves, ' + who.name : 'Your saves on this device';
+    $('savesBtn').style.display = (AC && !who && window.__arcadeOnline) ? '' : 'none';
   }
   paintSaves();
   (function accounts() {
-    var AC = window.ArcadeAccount; if (!AC) return;
-    document.getElementById('savesBtn').addEventListener('click', function () { AC.open(); });
-    var boards = [];
+    var AC = window.ArcadeAccount, link = document.querySelector('.nav a[href="#boards"]'); if (!AC) { if (link) link.remove(); return; }
+    $('savesBtn').addEventListener('click', function () { AC.open(); });
+    var boards = [], B = G.filter(function (g) { return !g.noBoard; });
     AC.online().then(function (on) {
-      window.__arcadeOnline = on; paintSaves();
-      if (!on) return;
-      document.getElementById('boards').hidden = false;
-      document.getElementById('lbs').innerHTML = G.map(function (g, i) { return '<div class="card"><h4>' + esc(g.title) + ' <small>· ' + esc(g.scoreLabel || 'Best') + '</small></h4><div id="lb' + i + '"></div></div>'; }).join('');
-      boards = G.map(function (g, i) { return AC.board(document.getElementById('lb' + i), g.slug, { limit: 5, prefix: g.scorePrefix }); });
+      window.__arcadeOnline = on; paintSaves(); if (!on) { if (link) link.remove(); return; }
+      $('boards').hidden = false;
+      $('lbs').innerHTML = B.map(function (g, i) { return '<div><h3>' + esc(g.title) + '</h3><small>' + esc(g.scoreLabel || 'Best') + '</small><div id="lb' + i + '"></div></div>'; }).join('');
+      boards = B.map(function (g, i) { return AC.board($('lb' + i), g.slug, { limit: 5, prefix: g.scorePrefix }); });
     });
-    function refresh() { show(sel); paintSaves(); paintTiles(); boards.forEach(function (b) { b.refresh(); }); }
+    function refresh() { if (n) paint(); paintSaves(); paintGames(); boards.forEach(function (b) { b.refresh(); }); }
     AC.onChange(refresh);
     if (AC.signedIn()) Promise.resolve(AC.syncAll()).then(refresh, function () {});
   })();
 
-  /* keyboard + controller navigation of the menu */
+  /* ── keyboard + controller ── */
+  function inRoom() { return scrollY < innerHeight * .6; }
   addEventListener('keydown', function (e) {
-    if (document.getElementById('boot')) return;
-    if (e.key === 'ArrowRight') { show(sel + 1, true); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft') { show(sel - 1, true); e.preventDefault(); }
-    else if (e.key === 'Enter' && document.activeElement === document.body) { location.href = href(G[sel]); }
+    if ($('boot') || !n || !inRoom() || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('#acct.open') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var f = document.activeElement && document.activeElement.classList.contains('cab'); show(sel + (e.key === 'ArrowRight' ? 1 : -1), true); if (f) cabs[(sel - first + n) % n].focus({ preventScroll: true }); e.preventDefault(); }
+    else if (e.key === 'Enter' && document.activeElement === document.body) location.href = href(Q[sel]);
   });
   var prev = {};
   (function pad() {
     var g = window.ArcadePad ? ArcadePad.read(ArcadePad.first()) : null;
     if (g) {
       var now = { r: g.right, l: g.left, a: g.a || g.start };
-      var bt = document.getElementById('boot'); var anyBtn = g.any || g.up || g.down || g.left || g.right;
-      if (bt) { if (anyBtn && window.arcadeBootDone) window.arcadeBootDone(); }
-      else { if (now.r && !prev.r) show(sel + 1, true); if (now.l && !prev.l) show(sel - 1, true); if (now.a && !prev.a) location.href = href(G[sel]); }
+      if ($('boot')) { if ((g.any || g.up || g.down || g.left || g.right) && window.arcadeBootDone) window.arcadeBootDone(); }
+      else if (n) { if (now.r && !prev.r) show(sel + 1, true); if (now.l && !prev.l) show(sel - 1, true); if (now.a && !prev.a) location.href = href(Q[sel]); }
       prev = now;
     }
     requestAnimationFrame(pad);
   })();
 });
 </script>
-<!-- ContentPad network bar: Home · Tour · Advertising · Magazine · Arcade · Live (2026-10-05) -->
-<script src="https://contentpad.io/cp-network.js?v=1" defer></script>
+<script src="https://contentpad.io/cp-network.js?v=5" defer></script>
 <script src="/app.js?v=1" defer></script>
 </body>
 </html>
