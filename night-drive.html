@@ -548,7 +548,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122610-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122611-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -785,10 +785,10 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     if (AC) { if (AC.state !== 'running' && AC.state !== 'closed') { try { var pr = AC.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } return; }
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     try { if (AC.state !== 'running') { var p0 = AC.resume(); if (p0 && p0.catch) p0.catch(function () {}); } } catch (e) {}
-    master = AC.createGain(); master.gain.value = SET.sound ? 0.9 : 0; master.connect(AC.destination);
+    master = AC.createGain(); master.gain.value = SET.sound ? 0.9 : 0; var lim = AC.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 4; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .16; master.connect(lim); lim.connect(AC.destination);   // nothing clips
     MG = AC.createGain(); MG.gain.value = SET.music ? 0.26 : 0; MG.connect(master);
     SG = AC.createGain(); SG.gain.value = 0.55; SG.connect(master);
-    EG = AC.createGain(); EG.gain.value = 0.32; EG.connect(master);
+    EG = AC.createGain(); EG.gain.value = 0; EGON = -1; EG.connect(master);
     // a little tape echo for the arpeggios
     DLY = AC.createDelay(1); DLY.delayTime.value = 0.28; var fb = AC.createGain(); fb.gain.value = 0.32; var dl = AC.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 2400;
     DLY.connect(dl); dl.connect(fb); fb.connect(DLY); dl.connect(MG);
@@ -849,26 +849,124 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     else if (n === 'cash') { [0, 0.06, 0.12].forEach(function (d, i) { tone('triangle', [1319, 1568, 2093][i], [1319, 1568, 2093][i], 0.16, 0.12, null, AC.currentTime + d); }); }
   }
   // Engine: two detuned oscillators through a low-pass, pitch follows rpm through the gears.
-  function Engine(pan) {
+  /* ════════════════ 2026-12-26 · ENGINES ════════════════
+     Dex: "perfect the engine sounds and sync when driving because sometimes you dont hear it."
+     Every car has its own engine: a loop of exhaust pulses in that engine's firing order, made here at three speeds and
+     cross-faded, so it climbs through the revs instead of sliding up like a synth. Throttle opens it up, lifting off closes
+     it down and lets it pop. Revs come from a real gearbox (revs()): speed over what this gear can do, with shifts.
+       f = where in the 720 degrees each cylinder fires, a = how hard each one sounds, hz = crank turns a second at the
+       red line, low = weight in the bottom end, t = turbo, idle = where it sits at a standstill */
+  function even(n) { var o = []; for (var i = 0; i < n; i++) o.push(i / n); return o; }
+  var ENGT = {
+    i4: { f: even(4), a: [1, .86, .95, .82], hz: 118, low: .7, rasp: 1.1, idle: .15 },
+    v8: { f: even(8), a: [1, .55, .92, 1.05, .5, .95, .6, .88], hz: 98, low: 1.5, rasp: .75, idle: .13 },
+    v6: { f: [0, .125, .333, .458, .667, .792], a: [1, .8, .95, .75, 1, .82], hz: 108, low: 1, rasp: .9, idle: .14 },
+    v12: { f: even(12), a: [1, .9, .95, .88, 1, .9, .94, .9, 1, .88, .95, .9], hz: 132, low: .75, rasp: 1.35, idle: .13 },
+    f12: { f: even(12), a: [1, .7, .95, .72, 1, .7, .92, .74, 1, .7, .95, .72], hz: 125, low: 1, rasp: 1.2, idle: .13 },
+    i5t: { f: even(5), a: [1, .78, .96, .7, .9], hz: 122, low: .9, rasp: 1.15, idle: .15, t: 1 },
+    v8t: { f: even(8), a: [1, .95, .97, .94, 1, .95, .96, .95], hz: 128, low: 1, rasp: 1.2, idle: .13, t: .7 },
+    v8d: { f: even(8), a: [1, .7, .9, .8, 1, .7, .92, .8], hz: 62, low: 1.7, rasp: .55, idle: .18, clat: 1 },
+    i4d: { f: even(4), a: [1, .75, .95, .7], hz: 68, low: 1.4, rasp: .6, idle: .2, clat: 1.2 },
+    i6: { f: even(6), a: [1, .85, .93, .82, .96, .86], hz: 92, low: 1.1, rasp: .8, idle: .14 },
+    bike: { f: even(4), a: [1, .93, .97, .9], hz: 185, low: .5, rasp: 1.3, idle: .12 },
+    twin: { f: [0, .4375], a: [1, .92], hz: 92, low: 1.6, rasp: .8, idle: .17 },
+    volt: { f: even(12), a: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], hz: 120, low: .2, rasp: .2, idle: .05, volt: 1 }
+  };
+  var ENGOF = { hatch: 'i4', muscle: 'v8', gull: 'v6', wedge: 'v12', exotic: 'f12', hyper: 'v8t', rally: 'i5t', rig: 'v8', sport: 'bike', chopper: 'twin', hearse: 'v8', softee: 'i4d', checker: 'i6', limo: 'v8', tow: 'v8d', rover: 'volt', ambo: 'v8' };
+  var ENGB = {}, ENGR = [0.22, 0.52, 0.95];
+  function engLoops(type) {   // three seamless loops of ten full cycles each
+    if (ENGB[type] && ENGB[type].sr === AC.sampleRate) return ENGB[type];
+    var T = ENGT[type], sr = AC.sampleRate, seed = 7, rn = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647 * 2 - 1; }, CY = 10;
+    var out = ENGR.map(function (r) {
+      var fc = T.hz * r, n = Math.round(sr * CY * 2 / fc), b = AC.createBuffer(1, n, sr), d = b.getChannelData(0), cyc = n / CY, i, k, c;
+      if (T.volt) { for (i = 0; i < n; i++) { var p = i / n * CY * 2 * Math.PI; d[i] = Math.sin(p * 8) * .5 + Math.sin(p * 24) * .28 + Math.sin(p * 40) * .12; } }
+      else for (c = 0; c < CY; c++) for (k = 0; k < T.f.length; k++) {
+        // one exhaust pulse: a thump, the pipe ringing, and the rasp of hot gas; no two quite alike
+        var at = (c + T.f[k]) * cyc + rn() * cyc * .004, amp = T.a[k] * (1 + rn() * .07), gap = cyc / T.f.length, len = Math.min(n, Math.round(Math.max(gap * 4, sr * .02))), w0 = 95 + 40 * r, w1 = 235 + 90 * r, w2 = 610 + 260 * r, w3 = 1500 + 700 * r, lp = 0;
+        for (i = 0; i < len; i++) {
+          var t = i / sr, q = Math.sin(6.2832 * w0 * t) * Math.exp(-t * (52 + 60 * r)) * T.low * .9 + Math.sin(6.2832 * w1 * t) * Math.exp(-t * (95 + 90 * r)) + Math.sin(6.2832 * w2 * t) * Math.exp(-t * (210 + 160 * r)) * .7 * T.rasp + Math.sin(6.2832 * w3 * t) * Math.exp(-t * (460 + 300 * r)) * .4 * T.rasp;
+          lp += (rn() - lp) * .5; q += lp * Math.exp(-t * (240 + 200 * r)) * .55 * T.rasp; if (T.clat) q += Math.sin(6.2832 * 2700 * t) * Math.exp(-t * 900) * .5 * T.clat;
+          d[(Math.round(at) + i + n) % n] += q * amp * Math.min(1, i / 6);
+        }
+      }
+      var m = 0, s = 0; for (i = 0; i < n; i++) m += d[i]; m /= n; for (i = 0; i < n; i++) { d[i] -= m; s += d[i] * d[i]; } s = .22 / Math.sqrt(s / n + 1e-9); for (i = 0; i < n; i++) d[i] *= s; return b;
+    });
+    out.sr = sr; return (ENGB[type] = out);
+  }
+  var SHAPER = null;
+  function Engine(pan, id, other) {
     if (!AC) return null;
-    var e = { o1: AC.createOscillator(), o2: AC.createOscillator(), o3: AC.createOscillator(), lp: AC.createBiquadFilter(), g: AC.createGain(), skid: AC.createBufferSource(), sf: AC.createBiquadFilter(), sg: AC.createGain() };
-    e.o1.type = 'sawtooth'; e.o2.type = 'square'; e.o3.type = 'sawtooth'; e.o2.detune.value = -1200; e.o3.detune.value = 9;
-    e.lp.type = 'lowpass'; e.lp.frequency.value = 600; e.lp.Q.value = 3; e.g.gain.value = 0.0001;
-    var out = EG;
-    if (AC.createStereoPanner && pan) { e.p = AC.createStereoPanner(); e.p.pan.value = pan; e.p.connect(EG); out = e.p; }
-    e.o1.connect(e.lp); e.o2.connect(e.lp); e.o3.connect(e.lp); e.lp.connect(e.g); e.g.connect(out);
-    e.skid.buffer = NB; e.skid.loop = true; e.sf.type = 'bandpass'; e.sf.frequency.value = 1500; e.sf.Q.value = 3; e.sg.gain.value = 0.0001;
-    e.skid.connect(e.sf); e.sf.connect(e.sg); e.sg.connect(out);
-    var t = AC.currentTime; e.o1.start(t); e.o2.start(t); e.o3.start(t); e.skid.start(t);
-    e.set = function (rpm, thr, skid, boost) {
-      var n = AC.currentTime, f = 38 + rpm * 125 + (boost ? 18 : 0);
-      e.o1.frequency.setTargetAtTime(f, n, 0.03); e.o2.frequency.setTargetAtTime(f, n, 0.03); e.o3.frequency.setTargetAtTime(f * 1.5, n, 0.03);
-      e.lp.frequency.setTargetAtTime(380 + rpm * 900 + thr * 900 + (boost ? 900 : 0), n, 0.05);
-      e.g.gain.setTargetAtTime(0.06 + thr * 0.14 + rpm * 0.05, n, 0.05);
-      e.sg.gain.setTargetAtTime(Math.max(0.0001, skid * 0.22), n, 0.05);
+    var type = ENGOF[id] || 'i4', T = ENGT[type], L = engLoops(type), t0 = AC.currentTime, src = [], e = { id: id, T: T, spool: 0, pop: 0, was: 0 };
+    if (!SHAPER) { SHAPER = new Float32Array(1025); for (var i = 0; i < 1025; i++) { var x = i / 512 - 1; SHAPER[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); } }
+    var mix = AC.createGain(), ws = AC.createWaveShaper(), lp = AC.createBiquadFilter(), body = AC.createBiquadFilter(), pres = AC.createBiquadFilter(), g = AC.createGain(), pn = AC.createStereoPanner ? AC.createStereoPanner() : null;
+    ws.curve = SHAPER; lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = .8; body.type = 'peaking'; body.frequency.value = 170; body.gain.value = 3 * T.low; body.Q.value = .8; pres.type = 'peaking'; pres.frequency.value = 1300; pres.gain.value = 4; pres.Q.value = .7; g.gain.value = 0.0001; mix.gain.value = 1;
+    L.forEach(function (b) { var s = AC.createBufferSource(), v = AC.createGain(); s.buffer = b; s.loop = true; v.gain.value = 0; s.connect(v); v.connect(mix); s.start(t0); src.push([s, v]); });
+    mix.connect(ws); ws.connect(lp); lp.connect(body); body.connect(pres); pres.connect(g); if (pn) { pn.pan.value = pan || 0; g.connect(pn); pn.connect(EG); } else g.connect(EG);
+    var out = pn || EG, nz = AC.createBufferSource(), nf = AC.createBiquadFilter(), ng = AC.createGain(); nz.buffer = NB; nz.loop = true; nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = .7; ng.gain.value = 0.0001; nz.connect(nf); nf.connect(ng); ng.connect(out); nz.start(t0);
+    var sk = null, sf, sg, wh = null, wg;
+    if (!other) { sk = AC.createBufferSource(); sf = AC.createBiquadFilter(); sg = AC.createGain(); sk.buffer = NB; sk.loop = true; sf.type = 'bandpass'; sf.frequency.value = 1500; sf.Q.value = 3; sg.gain.value = 0.0001; sk.connect(sf); sf.connect(sg); sg.connect(out); sk.start(t0); }
+    if (T.t && !other) { wh = AC.createOscillator(); wg = AC.createGain(); wh.type = 'sine'; wh.frequency.value = 2500; wg.gain.value = 0.0001; wh.connect(wg); wg.connect(out); wh.start(t0); }
+    // r: revs 0..1.05, thr: 0..1, o: { skid, boost, vol, pan, pitch }
+    e.set = function (r, thr, o, at) {
+      o = o || {}; var n = at == null ? AC.currentTime : at, vol = o.vol == null ? 1 : o.vol, k = Math.max(.05, r) * (o.pitch || 1), i;
+      var w = r <= ENGR[0] ? [1, 0, 0] : r < ENGR[1] ? [1 - (r - ENGR[0]) / (ENGR[1] - ENGR[0]), 0, 0] : r < ENGR[2] ? [0, 1 - (r - ENGR[1]) / (ENGR[2] - ENGR[1]), 0] : [0, 0, 1]; if (r > ENGR[0] && r < ENGR[1]) w[1] = 1 - w[0]; else if (r >= ENGR[1] && r < ENGR[2]) w[2] = 1 - w[1];
+      for (i = 0; i < 3; i++) { src[i][0].playbackRate.setTargetAtTime(k / ENGR[i], n, 0.018); src[i][1].gain.setTargetAtTime(Math.sqrt(w[i]), n, 0.03); }
+      mix.gain.setTargetAtTime(.8 + thr * .9, n, .04);
+      lp.frequency.setTargetAtTime(T.volt ? 3000 : 520 + r * 1500 + thr * (1500 + 3600 * r) + (o.boost ? 1500 : 0), n, .04);
+      g.gain.setTargetAtTime(vol * (T.volt ? .5 : 1) * (.50 + thr * .34 + r * .20 + (o.boost ? .08 : 0)), n, .035);
+      nf.frequency.setTargetAtTime(500 + r * 1500, n, .05); ng.gain.setTargetAtTime(vol * (T.volt ? 0 : .015 + thr * r * .11), n, .05);
+      if (pn && o.pan != null) pn.pan.setTargetAtTime(clamp(o.pan, -1, 1), n, .06);
+      if (sk) { var s = o.skid || 0; sf.frequency.setTargetAtTime(1250 + 500 * s, n, .08); sg.gain.setTargetAtTime(Math.max(0.0001, s * .15), n, .05); }
+      if (wh) { e.spool += (thr * r - e.spool) * (thr * r > e.spool ? .05 : .12); wh.frequency.setTargetAtTime(2200 + e.spool * 6200, n, .05); wg.gain.setTargetAtTime(e.spool * e.spool * .03 * T.t * vol, n, .05); }
+      if (!other && at == null) {   // lift off high in the revs: the turbo sighs, the exhaust pops
+        if (e.was > .7 && thr < .2 && r > .55) { e.pop = T.low > .8 && !T.t ? 5 : 3; if (T.t && e.spool > .25) noise(.28, .16 * vol, 'bandpass', 3400, EG, null, 1.2); }
+        e.was += (thr - e.was) * .5; if (e.pop > 0 && thr < .3 && Math.random() < .10) { e.pop--; noise(.05, (.18 + .2 * Math.random()) * vol, 'lowpass', 900 + 900 * Math.random(), EG); }
+      }
     };
-    e.stop = function () { try { var n = AC.currentTime; e.g.gain.setTargetAtTime(0.0001, n, 0.08); e.sg.gain.setTargetAtTime(0.0001, n, 0.05); [e.o1, e.o2, e.o3, e.skid].forEach(function (o) { o.stop(n + 0.4); }); } catch (x) {} };
+    e.stop = function () { try { var n = AC.currentTime; g.gain.setTargetAtTime(0.0001, n, .06); ng.gain.setTargetAtTime(0.0001, n, .05); if (sg) sg.gain.setTargetAtTime(0.0001, n, .05); if (wg) wg.gain.setTargetAtTime(0.0001, n, .05); src.map(function (s) { return s[0]; }).concat([nz, sk, wh]).forEach(function (s) { if (s) s.stop(n + .4); }); } catch (x) {} };
     return e;
+  }
+  /* the gearbox you hear: revs are speed over what this gear can do. Up at the top of a gear, down with a gap so it never
+     hunts, a cut on every change, the clutch slipping off the line, the wheels racing in the air */
+  var GEARS = [0, .20, .36, .53, .70, .86, 1.06];
+  function revs(c, R, dt) {
+    var V = c.rv || (c.rv = { g: 1, r: .15, cut: 0, l: 0 }), idle = (ENGT[ENGOF[c.def.id]] || ENGT.i4).idle, v = Math.abs(c.v) / c.st.top, thr = c.wreck || c.foot ? 0 : clamp(c.inp.thr || 0, 0, 1), want, sp = 13;
+    if (R.drag) { want = Math.max(idle, Math.min(1.04, c.dg.rpm)); if (c.dg.cut > 0) thr = 0; if (c.dg.blown) { want = 0.05; thr = 0; } V.g = c.dg.g + 1; sp = 26; }
+    else if (R.state === 'count') { want = idle + thr * (.62 + .05 * Math.sin(performance.now() / 45)); sp = thr ? 5 : 3; V.g = 1; }
+    else {
+      if (V.cut <= 0) { if (V.g < 6 && v > GEARS[V.g] * (c.boost ? .99 : .90 + .08 * thr)) { V.g++; V.cut = .13; } else if (V.g > 1 && v < GEARS[V.g - 1] * (thr > .5 ? .80 : .66)) { V.g--; V.cut = .09; V.blip = 1; } }
+      while (V.g > 1 && v < GEARS[V.g - 1] * .5) V.g--;
+      want = v / GEARS[V.g]; if (V.g === 1) want = Math.max(want, idle + thr * .36 * clamp(1 - v / .12, 0, 1)); if (c.air) want = Math.max(want, thr ? .97 : want); else if (c.drift || Math.abs(c.slip || 0) > .2) want += .10 * thr; want = clamp(want, idle, 1.03);
+      if (V.cut > 0) { V.cut -= dt; if (!V.blip) thr = 0; sp = 18; } else V.blip = 0;
+    }
+    if (c.wreck) want = idle; V.r += (want - V.r) * (1 - Math.exp(-dt * sp)); V.l += (thr - V.l) * (1 - Math.exp(-dt * 16)); return V;
+  }
+  function engineFrame(R, dt) {   // once a frame: yours, and in a one-player race the two nearest others going by
+    if (!AC || AC.state !== 'running') return;
+    R.humans.forEach(function (h, i) {
+      ensureEngine(h, i, R.humans.length); if (!h.eng) return; var V = revs(h, R, dt), v = Math.abs(h.v), vol = 1;
+      if (h.foot) vol = clamp(1 - Math.hypot(h.foot.x - h.x, h.foot.z - h.z) / 28, 0, 1) * .7;
+      h.eng.set(V.r, V.l, { skid: h.wreck || h.foot || h.air ? 0 : h.drift ? .9 : h.touch ? .5 : Math.max(h.inp.brk > .5 && v > 15 ? .4 : 0, clamp((Math.abs(h.slip || 0) - .12) * 2.4, 0, .8)), boost: h.boost, vol: vol });
+    });
+    var me = R.humans[0], N = R.near || (R.near = []); if (R.humans.length > 1 || !me.cam || TOUCH) return;
+    var P = me.cam.position, L = R.cars.filter(function (c) { return c !== me && c.mesh && !c.gone && !c.block && !c.spare && c.mesh.visible && c.def; }).map(function (c) { return [c, Math.hypot(c.mesh.position.x - P.x, c.mesh.position.z - P.z)]; }).filter(function (q) { return q[1] < 55; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 2);
+    N.forEach(function (s) { if (!L.some(function (q) { return q[0] === s.c; })) { s.e.stop(); s.off = true; } }); N = R.near = N.filter(function (s) { return !s.off; });
+    var el = me.cam.matrixWorld.elements;
+    L.forEach(function (q) {
+      var c = q[0], s = N.filter(function (x) { return x.c === c; })[0]; if (!s) { if (N.length >= 2) return; s = { c: c, d: q[1], e: Engine(0, c.cop ? 'muscle' : c.def.id, true) }; if (!s.e) return; N.push(s); }
+      var V = revs(c, R, dt), cl = clamp((s.d - q[1]) / Math.max(dt, .004), -60, 60); s.d = q[1]; s.cl = (s.cl || 0) + (cl - (s.cl || 0)) * .15;
+      var dx = c.mesh.position.x - P.x, dz = c.mesh.position.z - P.z, near = clamp(1 - q[1] / 55, 0, 1);
+      s.e.set(V.r, V.l, { vol: near * near * .75, pan: (dx * el[0] + dz * el[2]) / Math.max(4, q[1]) * .8, pitch: 1 + s.cl / 340 });
+    });
+  }
+  function enginesOff(R) { if (!R) return; (R.near || []).forEach(function (s) { s.e.stop(); }); R.near = []; }
+  /* the engine channel follows what's on the screen, every frame. (It used to be shut by Pause and opened only by Resume,
+     so Restart or Quit from the pause menu, or coming back to a tab that had paused itself, left every later race silent.) */
+  var EGON = -1, EGT = 0;
+  function engineBus() {
+    if (!AC || !EG) return; var on = RACE && STATE === 'race' ? (TALK.on ? .15 : .37) : RACE && STATE === 'results' ? .13 : 0;
+    if (on !== EGON) { EGON = on; EG.gain.cancelScheduledValues(AC.currentTime); EG.gain.setTargetAtTime(on, AC.currentTime, .06); }
+    if (on && AC.state !== 'running' && AC.state !== 'closed' && performance.now() > EGT) { EGT = performance.now() + 1000; try { var p = AC.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   }
 
   // Police siren: a wail far off, a yelp up close; loudness by how near the closest cruiser is.
@@ -1881,7 +1979,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       g.add(w); wheels.push(w);
     }); });
     var fx = { wheels: wheels, tail: tail, tailOff: tailOff, tailOn: tailOn };
-    addCarFx(g, def, opt, fx, hy, def.Wd);
+    solidOwn(g, def, fx, opt); addCarFx(g, def, opt, fx, hy, def.Wd);
     if (def.cop) addLightBar(g, fx, rx, top + 0.05, opt);
     g.userData.fx = fx;
     return g;
@@ -3481,7 +3579,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
      version. The paint is real paint: colour underneath, the street in the clear coat on top. The tail wears the original
      rear photo, so the lamps are the ones you know. Wheels are round, turn with the road, and the front pair steers.
      The photo-projected car stays as the Classic look and as the fallback. */
-  var CARS3D = { muscle: 1, hatch: 1, gull: 1, wedge: 1, exotic: 1, hyper: 1, rally: 1, rig: 1, sedan: 1, wagon: 1, truck: 1, cruiser: 1, interceptor: 1, sport: 1, chopper: 1 }, ND3D = window.ND3D_BASE || '/nd3d/';
+  var CARS3D = { muscle: 1, hatch: 1, gull: 1, wedge: 1, exotic: 1, hyper: 1, rally: 1, rig: 1, sedan: 1, wagon: 1, truck: 1, cruiser: 1, interceptor: 1, sport: 1, chopper: 1, hearse: 1, softee: 1, checker: 1, limo: 1, tow: 1, rover: 1, ambo: 1 }, ND3D = window.ND3D_BASE || '/nd3d/';
+  var OWN3 = { hearse: 1, softee: 1, checker: 1, limo: 1, tow: 1, rover: 1, ambo: 1 };   // the one-offs: their own colours, tail lamps and hubcaps, no photo car behind them
   var BIKES3 = { sport: 1, chopper: 1 };   // their colour is on the points, no picture
   GFX.duo = []; function V3D(id) { return id === 'muscle' ? 2 : 1; }   // raise when a file changes
   function load3D(id) {
@@ -3518,11 +3617,11 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     ' lamp = step(vP.x, -0.95) * smoothstep(0.40, 0.55, A.r) * smoothstep(1.6, 2.4, A.r / max(A.g, 0.02)); hd = step(0.55, vP.x) * smoothstep(0.35, 0.6, n.x) * smoothstep(0.092, 0.082, distance(vP.yz, vec2(1.08, -0.147)));',
     '#else\n float wh = max(step(vP.x, -0.36) * step(vP.y, 0.72), step(0.36, vP.x) * step(vP.y, 0.64)), pipe = step(vP.x, -0.62) * step(vP.y, 0.93) * step(0.085, abs(vP.z)) * step(vP.y, 0.86 + 0.0 * vP.x); body = grey * (1.0 - wh) * (1.0 - pipe);',
     ' float ld = distance(vP.yz, vec2(1.02, -0.03)); lamp = step(vP.x, -0.98) * step(n.x, -0.3) * smoothstep(0.078, 0.066, ld); A = mix(A, vec3(0.85, 0.05, 0.06), lamp); hd = step(0.50, vP.x) * step(1.0, vP.y) * step(vP.y, 1.19) * step(0.06, abs(vP.z)) * step(abs(vP.z), 0.24) * smoothstep(0.36, 0.22, lum);',
-    '#endif\n body *= (1.0 - lamp) * (1.0 - hd); float tail = 0.0;\n#else',
+    '#endif\n body *= (1.0 - lamp) * (1.0 - hd); float tail = 0.0;\n#elif defined(OWN)\n float tail = 0.0; hd = 0.0; lamp = step(q.x, 0.10) * step(n.x, 0.2) * smoothstep(0.30, 0.45, A.r) * smoothstep(1.9, 2.6, A.r / max(A.g, 0.02));\n#else',
     // the tail: the original photo, square on
     ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, belt < 0.5 ? 1.0 : 0.70);',
     ' if (tail > 0.0) { float zz = clamp((vP.z / (b1.z * 0.945)) * 0.5 * 0.97 + 0.5, 0.004, 0.996); vec4 t = texture2D(atlas, rRear.xy + vec2(zz, clamp(q.y, 0.004, 0.996)) * rRear.zw); float tl = dot(t.rgb, vec3(0.3, 0.59, 0.11)); vec3 tr = t.rgb / max(t.a, 0.01); float red = smoothstep(0.32, 0.55, tr.r) * smoothstep(1.35, 1.8, tr.r / max(tr.g, 0.02)); float k = tail * step(0.6, t.a); float ts = (max(tr.r, max(tr.g, tr.b)) - min(tr.r, min(tr.g, tr.b))) / max(max(tr.r, max(tr.g, tr.b)), 0.01); A = mix(A, tr, k); body = mix(body, smoothstep(0.30, 0.42, tl) * (1.0 - red) * (1.0 - smoothstep(0.30, 0.45, ts)), k); lamp = red * k; lum = mix(lum, tl, k); glass *= 1.0 - k; }\n#endif',
-    ' float lit = 1.0;\n#ifdef USE_INSTANCING\n lit = 0.0;\n#endif\n vec3 coat = paintMix > 0.5 ? paint * vPC : vec3(0.60, 0.62, 0.65); if (wrap.x > 0.5) coat = mix(coat, wrap.yzw, wrapM(wrap.x, q, n)); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl) * (1.0 - (0.14 + 0.24 * showroom) * fixedC * smoothstep(0.5, 0.9, lum)), base, body * (1.0 - fixedC)); body = max(body, fixedC * (1.0 - tail) * smoothstep(0.24, 0.32, q.y) * step(sat, 0.45) * 0.8); base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, mix(vec3(0.30, 0.31, 0.33), vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), lit), hd);',
+    ' float lit = 1.0;\n#ifdef USE_INSTANCING\n lit = 0.0;\n#endif\n vec3 coat = paintMix > 0.5 ? paint * vPC : vec3(0.60, 0.62, 0.65); if (wrap.x > 0.5) coat = mix(coat, wrap.yzw, wrapM(wrap.x, q, n)); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl) * (1.0 - (0.14 + 0.24 * showroom) * fixedC * smoothstep(0.5, 0.9, lum)), base, body * (1.0 - fixedC)); body = max(body, fixedC * (1.0 - tail) * smoothstep(0.24, 0.32, q.y) * step(sat, 0.45) * 0.8);\n#ifdef OWN\n body = 0.75 * (1.0 - glass) * (1.0 - lamp) * smoothstep(0.10, 0.2, q.y);\n#endif\n base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, mix(vec3(0.30, 0.31, 0.33), vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), lit), hd);',
     ' float gr = smoothstep(0.30, 0.04, q.y); base *= 1.0 - 0.45 * gr;',
     ' vec3 R = reflect(-V, N); float f5 = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0); float shine = max(body, glass);\n#ifdef BIKE\n shine = max(shine, 0.75 * smoothstep(0.5, 0.75, lum) * (1.0 - smoothstep(0.1, 0.2, sat)));\n#endif\n vec3 env = street(R, 1.0 - shine); float k = mix(0.03 + 0.10 * f5, mix(0.085, 0.16, glass) + 0.85 * f5, shine) * (1.0 - 0.5 * gr);',
     ' vec3 sp = vec3(0.0); if (gL > 5.5) for (int i = 0; i < 16; i++) { vec3 D = gLP[i].xyz - vWP; float r2 = dot(D, D); if (r2 > 1600.0) continue; float s = max(dot(R, D * inversesqrt(r2)), 0.0); sp += gLC[i] * (pow(s, 420.0) * 0.8 + pow(s, 40.0) * 0.03) / (r2 * 0.03 + 1.0); }',
@@ -3557,13 +3656,13 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     function bodyMat(tex) {
       var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: data.rear }, showroom: { value: opt.env ? 1 : 0 } }, bodyTraits(data, m3)]);
       u.map = { value: tex }; u.atlas = { value: data.tex }; u.paint = src.paint; u.paintMix = src.paintMix; u.brake = src.brake; u.wrap = src.wrap; u.glowC = src.glowC; ['gL', 'gTop', 'gHor', 'gLP', 'gLC'].forEach(function (k) { u[k] = GU[k]; });
-      return new THREE.ShaderMaterial({ uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
+      return new THREE.ShaderMaterial({ defines: data.own ? { OWN: 1 } : {}, uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
     }
     out.near = new THREE.Mesh(m3.geo[0], bodyMat(m3.tex[0])); out.far = new THREE.Mesh(m3.geo[1], bodyMat(m3.tex[1])); out.far.visible = false; G.add(out.near); G.add(out.far);
     var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { spin: { value: 0 }, rSide: { value: data.side }, box0: { value: built.box.min }, box1: { value: built.box.max }, expo: { value: opt.expo || 1 } }]); u.atlas = { value: data.tex }; u.steer = out.steer;
     out.wheel = new THREE.ShaderMaterial({ uniforms: u, vertexShader: W3_V, fragmentShader: W3_F, fog: true, side: THREE.DoubleSide }); G.add(new THREE.Mesh(wheels3D(data, m3), out.wheel));
     // the dark of the wheel wells and the floor
-    var fl = new THREE.Mesh(LINER, LINERM); fl.scale.set(m3.L * 0.80, 0.26, m3.wheels[0].zin * 2 - 0.06); fl.position.set(0, 0.42, 0); G.add(fl);
+    var fl = new THREE.Mesh(LINER, LINERM); fl.scale.set(m3.L * 0.80, 0.26, m3.wheels[0].zin * 2 - 0.06); fl.position.set(0, 0.42, 0); if (!data.open) G.add(fl);
     return out;
   }
   var LINER = new THREE.BoxGeometry(1, 1, 1), LINERM = new THREE.MeshBasicMaterial({ color: 0x050507 }); LINER.keep = true;
@@ -3576,6 +3675,21 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     }
   }
 
+
+  /* the seven one-off vehicles in the city: the block version stands in until the real one has loaded */
+  var OWNP = {};
+  function solidOwn(g, def, fx, opt) {
+    if (TOUCH || !OWN3[def.id] || opt.ghost) return; var flat = g.children.filter(function (o) { return o.isMesh; });
+    (OWNP[def.id] = OWNP[def.id] || Promise.all([load3D(def.id), loadImg(ND3D + def.id + '-side.webp?v=' + V3D(def.id))])).then(function (a) {
+      var m3 = a[0]; if (!m3 || !a[1]) return; if (!m3.sideT) { m3.sideT = new THREE.Texture(a[1]); m3.sideT.anisotropy = MAXANI; m3.sideT.needsUpdate = true; m3.sideT.keep = true; }
+      var one = new THREE.Vector4(0, 0, 1, 1), box = { min: new THREE.Vector3(-m3.L / 2, 0, -1), max: new THREE.Vector3(m3.L / 2, m3.H, 1) }, built = { box: box, wheels: m3.wheels.map(function (w) { return { x: w.x, y: w.r, r: w.r }; }) };
+      var pm = { uniforms: { paint: { value: new THREE.Color(1, 1, 1) }, paintMix: { value: 1 }, brake: { value: 0 }, wrap: { value: new THREE.Vector4() }, glowC: { value: new THREE.Color(0) } } };
+      var S = solidCar({ m3: m3, tex: m3.sideT, side: one, rear: one, fixed: true, own: true, open: def.id === 'rover', built: built }, built, pm, opt); S.group.visible = false; g.add(S.group);
+      S.near.onBeforeRender = S.far.onBeforeRender = function () { pm.uniforms.brake.value = fx.tail.color.r > 0.7 ? 1 : 0; };
+      fx.wheelMat = S.wheel; fx.steer = S.steer; if (fx.bar) g.children.forEach(function (o) { if (o.isMesh && (o.material === fx.bar.red || o.material === fx.bar.blue || (o.geometry.parameters && o.geometry.parameters.width === 0.34))) flat.push(o); });
+      GFX.duo.push({ g: g, flat: flat, solid: S, on: false, idle: 0 });
+    });
+  }
 
   /* ── the remaster, part 3: what stands along the road ──
      Parked cars are the same sculpted cars the traffic drives (near and far versions, one draw per model), palms have
@@ -3601,7 +3715,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       var wm = wheel(), lin = new THREE.Matrix4().makeTranslation(0, 0.42, 0).multiply(new THREE.Matrix4().makeScale(m3.L * 0.80, 0.26, m3.wheels[0].zin * 2 - 0.06));
       sets.push({ it: L.map(function (it) { var e = it.m.elements; return { m: it.m, f: it.m.clone().multiply(lin), c: new THREE.Color(it.col), x: e[12], y: e[13], z: e[14] }; }), nb: im(m3.geo[0], body(m3.tex[0]), near, 1), fb: im(m3.geo[1], body(m3.tex[1]), L.length, 1), nw: im(wheels3D(data, m3), wm, near), fw: im(wheels3D(data, m3, true), wm, L.length), fl: im(LINER, LINERM, L.length), cap: near });
     });
-    gfxHD(scene, G); scene.userData.gfxPark = sets; return ok;
+    gfxHD(scene, G); scene.userData.gfxPark = (scene.userData.gfxPark || []).concat(sets); return ok;
   }
   function parkStep(S, cam, fwd) {
     var P = S.scene.userData.gfxPark; if (!P) return; var c = cam.position;
@@ -4624,8 +4738,9 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
      and if the browser is still holding sound back a small note says so. ── */
   ['keydown', 'mousedown', 'pointerup', 'touchend', 'click'].forEach(function (ev) { window.addEventListener(ev, function () { audioInit(); }, { capture: true, passive: true }); });
   function ensureEngine(hh, i, n) {
+    if (hh.eng && hh.eng.id !== hh.def.id) { hh.eng.stop(); hh.eng = null; hh.rv = null; }   // changed cars
     if (hh.eng || hh.noEng || !AC || AC.state !== 'running') return;
-    hh.eng = Engine(n > 1 ? (i ? 0.45 : -0.45) : 0);
+    hh.eng = Engine(n > 1 ? (i ? 0.45 : -0.45) : 0, hh.def.id);
   }
   var sndShown = false;
   function soundHint() {
@@ -4946,9 +5061,9 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var lotCars = out.parked.filter(function (p) { return p.lot; });
     if (lotCars.length) {
       var mg = new Merger(), list = [];
-      lotCars.forEach(function (p) { var M = new THREE.Matrix4().makeBasis(V3(p.tx, 0, p.tz), UP, V3(-p.tz, 0, p.tx)).setPosition(V3(p.x, 0, p.z)); addCarToMerger(mg, CIV[0], M, p.col, false); list.push({ m: M, col: p.col, model: 'sedan' }); });
+      lotCars.forEach(function (p) { var M = new THREE.Matrix4().makeBasis(V3(p.tx, 0, p.tz), UP, V3(-p.tz, 0, p.tx)).setPosition(V3(p.x, 0, p.z)); addCarToMerger(mg, CIV[0], M, p.col, false); list.push({ m: M, col: p.col, model: list.length % 3 === 1 ? 'wagon' : 'sedan' }); });
       var proc = new THREE.Mesh(mg.geo(), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x444444 })); scene.add(proc);
-      Promise.all(['sedan'].map(buildPhotoCar)).then(function () { if (photoParked(scene, list)) { scene.remove(proc); proc.geometry.dispose(); } });
+      Promise.all(['sedan', 'wagon'].map(buildPhotoCar)).then(function () { if (parkedSwap(scene, list)) { scene.remove(proc); proc.geometry.dispose(); } });
     }
   }
 
@@ -5596,7 +5711,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     makeCityTraffic(R, opt.traffic == null ? 2 : opt.traffic); makeHwTraffic(R, opt.traffic == null ? 2 : opt.traffic); R.tl = trafficLights(R);
     cityPoliceSetup(R, opt.police == null ? 1 : opt.police);
     R.sparks = makeSparks(R); R.tfx = makeTyreFx(R, W.S.scene); if (W.S.refl) W.S.refl.hide.push(R.tfx.skid);
-    humans.forEach(function (h, i) { h.eng = Engine(0); h.cam = CAMS[i]; h.cam.userData = {}; h.yaw = 0; placeCity(h); updateCam(h.cam, h, TR, 0.016, SET.cam, true); });
+    humans.forEach(function (h, i) { h.cam = CAMS[i]; h.cam.userData = {}; h.yaw = 0; placeCity(h); updateCam(h.cam, h, TR, 0.016, SET.cam, true); });
     R.cars.forEach(function (c) { placeCity(c); });
     R.traffic.forEach(placeTraffic); updateTrafficLights(R);
     buildHud();
@@ -6971,18 +7086,12 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       else if (cc.special === 'ambo' && cc.mesh.userData.fx && cc.mesh.userData.fx.bar) { var afx = cc.mesh.userData.fx; afx.bar.on = cc.human != null && !cc.foot; afx.bar.idle = !afx.bar.on; flashBar(afx, now); }
     }
     for (j = 0; j < R.cars.length; j++) if (!R.cars[j].block) tyreFx(R, R.cars[j], dt);
-    stepTyreFx(R, dt); stepSparks(R, dt);
+    engineFrame(R, dt); stepTyreFx(R, dt); stepSparks(R, dt);
     R.traffic.forEach(function (t) { if (!t.gone) placeTraffic(t); });
     staticStep(R, dt);
     updateTrafficLights(R);
     R.humans.forEach(function (hh, hi) {
       if (hh.foot) footCam(hh.cam, hh, dt); else if (hh.wreck) crashCam(hh.cam, hh, dt); else updateCam(hh.cam, hh, R.TR, dt, SET.cam);
-      ensureEngine(hh, hi, R.humans.length);
-      if (hh.eng) {
-        var v = Math.abs(hh.v), top = hh.st.top, G = [0, .2, .36, .52, .68, .84, 1.3], g = 1; while (g < G.length - 1 && v > G[g] * top) g++;
-        var rpm = R.drag ? 0.12 + hh.dg.rpm * 0.95 : R.state === 'count' ? 0.12 + hh.inp.thr * 0.7 : clamp((v - G[g - 1] * top) / ((G[g] - G[g - 1]) * top), 0, 1) * 0.8 + 0.18;
-        hh.eng.set(rpm, hh.inp.thr, hh.drift ? 0.9 : hh.touch ? 0.5 : (hh.inp.brk > 0.5 && v > 15 ? 0.4 : 0), hh.boost);
-      }
     });
     if (!R.outrun) dragMeetStep(R, dt); if (R.state === 'run') { repFrame(R, dt); pinkStep(R, dt); } if (R.goPink) { sfx('ok'); var gp = R.goPink; endRace(); UI.show('sTitle', true); pinkOpen(gp); return; } if (R.goDrag) { sfx('ok'); var gd = R.goDrag; startDrag(STRIPS[gd.k], { back: gd.back }); return; }
     if (R.goRace != null && !R.outrun) { sfx('ok'); startCity(CITY, Object.assign({}, CITY_OPT, { mode: 'race', race: R.goRace })); return; }   // stopped in a start light
@@ -7205,7 +7314,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     if (type === 'hp') RACE.hp = { heat: 1, next: 5, t: 0, takedowns: 0, block: null, over: null, started: false };
     setupPolice(RACE, police);
     RACE.sparks = makeSparks(RACE); RACE.tfx = makeTyreFx(RACE, W.S.scene); if (W.S.refl) W.S.refl.hide.push(RACE.tfx.skid);
-    humans.forEach(function (h, i) { h.eng = Engine(humans.length > 1 ? (i ? 0.45 : -0.45) : 0); h.cam = CAMS[i]; h.cam.userData = {}; placeCar(h, TR); updateCam(h.cam, h, TR, 0.016, SET.cam, true); });
+    humans.forEach(function (h, i) { h.cam = CAMS[i]; h.cam.userData = {}; placeCar(h, TR); updateCam(h.cam, h, TR, 0.016, SET.cam, true); });
     RACE.cars.forEach(function (c) { placeCar(c, TR); });
     RACE.traffic.forEach(function (t) { placeCar(t, TR); }); updateTrafficLights(RACE);
     buildHud();
@@ -7219,7 +7328,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function endRace(keepWorld) {
     if (!RACE) return;
     if (RACE.pink && RACE.state === 'run' && !RACE.pink.done) { var pm = RACE.humans[0]; pinkSettle(RACE, !!pm.finished && !pm.dnf && pm.place === 1); }   // walking out after GO is losing
-    RACE.humans.forEach(function (h) { if (h.eng) h.eng.stop(); });
+    enginesOff(RACE); RACE.humans.forEach(function (h) { if (h.eng) h.eng.stop(); });
     RACE.cars.concat(RACE.traffic || []).forEach(function (c) { if (c.mesh) { RACE.W.S.scene.remove(c.mesh); c.mesh.traverse(function (o) { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); }); } });
     if (RACE.tl) [RACE.tl.head, RACE.tl.tail].forEach(function (p) { RACE.W.S.scene.remove(p); p.geometry.dispose(); });
     if (RACE.sparks) { RACE.W.S.scene.remove(RACE.sparks.p); RACE.sparks.p.geometry.dispose(); }
@@ -7378,7 +7487,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var n = S.traffic + (DRAG.lv === 2 && !PK ? 1 : 0), all = makeTraffic(RACE, 2), keep = []; all.forEach(function (t) { if (t.dir > 0 && keep.length < n) keep.push(t); else { W.S.scene.remove(t.mesh); } });
     keep.forEach(function (t, j) { t.s = lerp(0.34, 0.86, (j + 0.5) / keep.length) * S.len + rnd(-12, 12); t.d = t.lane = DLANE[Math.floor(Math.random() * 4)]; t.v = t.vWant = 11 + Math.random() * 3; }); RACE.traffic = keep; RACE.tl = trafficLights(RACE);
     setupPolice(RACE, 0); RACE.sparks = makeSparks(RACE); RACE.tfx = makeTyreFx(RACE, W.S.scene); if (W.S.refl) W.S.refl.hide.push(RACE.tfx.skid);
-    me.eng = Engine(0); me.cam = CAMS[0]; me.cam.userData = {}; placeCar(me, TR); updateCam(me.cam, me, TR, 0.016, SET.cam, true);
+    me.cam = CAMS[0]; me.cam.userData = {}; placeCar(me, TR); updateCam(me.cam, me, TR, 0.016, SET.cam, true);
     RACE.cars.forEach(function (c) { placeCar(c, TR); }); RACE.traffic.forEach(function (t) { placeCar(t, TR); }); updateTrafficLights(RACE);
     buildHud(); HUDS[0].el.classList.add('dragm'); $('hudWrap').insertAdjacentHTML('beforeend', '<canvas id="dgTach" width="560" height="560"></canvas><canvas id="dgBar" width="1200" height="72"></canvas><div id="dgCall"></div>');
     STATE = 'race'; UI.hideAll(); $('touch').hidden = !TOUCH; $('tDrift').textContent = 'SHIFT'; $('split').hidden = true; $('bg').hidden = true; $('cash').hidden = true; musicStop(); sfx('radio'); resize();
@@ -7426,7 +7535,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var ds = c.v * h; c.s = ((c.s + ds) % TR.L + TR.L) % TR.L; c.total += ds; c.spin += ds / 0.34 + (G.spin > 0 ? 40 * h : 0);
     if (!c.finished && c.total >= R.drag.len) {
       c.finished = true; c.finishT = R.t - (c.total - R.drag.len) / Math.max(1, c.v); G.trap = c.v;
-      if (c.human != null) { var pl = R.racers.filter(function (o) { return o.finished; }).length; hudMsg(0, (pl === 1 ? 'YOU WIN' : 'FINISHED P' + pl) + '<small>' + c.finishT.toFixed(3) + ' s · ' + dgSpd(c.v) + '</small>', '', 3.6); sfx('finish'); if (c.eng) { c.eng.stop(); c.eng = null; } }
+      if (c.human != null) { var pl = R.racers.filter(function (o) { return o.finished; }).length; hudMsg(0, (pl === 1 ? 'YOU WIN' : 'FINISHED P' + pl) + '<small>' + c.finishT.toFixed(3) + ' s · ' + dgSpd(c.v) + '</small>', '', 3.6); sfx('finish'); }
     }
   }
   function dgSpd(v) { return SET.units === 'kmh' ? Math.round(v * 3.6) + ' km/h' : Math.round(v * 2.23694) + ' mph'; }
@@ -7819,19 +7928,12 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       if (cc.cop) { var bfx = cc.mesh.userData.fx; if (bfx.bar) { bfx.bar.on = (cc.cop.on || cc.block) && !cc.wrecked; bfx.bar.idle = !bfx.bar.on && !cc.wrecked && cc.cop.mode === 'patrol'; } flashBar(bfx, now + j * 0.13); }
     }
     for (j = 0; j < R.cars.length; j++) if (!R.cars[j].block) tyreFx(R, R.cars[j], dt);
-    stepTyreFx(R, dt);
+    engineFrame(R, dt); stepTyreFx(R, dt);
     stepSparks(R, dt);
     for (j = 0; j < R.traffic.length; j++) placeCar(R.traffic[j], TR);
     updateTrafficLights(R);
     R.humans.forEach(function (hh, hi) {
       if (hh.wreck) crashCam(hh.cam, hh, dt); else updateCam(hh.cam, hh, TR, dt, SET.cam);
-      ensureEngine(hh, hi, R.humans.length);
-      if (hh.eng) {
-        var v = Math.abs(hh.v), top = hh.st.top, G = [0, .2, .36, .52, .68, .84, 1.3], g = 1; while (g < G.length - 1 && v > G[g] * top) g++;
-        var rpm = R.drag ? 0.12 + hh.dg.rpm * 0.95 : R.state === 'count' ? 0.12 + hh.inp.thr * 0.7 : clamp((v - G[g - 1] * top) / ((G[g] - G[g - 1]) * top), 0, 1) * 0.8 + 0.18;
-        var skid = hh.drift ? 0.9 : hh.touch ? 0.5 : (hh.inp.brk > 0.5 && v > 15 ? 0.4 : 0);
-        hh.eng.set(rpm, hh.inp.thr, skid, hh.boost);
-      }
     });
     updateHud(dt);
     var ex = R.W.S.extra;
@@ -7870,7 +7972,6 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
           hudMsg(c.human, R.type === 'tt' ? 'FINISHED' : R.type === 'hp' ? 'YOU GOT AWAY' + '<small>P' + place + ' · ' + fmtT2(c.finishT * 1000) + '</small>' : (place === 1 ? 'YOU WIN' : 'FINISHED P' + place) + '<small>' + fmtT2(c.finishT * 1000) + '</small>', '', 4);
           sfx('finish');
           c.ai = { skill: 0.85, lane: c.d, laneNow: c.d, laneT: 3, nitroOn: false };
-          if (c.eng) { c.eng.stop(); c.eng = null; }
         }
       }
     }
@@ -8033,14 +8134,14 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   })();
   function pause() {
     if (STATE !== 'race' || !RACE) return;
-    STATE = 'pause'; KEY = {}; if (EG) EG.gain.setTargetAtTime(0, AC.currentTime, 0.05);
+    STATE = 'pause'; KEY = {}; engineBus();
     $('touch').hidden = true; UI.show('sPause', true); $('ui').classList.add('dim');
     [].forEach.call(document.querySelectorAll('#sPause [data-go=restart]'), function (e) { e.hidden = !!RACE.pink; }); $('pzQuit').textContent = RACE.pink && RACE.state === 'run' && !RACE.pink.rematch ? 'Quit and lose the car' : 'Quit to menu';
     var led = $('ledger'); led.hidden = !RACE.city; if (RACE.city) led.innerHTML = ledgerHtml(RACE);
   }
   function resume() {
     if (!RACE) return;
-    STATE = 'race'; UI.hideAll(); if (EG) EG.gain.setTargetAtTime(0.32, AC.currentTime, 0.05);
+    STATE = 'race'; UI.hideAll(); engineBus();
     $('touch').hidden = !(TOUCH && RACE.humans.length === 1);
   }
 
@@ -8384,7 +8485,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     requestAnimationFrame(frame);
     perfWatch(Math.min(0.2, (now - last) / 1000));
     var dt = Math.min(0.05, (now - last) / 1000) * TS; last = now;
-    pollPadMenus(); soundHint(); if (TALK.on) talkTick();
+    pollPadMenus(); soundHint(); engineBus(); if (TALK.on) talkTick();
     if (STATE === 'race' && RACE) updateRace(dt);
     else if (STATE === 'results' && RACE) { updateRace(dt); }
     if (STATE !== 'menu' && STATE !== 'film') render();
@@ -8531,7 +8632,6 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     h.foot = { x: ox, z: oz, th: h.th, vx: 0, vz: 0, y: 0, vy: 0, ph: 0, P: P, camYaw: h.th, fl: null, near: null, msgT: 0, up: 0 };
     P.g.position.set(ox, 0, oz); R.W.S.scene.add(P.g);
     h.v = 0; h.inp = noInp(); h.boost = false; h.drift = 0; h.slip = 0; h.slipV = 0;
-    if (h.eng) h.eng.set(0.12, 0, 0, false);
     h.cam.userData = {}; footCam(h.cam, h, 0, true);
     if (fling) { h.foot.x = h.x; h.foot.z = h.z; P.g.position.set(h.x, 0, h.z); footFling(R, h, fling[0], fling[1], 'bike'); }
     else hudMsg(i, 'ON FOOT<small>walk up to any car and press ' + (TOUCH ? 'ACT' : 'E') + ' to take it · ' + (TOUCH ? 'hold STOP' : 'T') + ' brings you back to yours</small>', '', 3.2);
@@ -9765,7 +9865,9 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var talk = stars ? (prev ? null : M.win) : M.lose;
     if (talk) setTimeout(function () { if (STATE === 'results') talkShow(talk, null, null); }, 700);
   }
-  window.__nd = { look: function (id, o) { if (o) LOOK[id] = cleanLook(o); return LOOK[id]; }, gar: function () { return GAR; }, pinkOpen: function () { pinkOpen(null); }, menu: function (s) { endRace(); UI.show('sTitle', true); if (s) UI.show(s); }, garage: function () { endRace(); UI.show('sTitle', true); UI.show('sGarage'); }, ui: function () { return UI.cur; }, pause: function () { pause(); }, draw: function () { render(); }, pink: function () { return PINK; }, pk: function () { return UI.pk; }, rep: REP, boss: function (d) { bossMeet(RACE, RACE.bmarks.filter(function (m) { return m.d === d; })[0]); }, talkEnd: function () { talkEnd(); }, outrun: function (i) { outrunStart(RACE, RACE.outs[i], null); }, drag: function (k, o) { startDrag(STRIPS[k], o || {}); }, dragLv: function (n) { DRAG.lv = n; }, get race() { return RACE; }, get state() { return STATE; }, start: function (type, i, opt) { startRace(type, TRACKS[i], opt || {}); }, photo: function () { var o = {}; Object.keys(PHOTO).forEach(function (k) { o[k] = (PHOTO[k].wheels || []).map(function (w) { return [w.x.toFixed(3), w.y.toFixed(3), w.r.toFixed(3)]; }); }); return o; }, film: function (src) { if (src) FILM_SRC = src; return filmShow(false); }, auto: function (on) { AUTO = !!on; if (RACE) RACE.humans.forEach(function (h) { if (on && !h.ai) h.ai = { skill: 1, lane: 0, laneNow: 0, laneT: 2, nitroOn: false }; }); }, speed: function (s) { TS = s; }, _step: function (sec, fn) { for (var i = 0; i < Math.round(sec * 60); i++) { if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); if (fn) fn(i); } }, sim: function (sec) { for (var i = 0; i < Math.round(sec * 60); i++) if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); render(); }, save: function () { return SAVE; }, _STORY: STORY, storyGo: function (ci, mi) { storyStart(ci, mi); }, _storyResults: function () { storyResults(); }, _talk: function () { return TALK; }, card: function () { return photoCanvas().c.toDataURL('image/jpeg', 0.85); }, tracks: TRACKS, build: BUILD, _garage: function (id, p) { STATE = "garage"; garageCar(id, p); }, _ang: function (a) { garageScene().ang = a; render(); }, level: function (n, l) { GFX.force = n; GFX.dbg = l === 'ao' ? 1 : 0; return GFX; }, city: function (opt) { startCity(CITY, opt || {}); }, _HW: HW, _STUNT: STUNT, _TRAPS: TRAPS, _BOARDS: function () { return BOARDS; }, _PROPS: function () { return PROPS; }, _CS: function () { return CS(); }, _surf: function (c) { return surfaceAt(c); }, _push: function (x, z, r, y) { CP_Y = y || 0; var p = cityPush(x, z, r), o = { x: p.x, z: p.z, n: p.n }; CP_Y = 0; return o; }, _sp: function (x, z, r, y) { return stuntPush(x, z, r, y); }, _hgp: function (x, z, r) { return hwGroundPush(x, z, r); }, _open: function () { return OPEN; }, _CITY_RACES: CITY_RACES, _CG: CG, _drive: drive, _newCar: newCar, _CAR: CAR, _ODD: function () { return ODD; }, _WALK: function () { return WALKERS; }, _STATIC: STATIC, _act: function () { ACT.edge = true; }, _fc: function () { return RACE.footCops || []; }, _PEOPLE: PEOPLE, _HERO: HERO, _COPSPR: COPSPR, _CASTS: function () { return CASTS; }, _CASTSPR: CASTSPR, _sheet: sheetLoad, _renderer: function () { return renderer; }, _ledger: function () { return ledgerHtml(RACE); }, _wx: function (k) { if (k) wxStart(RACE, k); return RACE && RACE.wx; }, _job: function () { return { offer: RACE.jobOffer, job: RACE.job }; }, _jobOffer: function (k) { jobOffer(RACE, k); }, _SPECIAL: SPECIAL, _radio: radioSet, _odd: { take: oddTake, near: oddNear }, info: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; } };
+  // automated checks only: play an engine into a file instead of the speakers
+  function engTest(id, sec, fn, bus) { var k = [AC, EG, NB], sr = 44100, o = new OfflineAudioContext(1, sr * sec, sr); AC = o; EG = o.createGain(); EG.gain.value = bus == null ? .37 * .9 : bus; EG.connect(o.destination); NB = o.createBuffer(1, sr * 2, sr); var d = NB.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; var e = Engine(0, id); for (var t = 0; t < sec; t += 1 / 60) { var q = fn(t); e.set(q[0], q[1], q[2], t); } var p = o.startRendering(); AC = k[0]; EG = k[1]; NB = k[2]; ENGB = {}; return p.then(function (b) { return b.getChannelData(0); }); }
+  window.__nd = { engTest: engTest, revs: revs, audio: function () { return { ac: AC && AC.state, eg: EG && EG.gain.value, want: EGON, near: RACE && RACE.near ? RACE.near.length : 0, eng: RACE && RACE.humans[0].eng ? RACE.humans[0].eng.id : null }; }, look: function (id, o) { if (o) LOOK[id] = cleanLook(o); return LOOK[id]; }, gar: function () { return GAR; }, pinkOpen: function () { pinkOpen(null); }, menu: function (s) { endRace(); UI.show('sTitle', true); if (s) UI.show(s); }, garage: function () { endRace(); UI.show('sTitle', true); UI.show('sGarage'); }, ui: function () { return UI.cur; }, pause: function () { pause(); }, draw: function () { render(); }, pink: function () { return PINK; }, pk: function () { return UI.pk; }, rep: REP, boss: function (d) { bossMeet(RACE, RACE.bmarks.filter(function (m) { return m.d === d; })[0]); }, talkEnd: function () { talkEnd(); }, outrun: function (i) { outrunStart(RACE, RACE.outs[i], null); }, drag: function (k, o) { startDrag(STRIPS[k], o || {}); }, dragLv: function (n) { DRAG.lv = n; }, get race() { return RACE; }, get state() { return STATE; }, start: function (type, i, opt) { startRace(type, TRACKS[i], opt || {}); }, photo: function () { var o = {}; Object.keys(PHOTO).forEach(function (k) { o[k] = (PHOTO[k].wheels || []).map(function (w) { return [w.x.toFixed(3), w.y.toFixed(3), w.r.toFixed(3)]; }); }); return o; }, film: function (src) { if (src) FILM_SRC = src; return filmShow(false); }, auto: function (on) { AUTO = !!on; if (RACE) RACE.humans.forEach(function (h) { if (on && !h.ai) h.ai = { skill: 1, lane: 0, laneNow: 0, laneT: 2, nitroOn: false }; }); }, speed: function (s) { TS = s; }, _step: function (sec, fn) { for (var i = 0; i < Math.round(sec * 60); i++) { if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); if (fn) fn(i); } }, sim: function (sec) { for (var i = 0; i < Math.round(sec * 60); i++) if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); render(); }, save: function () { return SAVE; }, _STORY: STORY, storyGo: function (ci, mi) { storyStart(ci, mi); }, _storyResults: function () { storyResults(); }, _talk: function () { return TALK; }, card: function () { return photoCanvas().c.toDataURL('image/jpeg', 0.85); }, tracks: TRACKS, build: BUILD, _garage: function (id, p) { STATE = "garage"; garageCar(id, p); }, _ang: function (a) { garageScene().ang = a; render(); }, level: function (n, l) { GFX.force = n; GFX.dbg = l === 'ao' ? 1 : 0; return GFX; }, city: function (opt) { startCity(CITY, opt || {}); }, _HW: HW, _STUNT: STUNT, _TRAPS: TRAPS, _BOARDS: function () { return BOARDS; }, _PROPS: function () { return PROPS; }, _CS: function () { return CS(); }, _surf: function (c) { return surfaceAt(c); }, _push: function (x, z, r, y) { CP_Y = y || 0; var p = cityPush(x, z, r), o = { x: p.x, z: p.z, n: p.n }; CP_Y = 0; return o; }, _sp: function (x, z, r, y) { return stuntPush(x, z, r, y); }, _hgp: function (x, z, r) { return hwGroundPush(x, z, r); }, _open: function () { return OPEN; }, _CITY_RACES: CITY_RACES, _CG: CG, _drive: drive, _newCar: newCar, _CAR: CAR, _ODD: function () { return ODD; }, _WALK: function () { return WALKERS; }, _STATIC: STATIC, _act: function () { ACT.edge = true; }, _fc: function () { return RACE.footCops || []; }, _PEOPLE: PEOPLE, _HERO: HERO, _COPSPR: COPSPR, _CASTS: function () { return CASTS; }, _CASTSPR: CASTSPR, _sheet: sheetLoad, _renderer: function () { return renderer; }, _ledger: function () { return ledgerHtml(RACE); }, _wx: function (k) { if (k) wxStart(RACE, k); return RACE && RACE.wx; }, _job: function () { return { offer: RACE.jobOffer, job: RACE.job }; }, _jobOffer: function (k) { jobOffer(RACE, k); }, _SPECIAL: SPECIAL, _radio: radioSet, _odd: { take: oddTake, near: oddNear }, info: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; } };
 })();
 </script>
 </body>
