@@ -273,6 +273,13 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 @media(max-height:460px){#dgTach{width:44vh;height:44vh;right:auto;left:max(10px,env(safe-area-inset-left));bottom:auto;top:66px}#dgBar{top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:44vw}#dgCall{top:46%}.hud.dragm .card{display:none}}
 @media(max-width:560px) and (orientation:portrait){#dgTach{right:50%;transform:translateX(50%);bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 76px);width:190px;height:190px}#dgBar{width:92vw;top:calc(max(10px,env(safe-area-inset-top)) + 46px)}}
 #rTable small{display:block}
+#repHud{position:fixed;left:max(14px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 104px);z-index:5;pointer-events:none;font-family:var(--hud);color:#fff;opacity:0;text-shadow:0 1px 4px rgba(0,0,0,.9)}#repHud.on{opacity:1}
+#repHud b{display:block;font-weight:900;font-size:12px;letter-spacing:.14em;color:#ffc23a;text-transform:uppercase}#repHud i{display:block;width:150px;height:6px;margin:5px 0;background:rgba(255,255,255,.22);border-radius:3px;overflow:hidden}#repHud u{display:block;height:100%;background:#ffc23a}#repHud small{font-weight:800;font-size:11px;letter-spacing:.06em}
+#orAsk{position:fixed;left:50%;top:66%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;padding:8px 18px;border-radius:30px;background:rgba(6,8,16,.72);border:1px solid rgba(255,194,58,.7);font:900 clamp(13px,1.6vw,17px) var(--hud);letter-spacing:.08em;color:#ffd77a;opacity:0;transition:opacity .2s;white-space:nowrap}#orAsk.on{opacity:1}
+#orBar{position:fixed;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 84px);transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;font-family:var(--hud);color:#fff;opacity:0;width:min(44vw,420px);text-shadow:0 1px 4px rgba(0,0,0,.9)}#orBar.on{opacity:1}#orBar b{font-weight:900;font-size:clamp(15px,2vw,22px);letter-spacing:.1em;color:#ff7a84}#orBar.me b{color:#7dffb0}#orBar i{display:block;height:9px;margin:6px 0 4px;border-radius:5px;background:rgba(8,10,18,.6);overflow:hidden}#orBar u{display:block;height:100%;background:#ff5a6a}#orBar.me u{background:#5dffa0}#orBar small{font-weight:800;font-size:12px}
+@media(max-height:460px){#repHud{top:calc(max(8px,env(safe-area-inset-top)) + 84px)}#repHud i{width:110px}#orAsk{top:58%}#orBar{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:41%;width:25vw}body.outrun #rvSay{opacity:0!important}}
+@media(max-width:560px) and (orientation:portrait){#orBar{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);left:26%;width:44vw}body.outrun #rvSay{opacity:0!important}}
+#cityRep{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 14px}.rpc{display:flex;align-items:center;gap:10px;padding:7px 16px 7px 7px;border-radius:40px;background:rgba(8,10,18,.6);text-align:left}.rpc i{width:42px;height:42px;border-radius:50%;background:#1b2030 center 20%/cover;border:2px solid #fff;flex:none}.rpc b{display:block;font:800 13px var(--ui);color:#fff}.rpc span{font:600 12px var(--ui);color:#b9c2d6}.rpc.own{box-shadow:inset 0 0 0 1px rgba(255,194,58,.8)}.rpc.own b{color:#ffc23a}
 #tags{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #tags div{position:absolute;left:0;top:0;text-align:center;font-family:var(--hud);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6);will-change:transform}
 #tags b{display:block;font-weight:900;font-size:14px;letter-spacing:.1em}#tags i{display:block;font:800 11px var(--hud);font-style:normal;color:#dfe6f5;opacity:.8}#tags [hidden]{display:none}
@@ -395,6 +402,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     <h2 class="h2">YESTERDAYLAND City</h2>
     <p class="p">Manhattan, the Vegas Strip, Sunset and Ocean Drive in one city, the YESTERDAYLAND Loop all the way round it, the desert and the beach. Go anywhere. Hit the jumps, smash the billboards, blow through the speed traps, race between the lights, lose the cops.</p>
     <p class="p" id="cityProg" style="margin-top:-6px;opacity:.85"></p>
+    <div id="cityRep"></div>
     <div class="tracks" id="cityList"></div>
     <div class="carpick cityopts"><button class="mi" type="button" data-city="opt:traffic">Traffic: <span id="ctTraffic"></span></button><button class="mi" type="button" data-city="opt:police">Police: <span id="ctPolice"></span></button><button class="mi" type="button" data-city="opt:rivals">Rivals: <span id="ctRivals"></span></button><button class="mi" type="button" data-city="opt:diff">Difficulty: <span id="ctDiff"></span></button></div>
     <div class="row"><button class="mi ghost" type="button" data-go="back">◀ Back</button><button class="mi ghost" type="button" data-go="garage">Garage</button></div>
@@ -531,7 +539,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122607-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122608-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -2282,11 +2290,12 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 
   /* who is that: names over the nearest rivals, with the gap */
   var _tg = new THREE.Vector3();
+  function me0(R) { return R.humans[0] || {}; }
   function nameTags(R) {
-    var w = $('tags'); if (!w) return; var show = R.humans.length === 1 && R.state === 'run' && R.t > 2.2 && !(R.city && !R.cps) && STATE === 'race' && !R.humans[0].finished && !R.humans[0].wreck && SET.film !== 'x', me = R.humans[0], n = 0;
+    var w = $('tags'); if (!w) return; var show = R.humans.length === 1 && R.state === 'run' && R.t > 2.2 && !(R.city && !R.cps && !R.outs) && !me0(R).foot && STATE === 'race' && !R.humans[0].finished && !R.humans[0].wreck && SET.film !== 'x', me = R.humans[0], n = 0;
     if (show) {
       var cam = me.cam, W = innerWidth, H = innerHeight, L = [], used = [];
-      R.racers.forEach(function (c) { if (c === me || c.finished || c.gone || !c.mesh || c.wreck) return; var d = c.mesh.position.distanceTo(me.mesh.position); if (d < 120) L.push([d, c]); });
+      R.racers.concat(R.outs || []).forEach(function (c) { if (c === me || c.finished || c.gone || !c.mesh || c.wreck) return; var d = c.mesh.position.distanceTo(me.mesh.position); if (d < 120) L.push([d, c]); });
       L.sort(function (a, b) { return a[0] - b[0]; });
       for (var i = 0; i < L.length && n < 3; i++) {
         var c = L[i][1]; _tg.copy(c.mesh.position); _tg.y += c.def.bike ? 2.3 : 1.95; _tg.project(cam); if (_tg.z > 1 || Math.abs(_tg.x) > 0.98 || Math.abs(_tg.y) > 0.9) continue; var sx = (_tg.x + 1) / 2 * W, sy = (1 - _tg.y) / 2 * H; if (used.some(function (u) { return Math.abs(u[0] - sx) < 74 && Math.abs(u[1] - sy) < 34; })) continue; used.push([sx, sy]);
@@ -5588,8 +5597,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     resize();
   }
   function endCityExtras(R) {
-    var sc = R.W.S.scene;
-    (R.beacons || []).forEach(function (b) { sc.remove(b); }); (R.markers || []).concat(R.dmarks || []).forEach(function (m) { sc.remove(m.mesh); });
+    var sc = R.W.S.scene; repOff();
+    (R.beacons || []).forEach(function (b) { sc.remove(b); }); (R.markers || []).concat(R.dmarks || [], R.bmarks || []).forEach(function (m) { sc.remove(m.mesh); });
     if (R.arrow) sc.remove(R.arrow);
     footCopsClear(R); if (R.job && R.job.beacon) sc.remove(R.job.beacon); if (R.wx && R.wx.cur) wxEnd(R); $('jobHud').hidden = true;
     staticOff(R); walkersDispose(R); oddDispose(R); castDispose(R); R.humans.forEach(function (h) { if (h.foot) footEnd(R, h); }); $('fPrompt').hidden = true;
@@ -5657,7 +5666,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   // free roam pays as you go
   function cityPayout(R) {
     if (R.mode !== 'roam') return;
-    var B = R.bonus[0], due = B.cash - R.paid, me = R.humans[0]; if (due >= 5) { addCash(Math.round(due * wxMult(R) * (me && me.def.mult && !me.foot ? me.def.mult : 1))); R.paid = B.cash; $('cash').textContent = money(SAVE.cash); }
+    var B = R.bonus[0], due = B.cash - R.paid, me = R.humans[0]; if (due >= 5) { addCash(Math.round(due * wxMult(R) * repMult(R) * (me && me.def.mult && !me.foot ? me.def.mult : 1))); R.paid = B.cash; $('cash').textContent = money(SAVE.cash); }
   }
 
   // how far along the race a car is, in metres (for the standings and keeping the pack together)
@@ -6880,7 +6889,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     // 2026-11-16: out of the car (E / Y / the e-brake button when you're stopped)
     if (R.state === 'run') R.humans.forEach(function (h, i) {
       if (h.foot) return;
-      if (actEdge()) { var m = footMayExit(R, h); if (R.jobOffer) jobTake(R); else if (m === 'ok') exitCar(R, h); else if (m === 'slow') hudMsg(i, 'STOP FIRST<small>to get out</small>', '', 1); else if (m === 'heat') hudMsg(i, 'NOT WITH THE HEAT ON', 'warn', 1.2); }
+      if (actEdge()) { if (outrunTry(R)) return; var m = R.outrun ? 'no' : footMayExit(R, h); if (R.jobOffer) jobTake(R); else if (m === 'ok') exitCar(R, h); else if (m === 'slow') hudMsg(i, 'STOP FIRST<small>to get out</small>', '', 1); else if (m === 'heat') hudMsg(i, 'NOT WITH THE HEAT ON', 'warn', 1.2); }
     });
     if (R.state === 'run') {
       var steps = Math.min(8, Math.ceil(dt * 120)), h = dt / steps, i, c;
@@ -6893,6 +6902,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
           if (c.busted) { c.v *= Math.max(0, 1 - 4 * h); c.inp.thr = 0; c.inp.brk = 1; }
           else if (c.wrecked) { c.inp.thr = 0; c.inp.brk = 0.5; c.inp.steer = 0; }
           else if (c.cop) cityCopDrive(c, R, h);
+          else if (c.out && c.human == null) outDrive(c, R, h);
+          else if (AUTO && R.outrun && c.human != null) outDrive(c, R, h);
           else if (c.ai && (c.human == null || c.finished || AUTO)) {
             var rt = cityRouteFor(R, c);
             if (rt) cityDrive(c, R, h, rt, { then: R.routes ? R.routes[c.cp + 1] : null });
@@ -6935,7 +6946,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       G_AIR = (STATIC.on ? 7 : 15) * (R.humans[0] && R.humans[0].def.lowG && !R.humans[0].foot ? R.humans[0].def.lowG : 1);
       if (R.cps && R.humans.every(function (hh) { return hh.finished; })) {
         R.wait += dt;
-        if (!R.done && (R.racers.every(function (o) { return o.finished || o.busted; }) || R.wait > 7)) { R.done = true; goalsSettle(R); cityShowResults(); goalsResult(R); }
+        if (!R.done && (R.racers.every(function (o) { return o.finished || o.busted; }) || R.wait > 7)) { R.done = true; goalsSettle(R); repRace(R); cityShowResults(); goalsResult(R); if (R.repD) repLine(R.repD, R.repN); }
       }
     }
     raceCraft(R, dt);
@@ -6961,8 +6972,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
         hh.eng.set(rpm, hh.inp.thr, hh.drift ? 0.9 : hh.touch ? 0.5 : (hh.inp.brk > 0.5 && v > 15 ? 0.4 : 0), hh.boost);
       }
     });
-    dragMeetStep(R, dt); if (R.goDrag) { sfx('ok'); var gd = R.goDrag; startDrag(STRIPS[gd.k], { back: gd.back }); return; }
-    if (R.goRace != null) { sfx('ok'); startCity(CITY, Object.assign({}, CITY_OPT, { mode: 'race', race: R.goRace })); return; }   // stopped in a start light
+    if (!R.outrun) dragMeetStep(R, dt); if (R.state === 'run') repFrame(R, dt); if (R.goDrag) { sfx('ok'); var gd = R.goDrag; startDrag(STRIPS[gd.k], { back: gd.back }); return; }
+    if (R.goRace != null && !R.outrun) { sfx('ok'); startCity(CITY, Object.assign({}, CITY_OPT, { mode: 'race', race: R.goRace })); return; }   // stopped in a start light
     cityGuides(R);
     updateHud(dt);
     var ex = R.W.S.extra;
@@ -7036,6 +7047,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       if (cq) { x.fillStyle = '#ffb050'; x.strokeStyle = '#000'; x.lineWidth = 1.5 * lw * S; x.beginPath(); x.arc(cq[0], cq[1], 7 * lw * S, 0, 7); x.fill(); x.stroke(); }
     }
     cityMapIcons(x, P, lw, S);
+    if (R.bmarks) R.bmarks.forEach(function (m) { var q = P(m.node.x, m.node.z); x.fillStyle = '#ffc23a'; x.beginPath(); x.arc(q[0], q[1], 8 * lw * S, 0, 7); x.fill(); });
+    if (R.outs) R.outs.forEach(function (c) { var q = P(c.x, c.z), p = PERSONA[c.name]; x.fillStyle = p ? CAST[p.k].c : '#fff'; x.beginPath(); x.arc(q[0], q[1], 5 * lw * S, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1.5 * lw * S; x.stroke(); });
     if (R.dmarks) R.dmarks.forEach(function (m) { var q = P(m.node.x, m.node.z); x.fillStyle = '#ff3b9a'; x.beginPath(); x.arc(q[0], q[1], 6 * lw * S, 0, 7); x.fill(); });
     if (R.markers) R.markers.forEach(function (m) { var q = P(m.node.x, m.node.z); x.fillStyle = '#5ee0ff'; x.beginPath(); x.arc(q[0], q[1], 6 * lw * S, 0, 7); x.fill(); });
     var blink = Math.floor(performance.now() / 180) % 2;
@@ -7103,7 +7116,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       cards.push('<button class="tk" type="button" data-city="race:' + i + '" data-still="' + esc(rc.still) + '"><div class="ph" style="background-image:url(\'' + artUrl(rc.still, 640) + '\')"><span class="ep">CITY RACE ' + (i + 1) + ' · ' + rc.cps.length + ' CHECKPOINTS</span></div><div class="in"><b>' + esc(rc.name) + '</b><span>' + esc(rc.place) + '</span><em>' + (best ? 'Best ' + fmtT(best) : 'Not raced yet') + '</em></div></button>');
     });
     $('cityList').innerHTML = cards.join('');
-    var pg = $('cityProg'); if (pg) pg.textContent = cityProgressText();
+    repMenu(); var pg = $('cityProg'); if (pg) pg.textContent = cityProgressText();
     $('ctTraffic').textContent = TRAFFIC_N[CITY_OPT.traffic]; $('ctPolice').textContent = POLICE_N[CITY_OPT.police]; $('ctRivals').textContent = CITY_OPT.rivals; $('ctDiff').textContent = DIFFS[CITY_OPT.diff].n;
   }
 
@@ -7206,7 +7219,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   /* ── HUD ── */
   var HUDS = [];
   function buildHud() {
-    var wrap = $('hudWrap'); wrap.innerHTML = '<div id="tags"></div><div id="goals2"></div><div id="rvSay"></div>'; HUDS = [];
+    var wrap = $('hudWrap'); wrap.innerHTML = '<div id="tags"></div><div id="goals2"></div><div id="repHud"></div><div id="orAsk"></div><div id="orBar"><b></b><i><u></u></i><small></small></div><div id="rvSay"></div>'; HUDS = [];
     var split = RACE.humans.length > 1, tt = RACE.type === 'tt', hp = RACE.type === 'hp';
     RACE.humans.forEach(function (h, i) {
       var d = document.createElement('div'); d.className = 'hud p' + i + (split ? ' split' : '') + (hp ? ' hpm' : '');
@@ -7431,7 +7444,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     $('rGoals').hidden = false; $('rGoals').innerHTML = '<span class="' + (/PERF/.test(G.launch || '') ? 'ok' : '') + '">' + esc((G.launch || '').toLowerCase()) + '</span><span class="' + (G.perf ? 'ok' : '') + '">' + G.perf + ' perfect shift' + (G.perf === 1 ? '' : 's') + '</span>' + (B.nm ? '<span class="ok">' + B.nm + ' near miss' + (B.nm === 1 ? '' : 'es') + '</span>' : '');
     $('rPrize').textContent = prize + B.cash ? '+ ' + money(prize + B.cash) : ''; $('rNote').textContent = (rec && old ? 'New best, by ' + ((old - ms) / 1000).toFixed(3) + ' s' : rec ? 'First time on the board' : DRAG.best[S.id] ? 'Your best: ' + (DRAG.best[S.id] / 1000).toFixed(3) + ' s' : '') + (B.cash ? ' · skill cash ' + money(B.cash) : '');
     $('rBtns').innerHTML = '<button class="mi" type="button" data-r="again">Run it again</button>' + (LAST.opt.back ? '<button class="mi" type="button" data-r="droam">Back to the city</button>' : '<button class="mi ghost" type="button" data-r="strips">Other strips</button>') + '<button class="mi ghost" type="button" data-r="garage">Garage</button><button class="mi ghost" type="button" data-r="menu">Menu</button>';
-    STATE = 'results'; $('touch').hidden = true; UI.show('sResults', true); $('ui').classList.add('dim'); musicStart('results'); post('over', { score: SAVE.wins, place: place, mode: 'drag', track: S.id });
+    STATE = 'results'; $('touch').hidden = true; UI.show('sResults', true); $('ui').classList.add('dim'); musicStart('results'); var hd = ['strip', 'nyc', 'miami', 'vegas', 'strip'][STRIPS.indexOf(S)]; repLine(hd, me.dnf ? 0 : repPlace(hd, place, [0.6, 0.85, 1.2][DRAG.lv])); post('over', { score: SAVE.wins, place: place, mode: 'drag', track: S.id });
   }
   /* the instruments: a big rev counter with the green zone, gear, speed, heat and nitro; and who's where along the strip */
   function dragHud(R) {
@@ -7470,6 +7483,132 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       if (d < 10 && Math.abs(me.v) < 4 && !me.wreck && !(R.pol && R.pol.chasing)) { m.inT += dt; if (m.inT > 0.8) { m.inT = -99; R.goDrag = { k: m.k, back: { x: me.x, z: me.z, th: me.th } }; } } else if (m.inT > 0) m.inT = 0;
     });
   }
+
+  /* ════════════════ 2026-12-26 · STREET REP + OUTRUNS ════════════════
+     Rivals cruise the city. Pull up behind one and challenge them: whoever's in front picks the road, first to get 250 m
+     clear wins (they need 400 m). Outruns, city races, drag meets and street cash all build rep in the district you're in. Fill it and the
+     boss of that district waits in a gold light. Beat them and the district is yours: street cash there pays a quarter more.
+     Kept on this device (nd_rep); nothing already open gets locked. */
+  var HOOD = {
+    strip: { n: 'Sunset', b: 'Ricky Chrome', car: 'muscle', k: 0.95, hi: 'You\'ve been loud on my street. Get past me and lose me. Or go home.', lo: 'Alright. ALRIGHT. Sunset\'s yours. Don\'t scratch it.', no: 'Still my street. Come back when you find a gear.' },
+    miami: { n: 'Ocean Drive', b: 'Lola Reyes', car: 'exotic', k: 0.965, hi: 'Everybody waves at you now. Cute. Let\'s take a drive, and see who\'s still waving.', lo: 'Take the beach, sweetheart. I was getting sunburned.', no: 'Slow is smooth. You were only slow.' },
+    nyc: { n: 'Manhattan', b: 'Tina Starr', car: 'wedge', k: 0.975, hi: 'Okay okay okay. It\'s raining, it\'s midnight, there\'s cabs everywhere. PERFECT. Go!', lo: 'I had you till the last corner! Fine. The city\'s yours. I want it back.', no: 'Ha! You brake like a tourist!' },
+    vegas: { n: 'the Strip', b: 'Sly Vega', car: 'hyper', k: 0.99, hi: 'I own the lights, the tables and the road. You\'re welcome to try the road.', lo: 'Well. The house lost. Tell no one.', no: 'The house always wins. Same time tomorrow?' }
+  };
+  var REP_FULL = 300, HOODS = ['strip', 'miami', 'nyc', 'vegas'], REP = (function () { var r = lsj('nd_rep') || {}, o = { rep: {}, own: {}, out: Math.max(0, r.out | 0) }; HOODS.forEach(function (d) { o.rep[d] = clamp(+(r.rep || {})[d] || 0, 0, REP_FULL); if ((r.own || {})[d]) o.own[d] = 1; }); return o; })();
+  function repSave() { ls('nd_rep', JSON.stringify(REP)); }
+  function repAdd(d, n, quiet) {
+    if (!HOOD[d] || REP.own[d] || !(n > 0)) return 0; var a = REP.rep[d], b = Math.min(REP_FULL, a + n); REP.rep[d] = b; repSave();
+    if (a < REP_FULL && b >= REP_FULL && RACE && RACE.city && RACE.mode === 'roam') { hudMsg(0, HOOD[d].b.toUpperCase() + ' WANTS TO SEE YOU<small>gold light in ' + esc(HOOD[d].n) + '</small>', '', 3.4); sfx('record'); if (RACE.bmarks) bossMarks(RACE); }
+    return b - a;
+  }
+  function repMult(R) { var me = R.humans[0]; return me && !R.story && REP.own[districtAt(me.x, me.z)] ? 1.25 : 1; }
+  function repPlace(d, place, w) { return repAdd(d, Math.round([110, 60, 35, 15, 10, 10, 5, 5][place - 1] * (w || 1)) || 0); }
+  function repLine(d, n) { var e = $('rGoals'); if (!e || !HOOD[d]) return; e.hidden = false; e.insertAdjacentHTML('beforeend', '<b>' + (REP.own[d] ? '♛ ' + HOOD[d].n + ' is yours' : n || REP.rep[d] >= REP_FULL ? (n ? '+' + n + ' rep · ' : 'Rep · ') + HOOD[d].n + ' ' + Math.floor(REP.rep[d]) + '/' + REP_FULL + (REP.rep[d] >= REP_FULL ? ' · ' + HOOD[d].b + ' is waiting' : '') : '') + '</b>'); }
+  function repRace(R) { if (R.story || !R.race || R.racers.length < 3) return; var N = raceStartNode(R.race), d = districtAt(N.x + 14, N.z + 14); if (!HOOD[d]) d = districtAt(N.x - 14, N.z - 14); if (!HOOD[d]) d = 'strip'; R.repD = d; R.repN = R.humans[0].finished ? repPlace(d, R.humans[0].place || 9) : 0; }
+
+  /* a piece of street in a district: the middle of a block, in the right-hand lane */
+  function hoodSpot(d, far, near, avoid) {
+    var L = []; CG.segs.forEach(function (sg) { if (sg.hw || sg.ramp || sg.works || !sg.len) return; var A = CG.nodes[sg.a], B = CG.nodes[sg.b], x = (A.x + B.x) / 2, z = (A.z + B.z) / 2, tx = (B.x - A.x) / sg.len, tz = (B.z - A.z) / sg.len; if (d && districtAt(x - tz * 20, z + tx * 20) !== d) return; if (avoid) { var q = Math.hypot(x - avoid.x, z - avoid.z); if (q < near || q > far) return; } L.push({ x: x - tz * 2.25, z: z + tx * 2.25, th: Math.atan2(tz, tx) }); });
+    return L;
+  }
+  function outTune(c, me, k) { c.st = Object.assign({}, stats(c.def, me.upg), { top: me.st.top * k, acc: me.st.acc * k, grip: me.st.grip, cap: me.st.cap }); c.tank = c.st.cap; }
+  function outPut(c, s) { c.x = s.x; c.z = s.z; c.th = s.th; c.v = 12; c.kx = c.kz = 0; c.deck = -1; c.di = -1; c.y = 0; c.vy = 0; c.air = false; c.wreck = null; c.slip = c.slipV = 0; c.vis = 0; c.spinT = 0; if (c.ai) { c.ai.n0 = null; c.ai.route = null; c.ai.rev = 0; } c.out.w = null; if (c.mesh) c.mesh.visible = true; }
+  function outCar(R, name, id, s) {
+    var me = R.humans[0], used = R.cars.map(function (c) { return c.paint; }), p; do { p = Math.floor(Math.random() * PAINTS.length); } while (used.indexOf(p) >= 0);
+    var c = newCar(CAR[id], me.upg, p, name, null); c.cp = 0; c.ai = { skill: 0.93 }; c.out = { w: null, cd: 0 }; outTune(c, me, 0.98); outPut(c, s); c.mesh = makeCar(c.def, p, { beam: 0.32 }); R.W.S.scene.add(c.mesh); R.cars.push(c); return c;
+  }
+  function outsInit(R) {
+    if (R.outs || R.mode !== 'roam' || R.story) return; R.outs = []; var me = R.humans[0], T0 = TIERS[me.def.id] == null ? 1 : TIERS[me.def.id], pool = CARS.filter(function (c) { return !c.bike && Math.abs((TIERS[c.id] == null ? 1 : TIERS[c.id]) - T0) <= 1.6; }), names = RIVALS.slice();
+    for (var i = 0; i < 3; i++) { var L = hoodSpot(null, 460, 120, me); if (!L.length) break; R.outs.push(outCar(R, names.splice(Math.floor(Math.random() * names.length), 1)[0], pool[Math.floor(Math.random() * pool.length)].id, L[Math.floor(Math.random() * L.length)])); }
+  }
+  function outDrive(c, R, h) {
+    var O = R.outrun, bot = c.human != null, me = bot && O ? O.c : R.humans[0], o = c.out || (c.out = { w: null, cd: 0 }); if (o.cd > 0) o.cd -= h;   // (bot: the autopilot driving your car in the automated checks)
+    if (!O || (O.c !== c && !bot)) { c.rub = 1; if (!o.w || Math.hypot(CG.nodes[o.w.target].x - c.x, CG.nodes[o.w.target].z - c.z) < 14) o.w = routeTo(Math.floor(Math.random() * CG.nodes.length)); cityDrive(c, R, h, o.w, { lane: 2.25, vMax: 17, noNitro: true, cornerK: 0.75 }); return; }
+    if (O.cd > 0) { c.inp = { thr: 0, brk: 1, steer: 0, nitro: false, drift: false }; return; }
+    var dx = me.x - c.x, dz = me.z - c.z, d = Math.hypot(dx, dz);
+    if (O.lead === c || !O.lead) {   // in front: pick a far corner and go; ease a little if you've dropped well back
+      c.rub = bot ? 1 : d > 90 ? 1 - Math.min(O.boss ? 0.15 : 0.25, (d - 90) / (O.boss ? 1000 : 600)) : 1.01;
+      if (!o.w || o.flee !== O || Math.hypot(CG.nodes[o.w.target].x - c.x, CG.nodes[o.w.target].z - c.z) < 40) {
+        // the farthest of a few corners that's reached by going straight on: nobody opens with a U-turn
+        var best = null, bs = -1e9, hx = Math.cos(c.th), hz = Math.sin(c.th);
+        for (var i = 0; i < 9; i++) { var n = Math.floor(Math.random() * CG.nodes.length), N = CG.nodes[n], L = Math.hypot(N.x - c.x, N.z - c.z); if (N.hw || L < 60) continue; var rt = routeTo(n), F = CG.nodes[firstNode(c.x, c.z, c.th, rt, c)], q = rt.next[firstNode(c.x, c.z, c.th, rt, c)], G = q >= 0 ? CG.nodes[q] : F, s = Math.min(L, 500) + ((F.x - c.x) * hx + (F.z - c.z) * hz > 0 ? 600 : 0) + ((G.x - F.x) * hx + (G.z - F.z) * hz > -20 ? 300 : 0); if (s > bs) { bs = s; best = rt; } }
+        o.w = best || routeTo(0); o.flee = O;
+      }
+      cityDrive(c, R, h, o.w, !bot && me.wreck ? { vMax: O.boss ? 26 : 18, noNitro: true } : {}); return;   // you've crashed: they lift and wait a moment
+    }
+    // chasing you: straight at a spot beside you when they can see you, through the grid when they can't
+    c.rub = bot ? 1 : 1 + Math.min(0.06, Math.max(0, d - 60) / 1500); var los = d < 80 && (c.deck | 0) === (me.deck | 0) && (c.deck >= 0 || cityLOS(c.x, c.z, me.x, me.z));
+    if (los) {
+      var f = Math.cos(me.th), g = Math.sin(me.th), sd = (dx * -g + dz * f) < 0 ? 1 : -1, ld = clamp(d / 35, 0.2, 0.9), ax2 = me.x + f * (me.v * ld + 4) - g * sd * 2.9, az2 = me.z + g * (me.v * ld + 4) + f * sd * 2.9, err = Math.atan2(az2 - c.z, ax2 - c.x) - c.th; while (err > Math.PI) err -= 2 * Math.PI; while (err < -Math.PI) err += 2 * Math.PI;
+      var wx = c.x + Math.cos(c.th) * 8, wz = c.z + Math.sin(c.th) * 8, bk = c.deck >= 0 ? null : blockAt(wx, wz), busy = R.traffic.some(function (t) { if (t.gone) return false; var tx = t.x - c.x, tz = t.z - c.z, al = tx * Math.cos(c.th) + tz * Math.sin(c.th); return al > 0 && al < 10 + c.v * 0.9 && Math.abs(tz * Math.cos(c.th) - tx * Math.sin(c.th)) < 2.4; });
+      if (!busy && Math.abs(err) < 0.9 && !(bk && !bk.lot && wx > bk.x0 && wx < bk.x1 && wz > bk.z0 && wz < bk.z1)) {
+        var v = Math.max(c.v, 0), ym = Math.min(1.9, LAT * c.st.grip / Math.max(v, 7)), lq = Math.max(6, Math.hypot(ax2 - c.x, az2 - c.z)); c.inp.steer = clamp((2 * v * Math.sin(err) / lq * 1.15 + err * 0.6) / ym, -1, 1); c.inp.thr = 1; c.inp.brk = 0; c.inp.drift = false; c.inp.nitro = c.tank > 0.4 && Math.abs(err) < 0.12 && d > 14; o.w = null; return;
+      }
+    }
+    o.rt = (o.rt || 0) - h; if (!o.w || o.rt <= 0) { o.rt = 1.1; var k = firstNode(me.x + Math.cos(me.th) * 12, me.z + Math.sin(me.th) * 12, me.th, routeTo(streetOf(me.x + Math.cos(me.th) * 40, me.z + Math.sin(me.th) * 40).ends[0]), me); if (!o.w || o.w.target !== k) o.w = routeTo(k); }
+    cityDrive(c, R, h, o.w, {});
+  }
+  function outReady(R) {   // the rival you could challenge right now
+    var me = R.humans[0]; if (R.outrun || !R.outs || !me || me.foot || me.wreck || me.busted || me.deck >= 0 || R.job || (R.pol && R.pol.chasing) || STATIC.on || TALK.on) return null; var b = null, bd = 30;
+    R.outs.forEach(function (c) { if (c.wreck || c.gone || c.out.cd > 0 || c.deck >= 0) return; var dx = c.x - me.x, dz = c.z - me.z, d = Math.hypot(dx, dz); if (d < bd && dx * Math.cos(me.th) + dz * Math.sin(me.th) > -5 && Math.cos(c.th - me.th) > 0.3) { bd = d; b = c; } }); return b;
+  }
+  function outrunTry(R) { var c = outReady(R); if (!c) return false; outrunStart(R, c, null); return true; }
+  function outrunStart(R, c, boss) {
+    var me = R.humans[0]; outTune(c, me, boss ? HOOD[boss].k : 0.925 + Math.random() * 0.03); R.outrun = { c: c, lead: c, t: 0, need: 400, boss: boss, cd: boss ? 3 : 0, n: 4, d: districtAt(me.x, me.z) }; c.out.w = null; $('orAsk').className = ''; document.body.classList.add('outrun');
+    if (!boss) { hudMsg(0, 'OUTRUN<small>get past ' + esc(c.name) + ', then get 250 m clear</small>', '', 2.6); sfx('go'); rivalLine(R, c, PERSONA[c.name] && PERSONA[c.name].up[1]); }
+  }
+  function rivalLine(R, c, t) { var p = PERSONA[c.name], el = $('rvSay'); if (!p || !el || !t) return; el.innerHTML = '<i style="background-image:url(' + castPortrait(p.k, 128) + ');border-color:' + CAST[p.k].c + '"></i><div><b style="color:' + CAST[p.k].c + '">' + esc(c.name) + '</b><span>' + esc(t) + '</span></div>'; el.className = 'on'; R.sayOff = R.t + 3.4; }
+  function outrunEnd(R, won, why) {
+    var O = R.outrun, c = O.c, b = O.boss, H = b && HOOD[b], p = PERSONA[c.name]; R.outrun = null; $('orBar').className = ''; document.body.classList.remove('outrun'); c.out.cd = 25; c.out.w = null; c.out.away = R.t + 5;
+    if (won) {
+      var cash = b ? 10000 : 1500; addCash(cash); $('cash').textContent = money(SAVE.cash); REP.out++; repSave(); sfx('record');
+      if (b) {
+        REP.own[b] = 1; repSave(); bossMarks(R); var all = HOODS.every(function (d) { return REP.own[d]; }); if (all) addCash(50000);
+        talkShow([[p.k, H.lo]].concat(all ? [['VELVET', 'Sunset, the beach, Manhattan and the Strip. One driver. Somebody write this down.']] : []), function () { hudMsg(0, (all ? 'THE WHOLE CITY IS YOURS' : H.n.toUpperCase() + ' IS YOURS') + '<small>+ ' + money(all ? 60000 : cash) + ' · street cash there pays 25% more</small>', '', 4.5); });
+      } else { var r = repAdd(O.d, 90); hudMsg(0, 'OUTRUN WON<small>+ ' + money(cash) + (r ? ' · +' + Math.round(r) + ' rep ' + esc(HOOD[O.d].n) : '') + '</small>', '', 3); rivalLine(R, c, p && p.dn[REP.out % 3]); }
+    } else { sfx('no'); if (b) talkShow([[p.k, H.no]]); else { hudMsg(0, 'OUTRUN LOST<small>' + esc(why || c.name + ' got away') + '</small>', 'warn', 2.6); rivalLine(R, c, p && p.up[REP.out % 3]); } }
+  }
+  function outrunFrame(R, dt) {
+    var O = R.outrun, me = R.humans[0], c = O.c; if (me.foot || me.busted) return outrunEnd(R, false, 'you left the car');
+    if (O.cd > 0) { O.cd -= dt; me.v = 0; me.kx = me.kz = 0; c.v = 0; var n = Math.ceil(O.cd); if (n !== O.n && n >= 1) { O.n = n; showCount(String(n)); sfx('beep'); } if (O.cd <= 0) { showCount('GO'); sfx('go'); } return; }
+    O.t += dt; var dx = me.x - c.x, dz = me.z - c.z, d = Math.hypot(dx, dz), am = dx * Math.cos(c.th) + dz * Math.sin(c.th), ac = -(dx * Math.cos(me.th) + dz * Math.sin(me.th));
+    if (d < 45 && Math.cos(me.th - c.th) > 0.2) { var was = O.lead; if (am > 3.5 && ac < -3.5) O.lead = me; else if (ac > 3.5 && am < -3.5) O.lead = c; if (was && was !== O.lead) { c.out.w = null; popMsg(0, O.lead === me ? 'YOU LEAD' : c.name.toUpperCase() + ' LEADS', O.lead === me ? 'now lose them' : 'stay on them'); sfx('nearmiss', 0.7); } }
+    var w = O.lead === me, el = $('orBar'); O.need = w ? 250 : 400;   // you need 250 m, they need 400
+    var pc = clamp(d / O.need, 0, 1); el.className = 'on' + (w ? ' me' : ''); el.children[0].textContent = w ? 'YOU LEAD' : c.name.split(' ')[0].toUpperCase() + ' LEADS'; el.children[1].firstChild.style.width = (pc * 100).toFixed(1) + '%'; el.children[2].textContent = Math.round(Math.min(d, O.need)) + ' / ' + O.need + ' M';
+    O.far = d >= O.need ? (O.far || 0) + dt : 0; if (O.far > 1.6) return outrunEnd(R, w); if (O.t > 170) return outrunEnd(R, w, 'time · ' + c.name + ' was in front');
+  }
+  function bossMarks(R) {
+    (R.bmarks || []).forEach(function (m) { R.W.S.scene.remove(m.mesh); }); R.bmarks = [];
+    HOODS.forEach(function (d) {
+      if (REP.own[d] || REP.rep[d] < REP_FULL) return; var L = hoodSpot(d), b = null, bs = -1; L.forEach(function (s) { var q = 1e9; (R.markers || []).concat(R.dmarks || []).forEach(function (m) { q = Math.min(q, Math.hypot(m.node.x - s.x, m.node.z - s.z)); }); if (q > bs) { bs = q; b = s; } }); if (!b) return;
+      var g = beaconMesh(0xffc23a, 8, 60); g.position.set(b.x, 0, b.z); R.W.S.scene.add(g); R.bmarks.push({ d: d, s: b, node: b, mesh: g, inT: 0 });
+    });
+  }
+  function bossMeet(R, m) {
+    var H = HOOD[m.d], me = R.humans[0], P = PERSONA[H.b]; sfx('radio');
+    talkShow([[P.k, H.hi]], function () {
+      if (RACE !== R) return; var s = m.s, c = (R.outs || []).filter(function (o) { return o.name === H.b; })[0]; if (!c) { c = outCar(R, H.b, H.car, s); R.outs.push(c); }
+      var l = -Math.sin(s.th), q = Math.cos(s.th); me.x = s.x; me.z = s.z; me.th = s.th; me.v = 0; outPut(c, { x: s.x - l * 4.5 + q * 7, z: s.z - q * 4.5 - l * 7, th: s.th }); c.v = 0; me.cam.userData = {}; outrunStart(R, c, m.d);
+    });
+  }
+  function repOff() { ['orBar', 'orAsk', 'repHud'].forEach(function (k) { var e = $(k); if (e) e.className = ''; }); document.body.classList.remove('outrun'); }
+  function repFrame(R, dt) {   // once a frame in free roam
+    if (R.mode !== 'roam' || R.story) return; outsInit(R); if (!R.bmarks) bossMarks(R); var me = R.humans[0]; if (!me) return;
+    // street cash is rep too
+    var B = R.bonus[0]; R.repC = R.repC == null ? B.cash : R.repC; if (B.cash - R.repC >= 60) { var n = Math.floor((B.cash - R.repC) / 60); R.repC += n * 60; repAdd(districtAt(me.x, me.z), Math.min(n, 12)); }
+    if (R.outrun) { R.jobOffer = null; R.jobNext = Math.max(R.jobNext || 0, 15); outrunFrame(R, dt); }
+    else {
+      R.outs.forEach(function (c) { if (c.out.away ? R.t > c.out.away : true) { var d = Math.hypot(c.x - me.x, c.z - me.z); if (d > 480 || (c.out.away && d > 150)) { c.out.away = 0; var L = hoodSpot(null, 380, 170, me).filter(function (s) { return (s.x - me.x) * Math.cos(me.th) + (s.z - me.z) * Math.sin(me.th) < 40 || !cityLOS(me.x, me.z, s.x, s.z); }); if (L.length) outPut(c, L[Math.floor(Math.random() * L.length)]); } } });
+      var t = outReady(R), a = $('orAsk'); if (t) { var tch = TOUCH && TCH.active, nm = t.name.split(' ')[0].toUpperCase(); if (R.askN !== nm) { R.askN = nm; R.askT = 0; a.textContent = tch ? 'STAY CLOSE TO OUTRUN ' + nm : (PADDED() ? 'Y' : 'E') + ' · OUTRUN ' + nm; } a.className = 'on'; R.askT += dt; if (tch && R.askT > 3) outrunStart(R, t, null); } else if (a.className) { a.className = ''; R.askN = null; }
+      if (!me.foot && !TALK.on && R.pol && R.pol.chasing) { if (R.t > (R.bheat || 0) && R.bmarks.some(function (m) { return Math.hypot(m.node.x - me.x, m.node.z - me.z) < 10; })) { R.bheat = R.t + 6; hudMsg(0, 'LOSE THE POLICE FIRST<small>then come back</small>', 'warn', 2.2); } }
+      else if (!me.foot && !TALK.on) R.bmarks.some(function (m) { var d = Math.hypot(m.node.x - me.x, m.node.z - me.z); if (d < 70 && !m.told) { m.told = true; hudMsg(0, HOOD[m.d].b.toUpperCase() + '<small>stop in the gold light</small>', '', 2.4); } if (d > 100) m.told = false; if (d < 10 && Math.abs(me.v) < 4 && !me.wreck) { m.inT += dt; if (m.inT > 0.7) { m.inT = -4; bossMeet(R, m); return true; } } else if (m.inT > 0) m.inT = 0; return false; });
+    }
+    R.bmarks.forEach(function (m) { m.mesh.userData.mat.uniforms.a.value = (0.34 + 0.14 * Math.sin(R.t * 3.4)) * clamp(Math.hypot(m.node.x - me.x, m.node.z - me.z) / 45, 0.12, 1) * (R.outrun ? 0.15 : 1); });
+    var d2 = districtAt(me.x, me.z), H = HOOD[d2], e = $('repHud'), key = d2 + Math.floor(REP.rep[d2] || 0) + (REP.own[d2] || ''); if (R.repK !== key) { R.repK = key; e.className = H ? 'on' : ''; if (H) e.innerHTML = REP.own[d2] ? '<b>♛ ' + esc(H.n) + '</b><small>YOURS · STREET CASH +25%</small>' : '<b>REP · ' + esc(H.n) + '</b><i><u style="width:' + (REP.rep[d2] / REP_FULL * 100).toFixed(0) + '%"></u></i><small>' + (REP.rep[d2] >= REP_FULL ? esc(H.b).toUpperCase() + ' IS WAITING' : Math.floor(REP.rep[d2]) + ' / ' + REP_FULL + ' TO MEET ' + esc(H.b).toUpperCase()) + '</small>'; }
+  }
+  function PADDED() { try { return !!pad(0); } catch (e) { return false; } }
+  function repMenu() { var e = $('cityRep'); if (!e) return; e.innerHTML = HOODS.map(function (d) { var H = HOOD[d], p = PERSONA[H.b], own = REP.own[d]; return '<div class="rpc' + (own ? ' own' : '') + '"><i style="background-image:url(' + castPortrait(p.k, 128) + ');border-color:' + CAST[p.k].c + '"></i><div><b>' + (own ? '♛ ' : '') + esc(H.n) + '</b><span>' + (own ? 'Yours' : REP.rep[d] >= REP_FULL ? esc(H.b) + ' is waiting' : 'Rep ' + Math.floor(REP.rep[d]) + '/' + REP_FULL + ' · ' + esc(H.b)) + '</span></div></div>'; }).join(''); }
 
   /* ── one frame of racing ── */
   function updateRace(dt) {
@@ -9490,7 +9629,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var talk = stars ? (prev ? null : M.win) : M.lose;
     if (talk) setTimeout(function () { if (STATE === 'results') talkShow(talk, null, null); }, 700);
   }
-  window.__nd = { drag: function (k, o) { startDrag(STRIPS[k], o || {}); }, dragLv: function (n) { DRAG.lv = n; }, get race() { return RACE; }, get state() { return STATE; }, start: function (type, i, opt) { startRace(type, TRACKS[i], opt || {}); }, photo: function () { var o = {}; Object.keys(PHOTO).forEach(function (k) { o[k] = (PHOTO[k].wheels || []).map(function (w) { return [w.x.toFixed(3), w.y.toFixed(3), w.r.toFixed(3)]; }); }); return o; }, film: function (src) { if (src) FILM_SRC = src; return filmShow(false); }, auto: function (on) { AUTO = !!on; if (RACE) RACE.humans.forEach(function (h) { if (on && !h.ai) h.ai = { skill: 1, lane: 0, laneNow: 0, laneT: 2, nitroOn: false }; }); }, speed: function (s) { TS = s; }, _step: function (sec, fn) { for (var i = 0; i < Math.round(sec * 60); i++) { if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); if (fn) fn(i); } }, sim: function (sec) { for (var i = 0; i < Math.round(sec * 60); i++) if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); render(); }, save: function () { return SAVE; }, _STORY: STORY, storyGo: function (ci, mi) { storyStart(ci, mi); }, _storyResults: function () { storyResults(); }, _talk: function () { return TALK; }, card: function () { return photoCanvas().c.toDataURL('image/jpeg', 0.85); }, tracks: TRACKS, build: BUILD, _garage: function (id, p) { STATE = "garage"; garageCar(id, p); }, _ang: function (a) { garageScene().ang = a; render(); }, level: function (n, l) { GFX.force = n; GFX.dbg = l === 'ao' ? 1 : 0; return GFX; }, city: function (opt) { startCity(CITY, opt || {}); }, _HW: HW, _STUNT: STUNT, _TRAPS: TRAPS, _BOARDS: function () { return BOARDS; }, _PROPS: function () { return PROPS; }, _CS: function () { return CS(); }, _surf: function (c) { return surfaceAt(c); }, _push: function (x, z, r, y) { CP_Y = y || 0; var p = cityPush(x, z, r), o = { x: p.x, z: p.z, n: p.n }; CP_Y = 0; return o; }, _sp: function (x, z, r, y) { return stuntPush(x, z, r, y); }, _hgp: function (x, z, r) { return hwGroundPush(x, z, r); }, _open: function () { return OPEN; }, _CITY_RACES: CITY_RACES, _CG: CG, _drive: drive, _newCar: newCar, _CAR: CAR, _ODD: function () { return ODD; }, _WALK: function () { return WALKERS; }, _STATIC: STATIC, _act: function () { ACT.edge = true; }, _fc: function () { return RACE.footCops || []; }, _PEOPLE: PEOPLE, _HERO: HERO, _COPSPR: COPSPR, _CASTS: function () { return CASTS; }, _CASTSPR: CASTSPR, _sheet: sheetLoad, _renderer: function () { return renderer; }, _ledger: function () { return ledgerHtml(RACE); }, _wx: function (k) { if (k) wxStart(RACE, k); return RACE && RACE.wx; }, _job: function () { return { offer: RACE.jobOffer, job: RACE.job }; }, _jobOffer: function (k) { jobOffer(RACE, k); }, _SPECIAL: SPECIAL, _radio: radioSet, _odd: { take: oddTake, near: oddNear }, info: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; } };
+  window.__nd = { rep: REP, boss: function (d) { bossMeet(RACE, RACE.bmarks.filter(function (m) { return m.d === d; })[0]); }, talkEnd: function () { talkEnd(); }, outrun: function (i) { outrunStart(RACE, RACE.outs[i], null); }, drag: function (k, o) { startDrag(STRIPS[k], o || {}); }, dragLv: function (n) { DRAG.lv = n; }, get race() { return RACE; }, get state() { return STATE; }, start: function (type, i, opt) { startRace(type, TRACKS[i], opt || {}); }, photo: function () { var o = {}; Object.keys(PHOTO).forEach(function (k) { o[k] = (PHOTO[k].wheels || []).map(function (w) { return [w.x.toFixed(3), w.y.toFixed(3), w.r.toFixed(3)]; }); }); return o; }, film: function (src) { if (src) FILM_SRC = src; return filmShow(false); }, auto: function (on) { AUTO = !!on; if (RACE) RACE.humans.forEach(function (h) { if (on && !h.ai) h.ai = { skill: 1, lane: 0, laneNow: 0, laneT: 2, nitroOn: false }; }); }, speed: function (s) { TS = s; }, _step: function (sec, fn) { for (var i = 0; i < Math.round(sec * 60); i++) { if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); if (fn) fn(i); } }, sim: function (sec) { for (var i = 0; i < Math.round(sec * 60); i++) if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); render(); }, save: function () { return SAVE; }, _STORY: STORY, storyGo: function (ci, mi) { storyStart(ci, mi); }, _storyResults: function () { storyResults(); }, _talk: function () { return TALK; }, card: function () { return photoCanvas().c.toDataURL('image/jpeg', 0.85); }, tracks: TRACKS, build: BUILD, _garage: function (id, p) { STATE = "garage"; garageCar(id, p); }, _ang: function (a) { garageScene().ang = a; render(); }, level: function (n, l) { GFX.force = n; GFX.dbg = l === 'ao' ? 1 : 0; return GFX; }, city: function (opt) { startCity(CITY, opt || {}); }, _HW: HW, _STUNT: STUNT, _TRAPS: TRAPS, _BOARDS: function () { return BOARDS; }, _PROPS: function () { return PROPS; }, _CS: function () { return CS(); }, _surf: function (c) { return surfaceAt(c); }, _push: function (x, z, r, y) { CP_Y = y || 0; var p = cityPush(x, z, r), o = { x: p.x, z: p.z, n: p.n }; CP_Y = 0; return o; }, _sp: function (x, z, r, y) { return stuntPush(x, z, r, y); }, _hgp: function (x, z, r) { return hwGroundPush(x, z, r); }, _open: function () { return OPEN; }, _CITY_RACES: CITY_RACES, _CG: CG, _drive: drive, _newCar: newCar, _CAR: CAR, _ODD: function () { return ODD; }, _WALK: function () { return WALKERS; }, _STATIC: STATIC, _act: function () { ACT.edge = true; }, _fc: function () { return RACE.footCops || []; }, _PEOPLE: PEOPLE, _HERO: HERO, _COPSPR: COPSPR, _CASTS: function () { return CASTS; }, _CASTSPR: CASTSPR, _sheet: sheetLoad, _renderer: function () { return renderer; }, _ledger: function () { return ledgerHtml(RACE); }, _wx: function (k) { if (k) wxStart(RACE, k); return RACE && RACE.wx; }, _job: function () { return { offer: RACE.jobOffer, job: RACE.job }; }, _jobOffer: function (k) { jobOffer(RACE, k); }, _SPECIAL: SPECIAL, _radio: radioSet, _odd: { take: oddTake, near: oddNear }, info: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; } };
 })();
 </script>
 </body>
