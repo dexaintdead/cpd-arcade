@@ -286,6 +286,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 #sPink{margin:auto auto 0}.pkBox{padding:14px 22px 18px;border-radius:18px;background:rgba(8,10,18,.74);max-width:900px;margin:0 auto}.pkBox .h2{margin:0 0 8px;color:#ff7a8a}.pkBox .p{margin:10px auto 12px}
 #pkVs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,34px)}#pkVs em{font:900 clamp(18px,2.6vw,30px) var(--hud);color:#ff4a5a}.pks{display:flex;flex-direction:column;text-align:right;min-width:0}.pks.r{flex-direction:row;align-items:center;gap:12px;text-align:left}.pks.r>div{display:flex;flex-direction:column}.pks span{font:700 12px var(--ui);color:#b9c2d6}.pks b{font:800 clamp(16px,2vw,22px) var(--ui);color:#fff}.pks small{font:700 12px var(--ui);color:#ffd27a}.pks i{width:56px;height:56px;border-radius:50%;background:#1b2030 center 20%/cover;border:2px solid #fff;flex:none}
 @media(max-width:560px){#pkVs em{font-size:16px}.pks i{width:40px;height:40px}.pkBox{padding:12px 12px 14px}}@media(max-height:460px){.pkBox{padding:8px 16px 10px}.pkBox .h2{display:none}.pkBox .p{margin:6px auto 8px;font-size:12px}.pks i{width:40px;height:40px}}
+@media(max-height:480px) and (min-width:560px){#rBtns{position:sticky;bottom:0;z-index:2;flex-wrap:nowrap;background:#080c18;padding:8px 0;margin-top:8px;box-shadow:0 28px 0 #080c18}#rBtns .mi{padding-left:10px;padding-right:10px;letter-spacing:.06em}}
+.dgTop{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font:600 13px var(--ui);color:#dfe6f6}.dgTop b{flex-basis:100%;font:800 12px var(--ui);color:#ffc98c}.dgTop u{text-decoration:none;color:#ffd77a}
 #tags{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #tags div{position:absolute;left:0;top:0;text-align:center;font-family:var(--hud);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6);will-change:transform}
 #tags b{display:block;font-weight:900;font-size:14px;letter-spacing:.1em}#tags i{display:block;font:800 11px var(--hud);font-style:normal;color:#dfe6f5;opacity:.8}#tags [hidden]{display:none}
@@ -550,7 +552,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122612-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122613-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -770,11 +772,12 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     SAVE = b;
   }
   loadSave();
+  function moreLoad() { var lv = DRAG.lv, r = repLoad(); PINK = pinkLoad(); pinkFix(); HOODS.forEach(function (d) { REP.rep[d] = Math.max(REP.rep[d], r.rep[d]); if (r.own[d]) REP.own[d] = 1; }); REP.out = Math.max(REP.out, r.out); DRAG = dragLoad(); DRAG.lv = lv; LOOK = lookLoad(); }
   function persist() { ls('nd_save', JSON.stringify(SAVE)); ls('arcade_best_' + GAME_ID, String(SAVE.wins || 0)); }
   // money is lifetime earned minus lifetime spent (both only grow), so cloud saves from two devices merge safely
   function addCash(n) { n = Math.round(n); if (n > 0) SAVE.earned += n; else SAVE.spent = Math.min(SAVE.earned, SAVE.spent - n); SAVE.cash = SAVE.earned - SAVE.spent; SAVE.cash_at = Date.now(); persist(); }
-  window.addEventListener('storage', function (e) { if (e.key === 'nd_save' || e.key === 'nd_pink') { loadSave(); PINK = pinkLoad(); pinkFix(); if (UI.cur) UI.refresh(); } });
-  window.addEventListener('arcade:sync', function () { loadSave(); pinkFix(); if (UI.cur) UI.refresh(); });
+  window.addEventListener('storage', function (e) { if (e.key === 'nd_save') { loadSave(); moreLoad(); if (UI.cur) UI.refresh(); } else if (/^nd_(pink|rep|drag|look)$/.test(e.key || '')) { moreLoad(); if (UI.cur) UI.refresh(); } });
+  window.addEventListener('arcade:sync', function () { loadSave(); moreLoad(); if (UI.cur) UI.refresh(); });
   var SET = Object.assign({ sound: true, music: true, units: 'mph', cam: 0 }, lsj('nd_settings') || {});
   var FREE = Object.assign({ laps: 3, rivals: 5, diff: 1, traffic: 2, police: 1 }, lsj('nd_free') || {});
   function saveFree() { ls('nd_free', JSON.stringify(FREE)); }
@@ -7466,7 +7469,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   ];
   var DLV = [{ n: 'Street', q: 0.55, k: 0.955, pay: 0.7 }, { n: 'Pro', q: 0.78, k: 0.995, pay: 1 }, { n: 'Legend', q: 0.93, k: 0.992, pay: 1.7 }];
   var DLANE = [-5.4, -1.8, 1.8, 5.4], DG_TOP = [0.25, 0.42, 0.59, 0.75, 0.90, 1.08], DG_PULL = [1.16, 0.98, 0.84, 0.72, 0.63, 0.55], DG_LO = 0.875, DG_HI = 0.985;
-  var DRAG = lsj('nd_drag') || {}; if (!DRAG.best || typeof DRAG.best !== 'object') DRAG.best = {}; DRAG.lv = clamp(DRAG.lv | 0, 0, 2);
+  function dragLoad() { var d = lsj('nd_drag') || {}, o = { best: {}, lv: clamp(d.lv | 0, 0, 2) }; STRIPS.forEach(function (S) { var v = +((d.best || {})[S.id]); if (v > 3000 && v < 600000) o.best[S.id] = v; }); return o; }
+  var DRAG = dragLoad();
   function dragSave() { ls('nd_drag', JSON.stringify(DRAG)); }
   function dgSt(c) { c.dg = { g: 0, rpm: 0, rev: 0.15, heat: 0, cut: 0, bog: 0, spin: 0, lane: 0, was: false, st: 0, perf: 0, good: 0, blown: false, trap: 0, grade: null, at: 0.94, think: 0 }; c.rl = c.rlV = c.pt = c.ptV = 0; }
   function startDrag(S, opt) {
@@ -7571,7 +7575,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     $('rGoals').hidden = false; $('rGoals').innerHTML = '<span class="' + (/PERF/.test(G.launch || '') ? 'ok' : '') + '">' + esc((G.launch || '').toLowerCase()) + '</span><span class="' + (G.perf ? 'ok' : '') + '">' + G.perf + ' perfect shift' + (G.perf === 1 ? '' : 's') + '</span>' + (B.nm ? '<span class="ok">' + B.nm + ' near miss' + (B.nm === 1 ? '' : 'es') + '</span>' : '');
     $('rPrize').textContent = prize + B.cash ? '+ ' + money(prize + B.cash) : ''; $('rNote').textContent = (rec && old ? 'New best, by ' + ((old - ms) / 1000).toFixed(3) + ' s' : rec ? 'First time on the board' : DRAG.best[S.id] ? 'Your best: ' + (DRAG.best[S.id] / 1000).toFixed(3) + ' s' : '') + (B.cash ? ' · skill cash ' + money(B.cash) : '');
     if (R.pink) pinkResult(R); else $('rBtns').innerHTML = '<button class="mi" type="button" data-r="again">Run it again</button>' + (LAST.opt.back ? '<button class="mi" type="button" data-r="droam">Back to the city</button>' : '<button class="mi ghost" type="button" data-r="strips">Other strips</button>') + '<button class="mi ghost" type="button" data-r="garage">Garage</button><button class="mi ghost" type="button" data-r="menu">Menu</button>';
-    STATE = 'results'; $('touch').hidden = true; UI.show('sResults', true); $('ui').classList.add('dim'); musicStart('results'); var hd = ['strip', 'nyc', 'miami', 'vegas', 'strip'][STRIPS.indexOf(S)]; repLine(hd, me.dnf || (R.pink && (place > 1 || R.pink.rematch)) ? 0 : repPlace(hd, place, R.pink ? 1.2 : [0.6, 0.85, 1.2][DRAG.lv])); post('over', { score: SAVE.wins, place: place, mode: 'drag', track: S.id });
+    STATE = 'results'; $('touch').hidden = true; UI.show('sResults', true); $('ui').classList.add('dim'); musicStart('results'); var hd = ['strip', 'nyc', 'miami', 'vegas', 'strip'][STRIPS.indexOf(S)]; repLine(hd, me.dnf || (R.pink && (place > 1 || R.pink.rematch)) ? 0 : repPlace(hd, place, R.pink ? 1.2 : [0.6, 0.85, 1.2][DRAG.lv])); dragBoard(S); post('over', { score: SAVE.wins, place: place, mode: 'drag', track: S.id });
   }
   /* the instruments: a big rev counter with the green zone, gear, speed, heat and nitro; and who's where along the strip */
   function dragHud(R) {
@@ -7611,18 +7615,31 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     });
   }
 
+  /* the three quickest players on this strip, under your result. Read only, from the Arcade's public leaderboard; if it can't
+     be reached nothing shows. Asked for a moment later so a time you've just set can be on it. */
+  function dragBoard(S) {
+    if (!window.fetch) return; var R = RACE; setTimeout(function () {
+      if (RACE !== R || STATE !== 'results') return;
+      fetch('https://cpd-api.dex-fe2.workers.dev/arcade/leaderboard?game=night-drive&board=drag' + S.id.slice(1) + '&limit=3').then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok || !j.entries || !j.entries.length || RACE !== R || STATE !== 'results') return;
+        $('rNote').insertAdjacentHTML('beforeend', '<div class="dgTop"><b>Quickest on this strip</b>' + j.entries.slice(0, 3).map(function (e) { return '<span>' + (e.rank | 0) + '. ' + esc(e.name) + ' <u>' + (e.score / 1000).toFixed(3) + ' s</u></span>'; }).join('') + '</div>');
+      }).catch(function () {});
+    }, 2600);
+  }
+
   /* ════════════════ 2026-12-26 · STREET REP + OUTRUNS ════════════════
      Rivals cruise the city. Pull up behind one and challenge them: whoever's in front picks the road, first to get 250 m
      clear wins (they need 400 m). Outruns, city races, drag meets and street cash all build rep in the district you're in. Fill it and the
      boss of that district waits in a gold light. Beat them and the district is yours: street cash there pays a quarter more.
-     Kept on this device (nd_rep); nothing already open gets locked. */
+     Kept in nd_rep and synced with the player's Arcade account; nothing already open gets locked. */
   var HOOD = {
     strip: { n: 'Sunset', b: 'Ricky Chrome', car: 'muscle', k: 0.95, hi: 'You\'ve been loud on my street. Get past me and lose me. Or go home.', lo: 'Alright. ALRIGHT. Sunset\'s yours. Don\'t scratch it.', no: 'Still my street. Come back when you find a gear.' },
     miami: { n: 'Ocean Drive', b: 'Lola Reyes', car: 'exotic', k: 0.965, hi: 'Everybody waves at you now. Cute. Let\'s take a drive, and see who\'s still waving.', lo: 'Take the beach, sweetheart. I was getting sunburned.', no: 'Slow is smooth. You were only slow.' },
     nyc: { n: 'Manhattan', b: 'Tina Starr', car: 'wedge', k: 0.975, hi: 'Okay okay okay. It\'s raining, it\'s midnight, there\'s cabs everywhere. PERFECT. Go!', lo: 'I had you till the last corner! Fine. The city\'s yours. I want it back.', no: 'Ha! You brake like a tourist!' },
     vegas: { n: 'the Strip', b: 'Sly Vega', car: 'hyper', k: 0.99, hi: 'I own the lights, the tables and the road. You\'re welcome to try the road.', lo: 'Well. The house lost. Tell no one.', no: 'The house always wins. Same time tomorrow?' }
   };
-  var REP_FULL = 300, HOODS = ['strip', 'miami', 'nyc', 'vegas'], REP = (function () { var r = lsj('nd_rep') || {}, o = { rep: {}, own: {}, out: Math.max(0, r.out | 0) }; HOODS.forEach(function (d) { o.rep[d] = clamp(+(r.rep || {})[d] || 0, 0, REP_FULL); if ((r.own || {})[d]) o.own[d] = 1; }); return o; })();
+  var REP_FULL = 300, HOODS = ['strip', 'miami', 'nyc', 'vegas'], REP = repLoad();
+  function repLoad() { var r = lsj('nd_rep') || {}, o = { rep: {}, own: {}, out: Math.max(0, r.out | 0) }; HOODS.forEach(function (d) { o.rep[d] = clamp(+(r.rep || {})[d] || 0, 0, REP_FULL); if ((r.own || {})[d]) o.own[d] = 1; }); return o; }
   function repSave() { ls('nd_rep', JSON.stringify(REP)); }
   function repAdd(d, n, quiet) {
     if (!HOOD[d] || REP.own[d] || !(n > 0)) return 0; var a = REP.rep[d], b = Math.min(REP_FULL, a + n); REP.rep[d] = b; repSave();
@@ -7740,9 +7757,10 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   /* ════════════════ 2026-12-26 · PINK SLIPS ════════════════
      One on one, one strip, your car for theirs. Win and it's yours, paint and upgrades and all. Lose and they drive yours
      until you win it back (free, in whatever else you own) or buy it back for 40%.
-     The cloud save only ever adds cars, so a lost one stays in nd_save and is marked as held here (nd_pink, this device):
+     The cloud save only ever adds cars, so a lost one stays in nd_save and is marked as held in nd_pink (synced with the account, newest change per car):
      owned() says no while somebody else has it. The Pocket Rocket can't be staked, so there's always a car to drive. */
-  function pinkLoad() { var r = lsj('nd_pink') || {}, o = { held: {}, won: Math.max(0, r.won | 0), lost: Math.max(0, r.lost | 0) }; Object.keys(r.held || {}).forEach(function (k) { if (CAR[k] && k !== 'hatch' && RIVALS.indexOf(r.held[k]) >= 0) o.held[k] = r.held[k]; }); return o; }
+  function pinkLoad() { var r = lsj('nd_pink') || {}, o = { held: {}, at: {}, won: Math.max(0, r.won | 0), lost: Math.max(0, r.lost | 0) }; Object.keys(r.held || {}).forEach(function (k) { if (CAR[k] && k !== 'hatch' && RIVALS.indexOf(r.held[k]) >= 0) o.held[k] = r.held[k]; }); Object.keys(r.at || {}).forEach(function (k) { if (CAR[k] && +r.at[k] > 0) o.at[k] = +r.at[k]; }); return o; }
+  function pinkMark(id, by) { if (by) PINK.held[id] = by; else delete PINK.held[id]; PINK.at[id] = Date.now(); }   // the newest change to a car wins when two devices sync
   var PINK = pinkLoad(); pinkFix();
   function pinkSave() { ls('nd_pink', JSON.stringify(PINK)); }
   function pinkBest() { var b = 'hatch'; CARS.forEach(function (c) { if (owned(c.id) && c.price > CAR[b].price) b = c.id; }); return b; }
@@ -7780,12 +7798,12 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     else if (d === 'roll') { sfx('move'); pinkRoll(UI.pk.back); renderPink(); UI.focus($('pkBtns').children[1]); }
     else if (d === 'go') { var K = UI.pk; if (!K || K.none || (!K.rematch && K.stake !== SAVE.car)) { pinkOpen(K && K.back); return; } sfx('ok'); startDrag(STRIPS[K.k], { back: K.back, pink: K }); }
     else if (/^re:/.test(d)) { var id = d.slice(3); if (!PINK.held[id]) return; sfx('ok'); pinkRematch(id); UI.show('sPink'); }
-    else if (/^buy:/.test(d)) { var b = d.slice(4), n = PINK.held[b], $c = Math.round(CAR[b].price * 0.4); if (!n) return; if (SAVE.cash < $c) { sfx('no'); return; } delete PINK.held[b]; pinkSave(); SAVE.car = b; addCash(-$c); sfx('cash'); renderGarage('Paid up. ' + first(n) + ' gave the ' + CAR[b].name + ' back.'); UI.focus(document.querySelector('#sGarage [data-gc="' + UI.gsel + '"]')); }
+    else if (/^buy:/.test(d)) { var b = d.slice(4), n = PINK.held[b], $c = Math.round(CAR[b].price * 0.4); if (!n) return; if (SAVE.cash < $c) { sfx('no'); return; } pinkMark(b); pinkSave(); SAVE.car = b; addCash(-$c); sfx('cash'); renderGarage('Paid up. ' + first(n) + ' gave the ' + CAR[b].name + ' back.'); UI.focus(document.querySelector('#sGarage [data-gc="' + UI.gsel + '"]')); }
   }
   function pinkSettle(R, won) {   // once per race, whatever way it ended
     var K = R.pink; if (!K || K.done) return; K.done = true; K.win = won; var id = K.car;
-    if (won) { PINK.won++; if (K.rematch) { delete PINK.held[id]; SAVE.car = id; } else if (owned(id)) { K.cash = Math.round(CAR[id].price * 0.5); addCash(K.cash); } else { SAVE.cars[id] = { eng: 1, tire: 1, nitro: 1, paint: K.paint }; LOOK[id] = cleanLook(RLOOK[K.name]); lookSave(); K.got = true; } }
-    else if (!K.rematch) { PINK.lost++; PINK.held[K.stake] = K.name; pinkFix(); }
+    if (won) { PINK.won++; if (K.rematch) { pinkMark(id); SAVE.car = id; } else if (owned(id)) { K.cash = Math.round(CAR[id].price * 0.5); addCash(K.cash); } else { SAVE.cars[id] = { eng: 1, tire: 1, nitro: 1, paint: K.paint }; LOOK[id] = cleanLook(RLOOK[K.name]); LOOK[id].at = Date.now(); lookSave(); K.got = true; } }
+    else if (!K.rematch) { PINK.lost++; pinkMark(K.stake, K.name); pinkFix(); }
     pinkSave(); persist();
   }
   function pinkResult(R) {
@@ -7818,12 +7836,13 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   /* ════════════════ 2026-12-26 · WRAPS + UNDERGLOW ════════════════
      A wrap is a pattern worked out from where a point is on the car, laid over the paint and under the clear coat, so it
      fits every car and never touches glass or lamps. Underglow is light on the road plus a little on the sills.
-     Free, like paint. Kept per car on this device (nd_look). Every rival has a look of their own. */
+     Free, like paint. Kept per car in nd_look and synced with the account. Every rival has a look of their own. */
   var WRAPS = ['None', 'Twin stripes', 'Offset', 'Slash', 'Two-tone', 'Fade', 'Checkers', 'Sweep', 'Flames', 'Grid'];
   var GLOWS = [{ n: 'Off', c: 0 }, { n: 'Hot pink', c: 0xff1e8c }, { n: 'Cyan', c: 0x12d6ff }, { n: 'Purple', c: 0x8a2bff }, { n: 'Green', c: 0x2bff6a }, { n: 'Amber', c: 0xff8a12 }, { n: 'Red', c: 0xff1a22 }, { n: 'Blue', c: 0x2a52ff }, { n: 'White', c: 0xdfe8ff }];
   var RLOOK = { 'Ricky Chrome': { w: 1, c: 3, g: 8, s: 2, f: 0, h: 3, a: 0 }, 'Nova Kincaid': { w: 9, c: 2, g: 3, s: 3, f: 0, h: 0, a: 2 }, 'Duke Delgado': { w: 8, c: 6, g: 6, s: 0, f: 2, h: 2, a: 0 }, 'Tina Starr': { w: 6, c: 4, g: 5, s: 3, f: 1, h: 1, a: 1 }, 'Sly Vega': { w: 4, c: 3, g: 4, s: 1, f: 0, h: 0, a: 1 }, 'Max Montana': { w: 7, c: 9, g: 2, s: 2, f: 1, h: 2, a: 1 }, 'Lola Reyes': { w: 5, c: 1, g: 1, s: 1, f: 1, h: 0, a: 1 } };
-  function cleanLook(o) { o = o || {}; return { w: clamp(o.w | 0, 0, WRAPS.length - 1), c: clamp(o.c == null ? 4 : o.c | 0, 0, PAINTS.length - 1), g: clamp(o.g | 0, 0, GLOWS.length - 1), s: clamp(o.s | 0, 0, 3), f: clamp(o.f | 0, 0, 2), h: clamp(o.h | 0, 0, 3), a: clamp(o.a | 0, 0, 2) }; }
-  var LOOK = (function () { var r = lsj('nd_look') || {}, o = {}; Object.keys(r).forEach(function (k) { if (CAR[k]) o[k] = cleanLook(r[k]); }); return o; })();
+  function cleanLook(o) { o = o || {}; return { w: clamp(o.w | 0, 0, WRAPS.length - 1), c: clamp(o.c == null ? 4 : o.c | 0, 0, PAINTS.length - 1), g: clamp(o.g | 0, 0, GLOWS.length - 1), s: clamp(o.s | 0, 0, 3), f: clamp(o.f | 0, 0, 2), h: clamp(o.h | 0, 0, 3), a: clamp(o.a | 0, 0, 2), at: Math.max(1, +o.at || 1) }; }
+  var LOOK = lookLoad();
+  function lookLoad() { var r = lsj('nd_look') || {}, o = {}; Object.keys(r).forEach(function (k) { if (CAR[k]) o[k] = cleanLook(r[k]); }); return o; }
   function lookSave() { ls('nd_look', JSON.stringify(LOOK)); }
   function myLook(id) { return LOOK[id] || cleanLook(null); }
   function lookOf(c) { return c.human != null ? (owned(c.def.id) ? myLook(c.def.id) : null) : RLOOK[c.name] || null; }
@@ -7846,7 +7865,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function lookClick(id, d) {   // returns what to keep the focus on
     var l = LOOK[id] = cleanLook(LOOK[id]), k;
     if (d.kt) { l[d.kt[0]] = +d.kt[1]; k = '[data-kt="' + d.kt + '"]'; } else if (d.wr != null) { l.w = +d.wr; k = '[data-wr="' + d.wr + '"]'; } else if (d.wc != null) { l.c = +d.wc; k = '[data-wc="' + d.wc + '"]'; } else { l.g = +d.ug; k = '[data-ug="' + d.ug + '"]'; }
-    lookSave(); sfx('move'); return k;
+    l.at = Date.now(); lookSave(); sfx('move'); return k;
   }
 
   /* ════════════════ 2026-12-26 · BODY KITS ════════════════
