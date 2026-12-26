@@ -501,7 +501,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122603-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122604-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -1201,7 +1201,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   /* ── people on the sidewalks (simple, merged) ── */
   var CLOTHES = [0x8a2a2a, 0x2a4a7a, 0xd8c8a0, 0x3a3a40, 0x6a4a8a, 0xc87a3a, 0x2a6a5a, 0xe8e0d0, 0x4a3a2a, 0xb83a6a];
   function addPerson(mg, p, yaw, rng, umbrella) {
-    var m4 = mtx(p.x, p.y, p.z, yaw), h = 0.92 + rng() * 0.16, top = CLOTHES[Math.floor(rng() * CLOTHES.length)], legs = rng() < 0.5 ? 0x1e2230 : 0x3a3448;
+    var m4 = mtx(p.x, p.y, p.z, yaw), h = 0.92 + rng() * 0.16; (mg.folk = mg.folk || []).push({ x: p.x, y: p.y, z: p.z, h: h, u: umbrella }); var top = CLOTHES[Math.floor(rng() * CLOTHES.length)], legs = rng() < 0.5 ? 0x1e2230 : 0x3a3448;
     mg.add(new THREE.CylinderGeometry(0.13 * h, 0.15 * h, 0.85 * h, 6), new THREE.Matrix4().makeTranslation(0, 0.43 * h, 0).premultiply(m4), legs);
     mg.add(new THREE.CylinderGeometry(0.2 * h, 0.17 * h, 0.66 * h, 7), new THREE.Matrix4().makeTranslation(0, 1.18 * h, 0).premultiply(m4), top);
     mg.add(new THREE.SphereGeometry(0.12 * h, 7, 5), new THREE.Matrix4().makeTranslation(0, 1.64 * h, 0).premultiply(m4), [0xe0b090, 0x8a5a3a, 0xc08a60, 0x5a3a2a][Math.floor(rng() * 4)]);
@@ -1455,9 +1455,9 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       // drawn the classic way at once, swapped for photo cars as soon as those are built
       var procParked = new THREE.Mesh(parked.geo(), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x444444 }));
       scene.add(procParked);
-      Promise.all(['hatch', 'muscle', 'gull', 'sedan', 'wagon'].map(buildPhotoCar)).then(function () { if (photoParked(scene, parkList)) { scene.remove(procParked); procParked.geometry.dispose(); } });
+      Promise.all(['hatch', 'muscle', 'gull', 'sedan', 'wagon'].map(buildPhotoCar)).then(function () { if (parkedSwap(scene, parkList)) { scene.remove(procParked); procParked.geometry.dispose(); } });
     }
-    if (!people.empty()) scene.add(new THREE.Mesh(people.geo(), new THREE.MeshLambertMaterial({ vertexColors: true })));
+    if (!people.empty()) { var pm = new THREE.Mesh(people.geo(), new THREE.MeshLambertMaterial({ vertexColors: true })); scene.add(pm); gfxFolk(scene, acc, pm); }
   }
   function citySide(scene, TR, rng, gy, WALK, opt) {
     var acc = opt.acc || cityAcc(opt), signT = acc.signT, list = acc.list, parked = acc.parked, people = acc.people, parkList = acc.parkList;
@@ -1587,7 +1587,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   var THEME_BUILD = {
     strip: function (scene, TR, th, rng, gy, dark, WALK) {
       var palms = spots(TR, rng, 15, WALK - 0.7, WALK - 0.35, WALK - 0.9, null, true).map(function (o) { o.rot = rng() * 6.28; o.sc = 0.9 + rng() * 0.45; o.p.y += 0.18; return o; });
-      scene.add(instanced(palmGeo(), new THREE.MeshBasicMaterial({ color: 0x120c16, side: THREE.DoubleSide }), palms));
+      gfxPalms(scene, instanced(palmGeo(), new THREE.MeshBasicMaterial({ color: 0x120c16, side: THREE.DoubleSide }), palms), palms);
       citySide(scene, TR, rng, gy, WALK, { every: 20, w: [12, 24], h: [5, 13], facades: FACADES.strip, cols: [0xc8a890, 0xa8b0c0, 0xd8c0a0, 0x9890a0, 0xc09080], bright: 1.5, signs: [0, 1, 2, 3, 4, 5, 6, 14, 15], signP: 0.7, shopP: 0.7, parkGap: 0.45, people: 7 });
       billboards(scene, TR, rng, [0, 1, 2, 3, 4], 230, WALK + 6, WALK + 14, 15);
       marquee(scene, TR, rng, 140, 1, WALK); marquee(scene, TR, rng, 1250, -1, WALK);
@@ -1678,7 +1678,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       ocean.rotation.x = -Math.PI / 2; ocean.position.set(300, gy + 1.0, -880); scene.add(ocean);
       var sand = new THREE.Mesh(new THREE.PlaneGeometry(1300, 70), new THREE.MeshLambertMaterial({ color: 0x8a7a68 })); sand.rotation.x = -Math.PI / 2; sand.position.set(260, gy + 1.2, -45); scene.add(sand);
       var palms = spots(TR, rng, 12, WALK - 0.7, WALK + 18, WALK - 0.9, null, true).map(function (o) { o.rot = rng() * 6.28; o.sc = 0.9 + rng() * 0.6; o.p.y = Math.max(o.p.y + 0.18, gy + 1.2); return o; });
-      scene.add(instanced(palmGeo(), new THREE.MeshBasicMaterial({ color: 0x0a0c14, side: THREE.DoubleSide }), palms));
+      gfxPalms(scene, instanced(palmGeo(), new THREE.MeshBasicMaterial({ color: 0x0a0c14, side: THREE.DoubleSide }), palms), palms);
       citySide(scene, TR, rng, gy, WALK, { every: 26, w: [18, 32], h: [10, 30], facades: FACADES.miami, facadeP: 0.97, cols: [0xffc8d8, 0xb8f0e0, 0xffd8b8, 0xd8c8ff, 0xfff0c8, 0xc0e8ff], bright: 2.6, signs: [10, 11, 12, 8, 4, 0], signP: 0.85, shopP: 0.8, parkGap: 0.4, people: 6,
         filter: function (p) { return p.z > 6; } });
       billboards(scene, TR, rng, [0, 1, 3], 520, WALK + 8, WALK + 16, 34);
@@ -1686,7 +1686,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     },
     vegas: function (scene, TR, th, rng, gy, dark, WALK) {
       var palms = spots(TR, rng, 18, WALK - 0.7, WALK - 0.35, WALK - 0.9, null, true).map(function (o) { o.rot = rng() * 6.28; o.sc = 1.0 + rng() * 0.4; o.p.y += 0.18; return o; });
-      scene.add(instanced(palmGeo(), new THREE.MeshBasicMaterial({ color: 0x140e12, side: THREE.DoubleSide }), palms));
+      gfxPalms(scene, instanced(palmGeo(), new THREE.MeshBasicMaterial({ color: 0x140e12, side: THREE.DoubleSide }), palms), palms);
       citySide(scene, TR, rng, gy, WALK, { every: 22, w: [16, 30], h: [8, 80], hp: 2.2, facades: FACADES.vegas, facadeBase: true, facadeP: 0.95, cols: [0xe8dcc8, 0xd8c0a0, 0xc8b8a8, 0xf0e4d0, 0xb8a890], bright: 1.4, signs: [0, 3, 8, 4, 13, 15], signP: 0.6, shopP: 0.8, parkGap: 0.5, people: 5, taxis: 0.15 });
       billboards(scene, TR, rng, [6, 7, 8, 1], 380, WALK + 8, WALK + 16, 22);
       marquee(scene, TR, rng, 520, 1, WALK);
@@ -3088,7 +3088,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     gfxTargets(W, H); var w = GFX.w, hh = GFX.h, t = performance.now() / 1000 % 3600; dt = clamp(t - GU.gT.value, 0.001, 0.1); GFX.lastT = GU.gT.value; GU.gT.value = t;
     cam.updateMatrixWorld(); var fwd = _rL.set(0, 0, -1).transformDirection(cam.matrixWorld).clone(), road = h._f ? h._f.p.y : h.mesh.position.y > 0.5 ? h.mesh.position.y : 0;
     GU.gTop.value.copy(S.sky.material.uniforms.cTop.value); GU.gHor.value.copy(S.sky.material.uniforms.cMid.value).lerp(_gc.set(th.glow), th.glowAmt * 0.4);
-    gfxAdopt(S); GU.gL.value = L; gfxSwitch(S, L); gfxCars(L > 1.5, cam); gfxLights(S, h, cam, fwd);
+    gfxAdopt(S); GU.gL.value = L; gfxSwitch(S, L); gfxCars(L > 1.5, cam); parkStep(S, cam, fwd); folkStep(S); gfxLights(S, h, cam, fwd);
     // weather
     var ex = S.extra || {}, rainA = ex.rain && ex.rain.visible !== false ? (ex.rainA == null ? 1 : ex.rainA) : 0; if (R.wx && R.wx.cur === 'rain') rainA = 1; var Wt = null, was = ex.rain && ex.rain.visible;
     GU.gRain.value = L > 7.5 ? rainA : 0;
@@ -3271,11 +3271,11 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
      rear photo, so the lamps are the ones you know. Wheels are round, turn with the road, and the front pair steers.
      The photo-projected car stays as the Classic look and as the fallback. */
   var CARS3D = { muscle: 1, hatch: 1, gull: 1, wedge: 1, exotic: 1, hyper: 1, rally: 1, rig: 1, sedan: 1, wagon: 1, truck: 1, cruiser: 1, interceptor: 1 }, ND3D = window.ND3D_BASE || '/nd3d/';
-  GFX.duo = [];
+  GFX.duo = []; function V3D(id) { return id === 'muscle' ? 2 : 1; }   // raise when a file changes
   function load3D(id) {
     if (!CARS3D[id] || TOUCH || !window.fetch) return Promise.resolve(null);
     var done = false;
-    return Promise.race([new Promise(function (res) { setTimeout(function () { res(null); }, 15000); }), Promise.all([fetch(ND3D + id + '.car?v=1').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), loadImg(ND3D + id + '.webp?v=1'), loadImg(ND3D + id + '-far.webp?v=1')]).then(function (a) {
+    return Promise.race([new Promise(function (res) { setTimeout(function () { res(null); }, 15000); }), Promise.all([fetch(ND3D + id + '.car?v=' + V3D(id)).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), loadImg(ND3D + id + '.webp?v=' + V3D(id)), loadImg(ND3D + id + '-far.webp?v=' + V3D(id))]).then(function (a) {
       if (!a[1] || !a[2]) return null; var hl = new DataView(a[0]).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(a[0], 4, hl))), B = 4 + hl;
       H.geo = H.lods.map(function (d) {
         var g = new THREE.BufferGeometry(), n = d.nv, o = B + d.off, p = new Int16Array(a[0], o, n * 4), P = new Float32Array(n * 3), Q = (H.s || 6) / 65534;
@@ -3287,8 +3287,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       return H;
     })]).catch(function () { return null; });
   }
-  var BODY_V = '#include <fog_pars_vertex>\nvarying vec3 vN, vP, vWN, vWP; varying vec2 vUv; void main(){ vN = normal; vP = position; vUv = uv; vWN = mat3(modelMatrix) * normal; vWP = (modelMatrix * vec4(position, 1.0)).xyz; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
-  var BODY_F = ['uniform sampler2D map, atlas; uniform vec4 rRear; uniform vec3 b0, b1, paint; uniform float paintMix, brake, gL, showroom, fixedC, belt, crown, spots, grille; uniform vec3 gTop, gHor; uniform vec4 gLP[20]; uniform vec3 gLC[20]; varying vec3 vN, vP, vWN, vWP; varying vec2 vUv;',
+  var BODY_V = '#include <fog_pars_vertex>\nvarying vec3 vN, vP, vWN, vWP; varying vec2 vUv; varying vec3 vPC; void main(){ vN = normal; vP = position; vUv = uv; mat4 MM = modelMatrix; vPC = vec3(1.0);\n#ifdef USE_INSTANCING\n MM = MM * instanceMatrix;\n#ifdef USE_INSTANCING_COLOR\n vPC = instanceColor;\n#endif\n#endif\n vWN = mat3(MM) * normal; vWP = (MM * vec4(position, 1.0)).xyz; vec4 mvPosition = viewMatrix * vec4(vWP, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
+  var BODY_F = ['uniform sampler2D map, atlas; uniform vec4 rRear; uniform vec3 b0, b1, paint; uniform float paintMix, brake, gL, showroom, fixedC, belt, crown, spots, grille; uniform vec3 gTop, gHor; uniform vec4 gLP[20]; uniform vec3 gLC[20]; varying vec3 vN, vP, vWN, vWP, vPC; varying vec2 vUv;',
     '#include <fog_pars_fragment>',
     'float hs(float x){ return fract(sin(x * 12.9898) * 43758.5453); }',
     // what a mirror here would see: the sky, the glow at the end of the street, lit windows going by, the road
@@ -3302,19 +3302,19 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     // the tail: the original photo, square on
     ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, belt < 0.5 ? 1.0 : 0.70), lamp = 0.0;',
     ' if (tail > 0.0) { float zz = clamp((vP.z / (b1.z * 0.945)) * 0.5 * 0.97 + 0.5, 0.004, 0.996); vec4 t = texture2D(atlas, rRear.xy + vec2(zz, clamp(q.y, 0.004, 0.996)) * rRear.zw); float tl = dot(t.rgb, vec3(0.3, 0.59, 0.11)); vec3 tr = t.rgb / max(t.a, 0.01); float red = smoothstep(0.32, 0.55, tr.r) * smoothstep(1.35, 1.8, tr.r / max(tr.g, 0.02)); float k = tail * step(0.6, t.a); float ts = (max(tr.r, max(tr.g, tr.b)) - min(tr.r, min(tr.g, tr.b))) / max(max(tr.r, max(tr.g, tr.b)), 0.01); A = mix(A, tr, k); body = mix(body, smoothstep(0.30, 0.42, tl) * (1.0 - red) * (1.0 - smoothstep(0.30, 0.45, ts)), k); lamp = red * k; lum = mix(lum, tl, k); glass *= 1.0 - k; }',
-    ' vec3 coat = paintMix > 0.5 ? paint : vec3(0.60, 0.62, 0.65); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl) * (1.0 - (0.14 + 0.24 * showroom) * fixedC * smoothstep(0.5, 0.9, lum)), base, body * (1.0 - fixedC)); body = max(body, fixedC * (1.0 - tail) * smoothstep(0.24, 0.32, q.y) * step(sat, 0.45) * 0.8); base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), hd);',
+    ' float lit = 1.0;\n#ifdef USE_INSTANCING\n lit = 0.0;\n#endif\n vec3 coat = paintMix > 0.5 ? paint * vPC : vec3(0.60, 0.62, 0.65); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl) * (1.0 - (0.14 + 0.24 * showroom) * fixedC * smoothstep(0.5, 0.9, lum)), base, body * (1.0 - fixedC)); body = max(body, fixedC * (1.0 - tail) * smoothstep(0.24, 0.32, q.y) * step(sat, 0.45) * 0.8); base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, mix(vec3(0.30, 0.31, 0.33), vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), lit), hd);',
     ' float gr = smoothstep(0.30, 0.04, q.y); base *= 1.0 - 0.45 * gr;',
     ' vec3 R = reflect(-V, N); float f5 = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0); float shine = max(body, glass); vec3 env = street(R, 1.0 - shine); float k = mix(0.03 + 0.10 * f5, mix(0.085, 0.16, glass) + 0.85 * f5, shine) * (1.0 - 0.5 * gr);',
     ' vec3 sp = vec3(0.0); if (gL > 5.5) for (int i = 0; i < 16; i++) { vec3 D = gLP[i].xyz - vWP; float r2 = dot(D, D); if (r2 > 1600.0) continue; float s = max(dot(R, D * inversesqrt(r2)), 0.0); sp += gLC[i] * (pow(s, 420.0) * 0.8 + pow(s, 40.0) * 0.03) / (r2 * 0.03 + 1.0); }',
-    ' vec3 b = base * (1.0 - k * 0.7); if (lamp > 0.0) b = mix(b, A * vec3(1.05, 0.55, 0.5) * (gL > 5.5 ? 1.15 + 1.6 * brake : 0.9 + brake), lamp); vec3 g = env * k * 1.25 + pow(sp * (0.10 + 0.5 * f5 + 0.2 * glass) * shine, vec3(0.4545)) * 0.6;',
+    ' vec3 b = base * (1.0 - k * 0.7); if (lamp > 0.0) b = mix(b, A * vec3(1.05, 0.55, 0.5) * mix(0.42, gL > 5.5 ? 1.15 + 1.6 * brake : 0.9 + brake, lit), lamp); vec3 g = env * k * 1.25 + pow(sp * (0.10 + 0.5 * f5 + 0.2 * glass) * shine, vec3(0.4545)) * 0.6;',
     ' if (showroom > 0.5) { vec3 K = normalize(vec3(4.0, 6.0, 3.0)), K2 = normalize(vec3(-5.0, 3.0, -4.0)); b *= 0.45 + vec3(1.0, 0.82, 0.62) * max(dot(N, K), 0.0) * 0.95 + vec3(0.5, 0.66, 1.0) * max(dot(N, K2), 0.0) * 0.6; }',
-    ' vec3 col = b + g; float al = clamp(dot(b, vec3(0.333)) / max(dot(col, vec3(0.333)), 1e-4), 0.0, 1.0) * (1.0 - 0.9 * max(lamp, hd)); gl_FragColor = vec4(col, al);',
+    ' vec3 col = b + g; float al = clamp(dot(b, vec3(0.333)) / max(dot(col, vec3(0.333)), 1e-4), 0.0, 1.0) * (1.0 - 0.9 * max(lamp, hd) * lit); gl_FragColor = vec4(col, al);',
     '#include <fog_fragment>', '}'].join('\n');
   // round tyres with the photographed rim set into them; one mesh for all four
-  function wheels3D(data, m3) {
-    if (m3.wg) return m3.wg; var P = [], OFF = [], WC = [], FW = [], TY = [], pw = data.built.wheels, SEG = 36;
+  function wheels3D(data, m3, lo) {
+    var slot = lo ? 'wgl' : 'wg'; if (m3[slot]) return m3[slot]; var P = [], OFF = [], WC = [], FW = [], TY = [], pw = data.built.wheels, SEG = lo ? 14 : 36;
     // rings out from the hub: [part of the radius, how far in from the tyre's face]
-    var RG = [[0, 0.030], [0.16, 0.022], [0.60, 0.034], [0.67, 0.012], [0.70, 0.016], [0.86, 0.0], [0.955, 0.012], [1.0, 0.045]];
+    var RG = [[0, 0.030], [0.16, 0.022], [0.60, 0.034], [0.67, 0.012], [0.70, 0.016], [0.86, 0.0], [0.955, 0.012], [1.0, 0.045]]; if (lo) RG = [[0, 0.03], [0.68, 0.014], [1.0, 0.03]];
     m3.wheels.forEach(function (w) {
       var ph = pw.reduce(function (a, b) { return Math.abs(b.x - w.x) < Math.abs(a.x - w.x) ? b : a; }), r = w.r + 0.004, zo = w.zout - 0.045, zi = w.zin, fr = w.x > 0 ? 1 : 0;
       [1, -1].forEach(function (sd) {
@@ -3327,14 +3327,15 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       });
     });
     var g = new THREE.BufferGeometry(); [['position', P, 3], ['off', OFF, 2], ['wc', WC, 4], ['fw', FW, 3], ['ty', TY, 1]].forEach(function (a) { g.setAttribute(a[0], new THREE.Float32BufferAttribute(a[1], a[2])); }); g.computeBoundingSphere(); g.keep = true;
-    return (m3.wg = g);
+    return (m3[slot] = g);
   }
-  var W3_V = '#include <fog_pars_vertex>\nattribute vec2 off; attribute vec4 wc; attribute vec3 fw; attribute float ty; uniform float spin, steer; uniform vec4 rSide; uniform vec3 box0, box1; varying vec2 vUv, vT; void main(){ float c = cos(spin), s = sin(spin); vec2 p = wc.xy + vec2(c * off.x - s * off.y, s * off.x + c * off.y); vec2 q = clamp((p - box0.xy) / (box1.xy - box0.xy), 0.002, 0.998); vUv = rSide.xy + q * rSide.zw; vec3 P = position; vec2 d = P.xy - wc.zw; vT = vec2(ty, atan(d.y, d.x) - spin); if (fw.z > 0.5) { float a = steer, ca = cos(a), sa = sin(a); vec2 r = P.xz - fw.xy; P.xz = fw.xy + vec2(r.x * ca - r.y * sa, r.x * sa + r.y * ca); } vec4 mvPosition = modelViewMatrix * vec4(P, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
+  var W3_V = '#include <fog_pars_vertex>\nattribute vec2 off; attribute vec4 wc; attribute vec3 fw; attribute float ty; uniform float spin, steer; uniform vec4 rSide; uniform vec3 box0, box1; varying vec2 vUv, vT; void main(){ float c = cos(spin), s = sin(spin); vec2 p = wc.xy + vec2(c * off.x - s * off.y, s * off.x + c * off.y); vec2 q = clamp((p - box0.xy) / (box1.xy - box0.xy), 0.002, 0.998); vUv = rSide.xy + q * rSide.zw; vec3 P = position; vec2 d = P.xy - wc.zw; vT = vec2(ty, atan(d.y, d.x) - spin); if (fw.z > 0.5) { float a = steer, ca = cos(a), sa = sin(a); vec2 r = P.xz - fw.xy; P.xz = fw.xy + vec2(r.x * ca - r.y * sa, r.x * sa + r.y * ca); } vec4 lp = vec4(P, 1.0);\n#ifdef USE_INSTANCING\n lp = instanceMatrix * lp;\n#endif\n vec4 mvPosition = modelViewMatrix * lp; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
   var W3_F = 'uniform sampler2D atlas; uniform float expo; varying vec2 vUv, vT;\n#include <fog_pars_fragment>\nvoid main(){ vec4 t = texture2D(atlas, vUv); vec3 c = mix(vec3(0.03, 0.03, 0.034), t.rgb, step(0.5, t.a)) * expo; c = mix(c, vec3(0.042, 0.042, 0.046) * expo, smoothstep(0.84, 0.90, vT.x)); if (vT.x > 1.5) c = vec3(0.05, 0.05, 0.055) * (0.65 + 0.35 * step(0.35, fract(vT.y * 9.0))); gl_FragColor = vec4(c, 1.0);\n#include <fog_fragment>\n}';
+  function bodyTraits(data, m3) { var bx = m3.geo[0].boundingBox; return { fixedC: { value: data.fixed ? 1 : 0 }, belt: { value: m3.L > 6 ? 0.38 : 0.55 }, crown: { value: bx.max.y > 2.2 ? 0.905 : 2 }, spots: { value: m3.L === 3.95 ? 1 : 0 }, grille: { value: m3.L === 4.8 ? 1 : 0 } }; }
   function solidCar(data, built, pm, opt) {
     var m3 = data.m3, G = new THREE.Group(), bx = m3.geo[0].boundingBox, src = pm.uniforms, near = new THREE.Group(), out = { group: G, steer: { value: 0 } };
     function bodyMat(tex) {
-      var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: data.rear }, showroom: { value: opt.env ? 1 : 0 }, fixedC: { value: data.fixed ? 1 : 0 }, belt: { value: m3.L > 6 ? 0.38 : 0.55 }, crown: { value: bx.max.y > 2.2 ? 0.905 : 2 }, spots: { value: m3.L === 3.95 ? 1 : 0 }, grille: { value: m3.L === 4.8 ? 1 : 0 } }]);
+      var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: data.rear }, showroom: { value: opt.env ? 1 : 0 } }, bodyTraits(data, m3)]);
       u.map = { value: tex }; u.atlas = { value: data.tex }; u.paint = src.paint; u.paintMix = src.paintMix; u.brake = src.brake; ['gL', 'gTop', 'gHor', 'gLP', 'gLC'].forEach(function (k) { u[k] = GU[k]; });
       return new THREE.ShaderMaterial({ uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
     }
@@ -3355,6 +3356,112 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     }
   }
 
+
+  /* ── the remaster, part 3: what stands along the road ──
+     Parked cars are the same sculpted cars the traffic drives (near and far versions, one draw per model), palms have
+     ringed trunks and feathered fronds that move in the wind, and the figures on the drives' sidewalks are the people
+     the city already has. All of it shows from level 1; Classic keeps the old versions, which stay in the scene. */
+  function gfxFlat(scene, m) { (scene.userData.gfxFlat = scene.userData.gfxFlat || []).push(m); }
+  function gfxHD(scene, o) { o.visible = false; (scene.userData.gfxG = scene.userData.gfxG || []).push(o); scene.add(o); }
+  function parkedSwap(scene, list) {   // photoParked, then the solid ones over it
+    var n0 = scene.children.length, ok = photoParked(scene, list); if (!ok || TOUCH) return ok;
+    var by = {}; list.forEach(function (it) { if (PHOTO[it.model]) (by[it.model] = by[it.model] || []).push(it); });
+    var ids = Object.keys(by); if (!ids.length || !ids.every(function (k) { return PHOTO[k].m3 && PHOTO[k].built && PHOTO[k].built.wheels.length === 2; })) return ok;   // all or none
+    scene.children.slice(n0).forEach(function (o) { gfxFlat(scene, o); });
+    var G = new THREE.Group(), sets = [];
+    ids.forEach(function (id) {
+      var data = PHOTO[id], m3 = data.m3, L = by[id], bx = m3.geo[0].boundingBox, near = Math.min(5, L.length);
+      function body(t) {
+        var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: data.rear }, showroom: { value: 0 }, paint: { value: new THREE.Color(1, 1, 1) }, paintMix: { value: 1 }, brake: { value: 0 } }, bodyTraits(data, m3)]);
+        u.map = { value: t }; u.atlas = { value: data.tex }; ['gL', 'gTop', 'gHor', 'gLP', 'gLC'].forEach(function (k) { u[k] = GU[k]; });
+        return new THREE.ShaderMaterial({ uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
+      }
+      function wheel() { var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { spin: { value: 0 }, steer: { value: 0 }, rSide: { value: data.side }, box0: { value: data.built.box.min }, box1: { value: data.built.box.max }, expo: { value: 0.9 } }]); u.atlas = { value: data.tex }; return new THREE.ShaderMaterial({ uniforms: u, vertexShader: W3_V, fragmentShader: W3_F, fog: true, side: THREE.DoubleSide }); }
+      function im(geo, mat, n, col) { var m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (col) { for (var i = 0; i < n; i++) m.setColorAt(i, _gc.set(0xffffff)); m.instanceColor.setUsage(THREE.DynamicDrawUsage); } m.count = 0; m.userData.noStatic = true; G.add(m); return m; }
+      var wm = wheel(), lin = new THREE.Matrix4().makeTranslation(0, 0.42, 0).multiply(new THREE.Matrix4().makeScale(m3.L * 0.80, 0.26, m3.wheels[0].zin * 2 - 0.06));
+      sets.push({ it: L.map(function (it) { var e = it.m.elements; return { m: it.m, f: it.m.clone().multiply(lin), c: new THREE.Color(it.col), x: e[12], y: e[13], z: e[14] }; }), nb: im(m3.geo[0], body(m3.tex[0]), near, 1), fb: im(m3.geo[1], body(m3.tex[1]), L.length, 1), nw: im(wheels3D(data, m3), wm, near), fw: im(wheels3D(data, m3, true), wm, L.length), fl: im(LINER, LINERM, L.length), cap: near });
+    });
+    gfxHD(scene, G); scene.userData.gfxPark = sets; return ok;
+  }
+  function parkStep(S, cam, fwd) {
+    var P = S.scene.userData.gfxPark; if (!P) return; var c = cam.position;
+    P.forEach(function (s) {
+      var a = 0, b = 0;
+      s.it.forEach(function (o) {
+        var dx = o.x - c.x, dy = o.y - c.y, dz = o.z - c.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > 90000 || dx * fwd.x + dy * fwd.y + dz * fwd.z < -9) return;
+        if (d2 < 480 && a < s.cap) { s.nb.setMatrixAt(a, o.m); s.nw.setMatrixAt(a, o.m); s.nb.setColorAt(a, o.c); a++; } else { s.fb.setMatrixAt(b, o.m); s.fw.setMatrixAt(b, o.m); s.fb.setColorAt(b, o.c); b++; }
+        s.fl.setMatrixAt(a + b - 1, o.f);
+      });
+      s.nb.count = s.nw.count = a; s.fb.count = s.fw.count = b; s.fl.count = a + b;
+      [s.nb, s.nw, s.fb, s.fw, s.fl].forEach(function (m) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+    });
+  }
+
+  /* palms */
+  var PALM = null;
+  function palmHD() {
+    if (PALM) return PALM;
+    var r = seeded(1986), W = 256, H = 512, c = cvs(W, H), g = c.getContext('2d'), i, j, k;
+    // one frond, stem at the bottom: leaflets leave the spine at a slant, long in the middle, some split or missing
+    g.lineCap = 'round';
+    for (k = 0; k < 2; k++) for (i = 0; i < 74; i++) {
+      var t = (i + 0.5) / 74, y = H - 10 - t * (H - 40), len = 118 * Math.pow(Math.sin(Math.PI * clamp(0.10 + t * 0.86, 0, 1)), 0.65) * (0.82 + r() * 0.24), sg = k ? 1 : -1, sl = 0.42 + t * 0.75 + (r() - 0.5) * 0.10; if (r() < 0.05) continue;
+      var ex = W / 2 + sg * len * Math.cos(sl), ey = y - len * Math.sin(sl), v = 0.62 + r() * 0.5;
+      g.fillStyle = 'rgb(' + Math.round(96 * v) + ',' + Math.round(122 * v) + ',' + Math.round(70 * v) + ')'; g.beginPath(); g.moveTo(W / 2, y + 3.4); g.quadraticCurveTo(W / 2 + sg * len * 0.45, y - len * 0.28 + 2, ex, ey); g.quadraticCurveTo(W / 2 + sg * len * 0.38, y - len * 0.30 - 3, W / 2, y - 3.4); g.fill();
+    }
+    g.strokeStyle = 'rgb(150,146,96)'; g.lineWidth = 5; g.beginPath(); g.moveTo(W / 2, H); g.lineTo(W / 2, 24); g.stroke();
+    // bleed the leaf colour under the cut-out so far palms don't grow a dark fringe
+    var id = g.getImageData(0, 0, W, H); for (i = 0; i < id.data.length; i += 4) if (id.data[i + 3] < 20) { id.data[i] = 70; id.data[i + 1] = 90; id.data[i + 2] = 52; } 
+    var tex = new THREE.DataTexture(new Uint8Array(id.data.buffer.slice(0)), W, H, THREE.RGBAFormat); tex.flipY = true; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 4; tex.needsUpdate = true; tex.keep = true;
+    var P = [], N = [], UVS = [], C = [], SW = [], I = [];
+    function vtx(p, n, u, v2, col, sw) { P.push(p.x, p.y, p.z); N.push(n.x, n.y, n.z); UVS.push(u, v2); C.push(col[0], col[1], col[2]); SW.push(sw); return P.length / 3 - 1; }
+    // trunk: slim, leaning a little, a ring at every old leaf, thicker at the foot
+    var SEG = 30, RAD = 8, HT = 14.4; function cx(y) { return 0.0065 * y * y * 0.62; }
+    for (j = 0; j <= SEG; j++) { var yy = j / SEG * HT, ring = j % 2, rr = (0.17 + 0.10 * Math.exp(-yy * 1.6) + 0.03 * (1 - yy / HT)) * (ring ? 1.09 : 0.97), sh = (ring ? 0.62 : 0.40) * (0.9 + r() * 0.2);
+      for (k = 0; k <= RAD; k++) { var a = k / RAD * 6.28319; vtx(V3(cx(yy) + Math.cos(a) * rr, yy, Math.sin(a) * rr), V3(Math.cos(a), ring ? 0.25 : -0.25, Math.sin(a)), -1, 0, [0.62 * sh, 0.52 * sh, 0.43 * sh], yy / HT * 0.05); if (j && k) { var q = j * (RAD + 1) + k; I.push(q, q - 1, q - RAD - 2, q, q - RAD - 2, q - RAD - 1); } } }
+    var top = V3(cx(HT), HT - 0.05, 0);
+    function frond(a, L, lift, fall, w, col, v0) {
+      var ca = Math.cos(a), sa = Math.sin(a), side = V3(-sa, 0, ca), n = 7, prev = null;
+      for (var j2 = 0; j2 <= n; j2++) { var t2 = j2 / n, x = t2 * L * (1 - 0.16 * t2 * t2 * fall), y2 = lift * t2 * L - fall * t2 * t2 * L * 0.62, p = V3(top.x + ca * x, top.y + y2, top.z + sa * x), dy = lift - fall * 1.24 * t2, nn = V3(-ca * dy, 1, -sa * dy).normalize(), wd = w * (0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, 0.2 + t2))), dr = -wd * (0.20 + 0.45 * t2), sw = 0.06 + t2 * t2;
+        var cur = [vtx(p.clone().addScaledVector(side, wd / 2).add(V3(0, dr, 0)), nn.clone().addScaledVector(side, 0.5).normalize(), 0, t2, col, sw), vtx(p, nn, 0.5, t2, col, sw), vtx(p.clone().addScaledVector(side, -wd / 2).add(V3(0, dr, 0)), nn.clone().addScaledVector(side, -0.5).normalize(), 1, t2, col, sw)];
+        if (prev) I.push(prev[0], prev[1], cur[1], prev[0], cur[1], cur[0], prev[1], prev[2], cur[2], prev[1], cur[2], cur[1]); prev = cur; }
+    }
+    for (k = 0; k < 7; k++) frond(k / 7 * 6.283 + r() * 0.5, 2.6 + r() * 0.5, 1.35 + r() * 0.3, 0.75, 1.15, [0.95, 1.0, 0.85]);              // the young ones, up
+    for (k = 0; k < 11; k++) frond(k / 11 * 6.283 + r() * 0.3, 3.7 + r() * 0.6, 0.50 + r() * 0.25, 0.85 + r() * 0.2, 1.5, [0.82, 0.9, 0.72]);     // the crown
+    for (k = 0; k < 8; k++) frond(k / 8 * 6.283 + r() * 0.5, 3.3 + r() * 0.5, -0.05 - r() * 0.2, 1.15 + r() * 0.3, 1.35, [0.66, 0.66, 0.5]);        // the old ones, down
+    for (k = 0; k < 7; k++) frond(k / 7 * 6.283 + r() * 0.6, 1.5 + r() * 0.5, -1.2 - r() * 0.5, 0.9, 0.8, [0.85, 0.62, 0.42]);                    // the dead skirt
+    var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UVS, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('sw', new THREE.Float32BufferAttribute(SW, 1)); geo.setIndex(I); geo.keep = true;
+    return (PALM = { geo: geo, tex: tex });
+  }
+  function gfxPalms(scene, flat, list) {
+    scene.add(flat); if (TOUCH || !list.length) return; gfxFlat(scene, flat);
+    var A = palmHD(), m = new THREE.MeshLambertMaterial({ map: A.tex, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.3 });
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.gT = GU.gT; sh.vertexShader = 'uniform float gT; attribute float sw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float ph = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z * 0.4; transformed.y += sw * 0.20 * sin(gT * 1.7 + ph + atan(position.z, position.x) * 2.0); transformed.x += sw * 0.22 * sin(gT * 0.8 + ph);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 texelColor = vec4(1.0); if (vUv.x > -0.5) { texelColor = texture2D(map, vUv); texelColor.a *= 1.0 + 0.55 * clamp(log2(max(fwidth(vUv.x) * 256.0, 1.0)), 0.0, 4.0); } diffuseColor *= texelColor;').replace(OUT, 'gl_FragColor = vec4(outgoingLight, 1.0);');
+    };
+    gfxHD(scene, instanced(A.geo, m, list));
+  }
+
+  /* people standing along the drives */
+  function gfxFolk(scene, acc, flat) {
+    var F = acc.people.folk; if (!F || !F.length || TOUCH) return; peopleLoad(); scene.userData.gfxFolk = { list: F, flat: flat };
+  }
+  var FOLK_V = 'attribute float cell; attribute vec3 at; attribute vec3 sz; uniform float n; varying vec2 vUv;\n#include <fog_pars_vertex>\nvoid main(){ vUv = vec2((cell + (sz.z > 0.0 ? uv.x : 1.0 - uv.x)) / n, uv.y); vec2 d = normalize(cameraPosition.xz - at.xz); vec3 P = at + vec3(d.y, 0.0, -d.x) * position.x * sz.x + vec3(0.0, position.y * sz.y, 0.0); vec4 mvPosition = viewMatrix * vec4(P, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
+  function folkStep(S) {
+    var f = S.scene.userData.gfxFolk; if (!f || f.done || !PEOPLE.tex) return; f.done = true;
+    var g = new THREE.InstancedBufferGeometry(), p = new THREE.PlaneGeometry(1, 1); p.translate(0, 0.5, 0); g.setIndex(p.index); g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv);
+    var n = f.list.length, ce = [], at = [], sz = [], pairs = Math.max(1, (PEOPLE.n >> 1) - 1), ums = [];
+    f.list.forEach(function (o, i) { var k = ((i * 7 + 3) % pairs) * 2, h = 1.75 * o.h; ce.push(k); at.push(o.x, o.y, o.z); sz.push(h * 0.5, h, i % 2 ? 1 : -1); if (o.u) ums.push(o); });
+    g.setAttribute('cell', new THREE.InstancedBufferAttribute(new Float32Array(ce), 1)); g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(at), 3)); g.setAttribute('sz', new THREE.InstancedBufferAttribute(new Float32Array(sz), 3)); g.instanceCount = n;
+    var mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, n: { value: PEOPLE.n }, tint: { value: new THREE.Color(0.62, 0.62, 0.68) } }]), vertexShader: FOLK_V, fragmentShader: PEOPLE_FRAG, fog: true, side: THREE.DoubleSide }); mat.uniforms.map.value = PEOPLE.tex;
+    var m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.userData.noStatic = true; if (f.flat) gfxFlat(S.scene, f.flat); gfxHD(S.scene, m);
+    if (ums.length) {
+      var mg = new Merger(), COL = [0x15151a, 0x2a2a34, 0x6e1424, 0x24407a];
+      ums.forEach(function (o, i) { var y = o.y + 1.98 * o.h, c = COL[i % 4]; mg.add(new THREE.SphereGeometry(0.58, 10, 4, 0, 6.2832, 0, 1.05), mtx(o.x, y - 0.34, o.z), c); mg.add(new THREE.CylinderGeometry(0.012, 0.012, 0.95, 5), mtx(o.x, y - 0.22, o.z), 0x55555c); });
+      gfxHD(S.scene, new THREE.Mesh(mg.geo(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+    }
+  }
   /* ════════════════ TRAFFIC ════════════════
      Period traffic in its lanes: with the race on the right, coming at you on the left wherever the road has a double
      yellow line (the freeway is one carriageway, all with the race). Photo cars in everyday colours plus box trucks,
@@ -4496,7 +4603,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     });
     // and the beach
     for (var z = CG.zs[4] + 10; z < CG.Z1 + 40; z += 11 + rng() * 6) list.push({ p: V3(CG.X1 + 9 + rng() * 26, 0.6, z), rot: rng() * 6.28, sc: 1 + rng() * 0.5 });
-    scene.add(instanced(palmGeo(), new THREE.MeshBasicMaterial({ color: 0x110c14, side: THREE.DoubleSide }), list));
+    gfxPalms(scene, instanced(palmGeo(), new THREE.MeshBasicMaterial({ color: 0x110c14, side: THREE.DoubleSide }), list), list);
   }
   // the Strip: pylon signs with chasing bulbs on the Vegas blocks, billboards, searchlights out in the desert
   function cityVegas(scene, rng, gy, ex) {
