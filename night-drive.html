@@ -3275,16 +3275,18 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     'void main(){ vec3 n = normalize(vN), N = normalize(vWN), V = normalize(cameraPosition - vWP); if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02); vec3 q = (vP - b0) / (b1 - b0); vec3 A = texture2D(map, vUv).rgb;',
     ' float lum = dot(A, vec3(0.3, 0.59, 0.11)), mx = max(A.r, max(A.g, A.b)), mn = min(A.r, min(A.g, A.b)), sat = (mx - mn) / max(mx, 0.01);',
     ' float glass = max(smoothstep(0.012, 0.05, A.b - A.r) * step(lum, 0.52), smoothstep(0.40, 0.30, lum) * step(sat, 0.5)) * smoothstep(0.55, 0.62, q.y) * smoothstep(0.02, 0.06, q.x); float body = smoothstep(0.34, 0.46, lum) * (1.0 - smoothstep(0.14, 0.24, sat)) * (1.0 - glass);',
+    // pale glass on the nose is a headlight, not paint
+    ' float hd = smoothstep(0.66, 0.78, lum) * smoothstep(0.35, 0.6, n.x) * step(0.93, q.x) * step(0.28, q.y) * step(abs(q.z - 0.5), 0.46) * step(0.20, abs(q.z - 0.5)); body *= 1.0 - hd;',
     // the tail: the original photo, square on
     ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, 0.70), lamp = 0.0;',
     ' if (tail > 0.0) { float zz = clamp((vP.z / (b1.z * 0.945)) * 0.5 * 0.97 + 0.5, 0.004, 0.996); vec4 t = texture2D(atlas, rRear.xy + vec2(zz, clamp(q.y, 0.004, 0.996)) * rRear.zw); float tl = dot(t.rgb, vec3(0.3, 0.59, 0.11)); vec3 tr = t.rgb / max(t.a, 0.01); float red = smoothstep(0.32, 0.55, tr.r) * smoothstep(1.35, 1.8, tr.r / max(tr.g, 0.02)); float k = tail * step(0.6, t.a); float ts = (max(tr.r, max(tr.g, tr.b)) - min(tr.r, min(tr.g, tr.b))) / max(max(tr.r, max(tr.g, tr.b)), 0.01); A = mix(A, tr, k); body = mix(body, smoothstep(0.30, 0.42, tl) * (1.0 - red) * (1.0 - smoothstep(0.30, 0.45, ts)), k); lamp = red * k; lum = mix(lum, tl, k); glass *= 1.0 - k; }',
-    ' vec3 coat = paintMix > 0.5 ? paint : vec3(0.60, 0.62, 0.65); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl), base, body); base = mix(base, vec3(0.018, 0.022, 0.032), glass);',
+    ' vec3 coat = paintMix > 0.5 ? paint : vec3(0.60, 0.62, 0.65); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl), base, body); base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), hd);',
     ' float gr = smoothstep(0.30, 0.04, q.y); base *= 1.0 - 0.45 * gr;',
     ' vec3 R = reflect(-V, N); float f5 = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0); float shine = max(body, glass); vec3 env = street(R, 1.0 - shine); float k = mix(0.03 + 0.10 * f5, mix(0.085, 0.16, glass) + 0.85 * f5, shine) * (1.0 - 0.5 * gr);',
     ' vec3 sp = vec3(0.0); if (gL > 5.5) for (int i = 0; i < 16; i++) { vec3 D = gLP[i].xyz - vWP; float r2 = dot(D, D); if (r2 > 1600.0) continue; float s = max(dot(R, D * inversesqrt(r2)), 0.0); sp += gLC[i] * (pow(s, 420.0) * 0.8 + pow(s, 40.0) * 0.03) / (r2 * 0.03 + 1.0); }',
     ' vec3 b = base * (1.0 - k * 0.7); if (lamp > 0.0) b = mix(b, A * vec3(1.05, 0.55, 0.5) * (gL > 5.5 ? 1.15 + 1.6 * brake : 0.9 + brake), lamp); vec3 g = env * k * 1.25 + pow(sp * (0.10 + 0.5 * f5 + 0.2 * glass) * shine, vec3(0.4545)) * 0.6;',
     ' if (showroom > 0.5) { vec3 K = normalize(vec3(4.0, 6.0, 3.0)), K2 = normalize(vec3(-5.0, 3.0, -4.0)); b *= 0.45 + vec3(1.0, 0.82, 0.62) * max(dot(N, K), 0.0) * 0.95 + vec3(0.5, 0.66, 1.0) * max(dot(N, K2), 0.0) * 0.6; }',
-    ' vec3 col = b + g; float al = clamp(dot(b, vec3(0.333)) / max(dot(col, vec3(0.333)), 1e-4), 0.0, 1.0) * (1.0 - 0.9 * lamp); gl_FragColor = vec4(col, al);',
+    ' vec3 col = b + g; float al = clamp(dot(b, vec3(0.333)) / max(dot(col, vec3(0.333)), 1e-4), 0.0, 1.0) * (1.0 - 0.9 * max(lamp, hd)); gl_FragColor = vec4(col, al);',
     '#include <fog_fragment>', '}'].join('\n');
   // round tyres with the photographed rim set into them; one mesh for all four
   function wheels3D(data, m3) {
