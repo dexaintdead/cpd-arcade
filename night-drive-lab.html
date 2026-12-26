@@ -174,6 +174,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 .pt{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;outline:none}
 .pt.cur{border-color:#fff;box-shadow:0 0 0 2px #ffc98c,0 0 12px rgba(255,154,60,.8)}
 .wraps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.wr{padding:7px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#e6ecf8;font:700 12px var(--ui);cursor:pointer;outline:none}.wr.cur{border-color:#ffc98c;color:#ffd7a8;background:rgba(255,154,60,.16)}.wr.sel,.wr:focus-visible{border-color:#fff;box-shadow:0 0 0 2px #ffc98c}.pt.ug{color:#aeb8cc;font:700 12px var(--ui);padding:0}
+.gtabs{display:flex;gap:8px;margin:12px 0 4px}.gt{flex:1;padding:10px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#c9d2e6;font:700 13px var(--ui);cursor:pointer;outline:none}.gt.cur{border-color:#ffc98c;color:#ffd7a8;background:rgba(255,154,60,.18)}.gt.sel,.gt:focus-visible{border-color:#fff;box-shadow:0 0 0 2px #ffc98c}#gStats[hidden]{display:none}
+.kr{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px}.kr i{font:700 12px var(--ui);color:#b9c2d6;font-style:normal}.kr>span{font:600 12px var(--ui);color:#b9c2d6;padding:7px 0}.kr .wraps{margin:3px 0}
 .pt.sel,.pt:focus-visible{transform:scale(1.15)}
 .gmsg{min-height:18px;font:700 12.5px var(--ui);color:#ffd29a;margin:8px 0 0}
 /* story */
@@ -548,7 +550,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122611-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122612-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -2843,6 +2845,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       var wg = photoWheels(built); wm = photoWheelMats(data, built, opt);
       g.add(new THREE.Mesh(wg.faces, wm.faces)); g.add(new THREE.Mesh(wg.tread, wm.tread));
     }
+    opt.kit = opt.ghost ? null : kitGeo(def.id, opt.look); if (opt.kit) g.add(kitFlat(opt.kit, built, m));
     var solid = null; if (data.m3 && !opt.ghost && built.wheels.length === 2) { solid = solidCar(data, built, m, opt); solid.group.visible = false; if (wm) solid.wheel.uniforms.spin = wm.faces.uniforms.spin; GFX.duo.push({ g: g, flat: g.children.slice(), solid: solid, on: false, idle: 0 }); g.add(solid.group); }
     return { group: g, solid: solid, mat: m, wheelMat: wm && wm.faces, H: built.H, Wd: built.Wd, roofX: built.roofX, roofY: built.roofY };
   }
@@ -3606,7 +3609,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     // what a mirror here would see: the sky, the glow at the end of the street, lit windows going by, the road
     'vec3 street(vec3 R, float rough){ vec3 sky = mix(gHor, gTop, pow(clamp(R.y * 1.5, 0.0, 1.0), 0.6)); float hz = exp(-abs(R.y - 0.04) * 6.0); float a = atan(R.z, R.x) * 10.0 + (vWP.x + vWP.z) * 0.07, e = R.y * 9.0; float w = step(0.52, hs(floor(a) + floor(e) * 7.0)) * smoothstep(0.0, 0.15, fract(a)) * smoothstep(1.0, 0.8, fract(a)) * smoothstep(0.1, 0.3, fract(e)) * smoothstep(0.05, 0.10, R.y) * smoothstep(0.62, 0.35, R.y); w = mix(w, 0.3 * smoothstep(0.02, 0.1, R.y) * smoothstep(0.62, 0.3, R.y), rough);',
     ' vec3 up = sky * 0.55 + gHor * hz * 0.5 + vec3(1.0, 0.66, 0.34) * w * 0.55; if (showroom > 0.5) up = vec3(0.05, 0.06, 0.09) + vec3(1.0, 0.88, 0.74) * 0.85 * smoothstep(0.30, 0.85, R.y) * smoothstep(0.1, 0.6, abs(fract(atan(R.z, R.x) * 0.955) - 0.5) * 2.0) + vec3(0.45, 0.6, 1.0) * 0.5 * exp(-pow((R.y - 0.18) * 14.0, 2.0)); vec3 dn = gHor * 0.10 + vec3(0.02); return mix(dn, up, smoothstep(-0.06, 0.03, R.y)); }',
-    'void main(){ vec3 n = normalize(vN), N = normalize(vWN), V = normalize(cameraPosition - vWP); if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02); vec3 q = (vP - b0) / (b1 - b0); \n#ifdef BIKE\n vec3 A = vC;\n#else\n vec3 A = texture2D(map, vUv).rgb;\n#endif\n',
+    'void main(){ vec3 n = normalize(vN), N = normalize(vWN), V = normalize(cameraPosition - vWP); if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02); vec3 q = (vP - b0) / (b1 - b0); \n#ifdef BIKE\n vec3 A = vC;\n#elif defined(KIT)\n vec3 A = vUv.x > 0.5 ? vec3(0.62) : vec3(vUv.y);\n#else\n vec3 A = texture2D(map, vUv).rgb;\n#endif\n',
     ' float lum = dot(A, vec3(0.3, 0.59, 0.11)), mx = max(A.r, max(A.g, A.b)), mn = min(A.r, min(A.g, A.b)), sat = (mx - mn) / max(mx, 0.01);',
     ' float glass = max(smoothstep(0.012, 0.05, A.b - A.r) * step(lum, 0.52), smoothstep(0.40, 0.30, lum) * step(sat, 0.5)) * smoothstep(belt, belt + 0.07, q.y) * smoothstep(0.02, 0.06, q.x); float body = smoothstep(0.34, 0.46, lum) * (1.0 - smoothstep(0.14, 0.24, sat)) * (1.0 - glass);',
     // pale glass on the nose is a headlight, not paint
@@ -3617,7 +3620,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     ' lamp = step(vP.x, -0.95) * smoothstep(0.40, 0.55, A.r) * smoothstep(1.6, 2.4, A.r / max(A.g, 0.02)); hd = step(0.55, vP.x) * smoothstep(0.35, 0.6, n.x) * smoothstep(0.092, 0.082, distance(vP.yz, vec2(1.08, -0.147)));',
     '#else\n float wh = max(step(vP.x, -0.36) * step(vP.y, 0.72), step(0.36, vP.x) * step(vP.y, 0.64)), pipe = step(vP.x, -0.62) * step(vP.y, 0.93) * step(0.085, abs(vP.z)) * step(vP.y, 0.86 + 0.0 * vP.x); body = grey * (1.0 - wh) * (1.0 - pipe);',
     ' float ld = distance(vP.yz, vec2(1.02, -0.03)); lamp = step(vP.x, -0.98) * step(n.x, -0.3) * smoothstep(0.078, 0.066, ld); A = mix(A, vec3(0.85, 0.05, 0.06), lamp); hd = step(0.50, vP.x) * step(1.0, vP.y) * step(vP.y, 1.19) * step(0.06, abs(vP.z)) * step(abs(vP.z), 0.24) * smoothstep(0.36, 0.22, lum);',
-    '#endif\n body *= (1.0 - lamp) * (1.0 - hd); float tail = 0.0;\n#elif defined(OWN)\n float tail = 0.0; hd = 0.0; lamp = step(q.x, 0.10) * step(n.x, 0.2) * smoothstep(0.30, 0.45, A.r) * smoothstep(1.9, 2.6, A.r / max(A.g, 0.02));\n#else',
+    '#endif\n body *= (1.0 - lamp) * (1.0 - hd); float tail = 0.0;\n#elif defined(KIT)\n float tail = 0.0; glass = 0.0; hd = 0.0; body = step(0.5, vUv.x);\n#elif defined(OWN)\n float tail = 0.0; hd = 0.0; lamp = step(q.x, 0.10) * step(n.x, 0.2) * smoothstep(0.30, 0.45, A.r) * smoothstep(1.9, 2.6, A.r / max(A.g, 0.02));\n#else',
     // the tail: the original photo, square on
     ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, belt < 0.5 ? 1.0 : 0.70);',
     ' if (tail > 0.0) { float zz = clamp((vP.z / (b1.z * 0.945)) * 0.5 * 0.97 + 0.5, 0.004, 0.996); vec4 t = texture2D(atlas, rRear.xy + vec2(zz, clamp(q.y, 0.004, 0.996)) * rRear.zw); float tl = dot(t.rgb, vec3(0.3, 0.59, 0.11)); vec3 tr = t.rgb / max(t.a, 0.01); float red = smoothstep(0.32, 0.55, tr.r) * smoothstep(1.35, 1.8, tr.r / max(tr.g, 0.02)); float k = tail * step(0.6, t.a); float ts = (max(tr.r, max(tr.g, tr.b)) - min(tr.r, min(tr.g, tr.b))) / max(max(tr.r, max(tr.g, tr.b)), 0.01); A = mix(A, tr, k); body = mix(body, smoothstep(0.30, 0.42, tl) * (1.0 - red) * (1.0 - smoothstep(0.30, 0.45, ts)), k); lamp = red * k; lum = mix(lum, tl, k); glass *= 1.0 - k; }\n#endif',
@@ -3653,12 +3656,12 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function bodyTraits(data, m3) { var bx = m3.geo[0].boundingBox; return { fixedC: { value: data.fixed ? 1 : 0 }, belt: { value: m3.L > 6 ? 0.38 : 0.55 }, crown: { value: bx.max.y > 2.2 ? 0.905 : 2 }, spots: { value: m3.L === 3.95 ? 1 : 0 }, grille: { value: m3.L === 4.8 ? 1 : 0 }, wrap: { value: new THREE.Vector4() }, glowC: { value: new THREE.Color(0) } }; }
   function solidCar(data, built, pm, opt) {
     var m3 = data.m3, G = new THREE.Group(), bx = m3.geo[0].boundingBox, src = pm.uniforms, near = new THREE.Group(), out = { group: G, steer: { value: 0 } };
-    function bodyMat(tex) {
+    function bodyMat(tex, kit) {
       var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: data.rear }, showroom: { value: opt.env ? 1 : 0 } }, bodyTraits(data, m3)]);
       u.map = { value: tex }; u.atlas = { value: data.tex }; u.paint = src.paint; u.paintMix = src.paintMix; u.brake = src.brake; u.wrap = src.wrap; u.glowC = src.glowC; ['gL', 'gTop', 'gHor', 'gLP', 'gLC'].forEach(function (k) { u[k] = GU[k]; });
-      return new THREE.ShaderMaterial({ defines: data.own ? { OWN: 1 } : {}, uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
+      return new THREE.ShaderMaterial({ defines: kit ? { KIT: 1 } : data.own ? { OWN: 1 } : {}, uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
     }
-    out.near = new THREE.Mesh(m3.geo[0], bodyMat(m3.tex[0])); out.far = new THREE.Mesh(m3.geo[1], bodyMat(m3.tex[1])); out.far.visible = false; G.add(out.near); G.add(out.far);
+    out.near = new THREE.Mesh(m3.geo[0], bodyMat(m3.tex[0])); out.far = new THREE.Mesh(m3.geo[1], bodyMat(m3.tex[1])); out.far.visible = false; G.add(out.near); G.add(out.far); if (opt.kit) G.add(out.kit = new THREE.Mesh(opt.kit, bodyMat(m3.tex[0], true)));
     var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { spin: { value: 0 }, rSide: { value: data.side }, box0: { value: built.box.min }, box1: { value: built.box.max }, expo: { value: opt.expo || 1 } }]); u.atlas = { value: data.tex }; u.steer = out.steer;
     out.wheel = new THREE.ShaderMaterial({ uniforms: u, vertexShader: W3_V, fragmentShader: W3_F, fog: true, side: THREE.DoubleSide }); G.add(new THREE.Mesh(wheels3D(data, m3), out.wheel));
     // the dark of the wheel wells and the floor
@@ -7818,13 +7821,13 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
      Free, like paint. Kept per car on this device (nd_look). Every rival has a look of their own. */
   var WRAPS = ['None', 'Twin stripes', 'Offset', 'Slash', 'Two-tone', 'Fade', 'Checkers', 'Sweep', 'Flames', 'Grid'];
   var GLOWS = [{ n: 'Off', c: 0 }, { n: 'Hot pink', c: 0xff1e8c }, { n: 'Cyan', c: 0x12d6ff }, { n: 'Purple', c: 0x8a2bff }, { n: 'Green', c: 0x2bff6a }, { n: 'Amber', c: 0xff8a12 }, { n: 'Red', c: 0xff1a22 }, { n: 'Blue', c: 0x2a52ff }, { n: 'White', c: 0xdfe8ff }];
-  var RLOOK = { 'Ricky Chrome': { w: 1, c: 3, g: 8 }, 'Nova Kincaid': { w: 9, c: 2, g: 3 }, 'Duke Delgado': { w: 8, c: 6, g: 6 }, 'Tina Starr': { w: 6, c: 4, g: 5 }, 'Sly Vega': { w: 4, c: 3, g: 4 }, 'Max Montana': { w: 7, c: 9, g: 2 }, 'Lola Reyes': { w: 5, c: 1, g: 1 } };
-  function cleanLook(o) { o = o || {}; return { w: clamp(o.w | 0, 0, WRAPS.length - 1), c: clamp(o.c == null ? 4 : o.c | 0, 0, PAINTS.length - 1), g: clamp(o.g | 0, 0, GLOWS.length - 1) }; }
+  var RLOOK = { 'Ricky Chrome': { w: 1, c: 3, g: 8, s: 2, f: 0, h: 3, a: 0 }, 'Nova Kincaid': { w: 9, c: 2, g: 3, s: 3, f: 0, h: 0, a: 2 }, 'Duke Delgado': { w: 8, c: 6, g: 6, s: 0, f: 2, h: 2, a: 0 }, 'Tina Starr': { w: 6, c: 4, g: 5, s: 3, f: 1, h: 1, a: 1 }, 'Sly Vega': { w: 4, c: 3, g: 4, s: 1, f: 0, h: 0, a: 1 }, 'Max Montana': { w: 7, c: 9, g: 2, s: 2, f: 1, h: 2, a: 1 }, 'Lola Reyes': { w: 5, c: 1, g: 1, s: 1, f: 1, h: 0, a: 1 } };
+  function cleanLook(o) { o = o || {}; return { w: clamp(o.w | 0, 0, WRAPS.length - 1), c: clamp(o.c == null ? 4 : o.c | 0, 0, PAINTS.length - 1), g: clamp(o.g | 0, 0, GLOWS.length - 1), s: clamp(o.s | 0, 0, 3), f: clamp(o.f | 0, 0, 2), h: clamp(o.h | 0, 0, 3), a: clamp(o.a | 0, 0, 2) }; }
   var LOOK = (function () { var r = lsj('nd_look') || {}, o = {}; Object.keys(r).forEach(function (k) { if (CAR[k]) o[k] = cleanLook(r[k]); }); return o; })();
   function lookSave() { ls('nd_look', JSON.stringify(LOOK)); }
   function myLook(id) { return LOOK[id] || cleanLook(null); }
   function lookOf(c) { return c.human != null ? (owned(c.def.id) ? myLook(c.def.id) : null) : RLOOK[c.name] || null; }
-  function lookKey(id) { var l = myLook(id); return ':' + l.w + '.' + l.c + '.' + l.g; }
+  function lookKey(id) { var l = myLook(id); return ':' + l.w + '.' + l.c + '.' + l.g + '.' + l.s + l.f + l.h + l.a; }
   // the numbers the shaders want. A wrap the same colour as the paint would vanish, so it turns light or dark instead.
   function wrapVec(look, paintHex) { var v = new THREE.Vector4(0, 0, 0, 0); if (!look || !look.w) return v; var h = PAINTS[look.c].c; if (h === paintHex) h = new THREE.Color(h).getHSL({}).l > 0.5 ? 0x18161f : 0xece8f6; var k = new THREE.Color(h); return v.set(look.w, k.r, k.g, k.b); }
   function glowCol(look) { return new THREE.Color(look && look.g ? GLOWS[look.g].c : 0); }
@@ -7836,13 +7839,90 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function lookHtml(id) {
     var l = myLook(id), bike = CAR[id].bike, h = '', hex = function (c) { return '#' + new THREE.Color(c).getHexString(); };
     if (!bike) h += '<div class="upg" style="grid-template-columns:1fr"><div><b>WRAP</b><span>' + esc(WRAPS[l.w]) + ' · free</span></div><div class="wraps">' + WRAPS.map(function (n, i) { return '<button class="wr' + (i === l.w ? ' cur' : '') + '" type="button" data-wr="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div>' + (l.w ? '<div class="paints">' + PAINTS.map(function (p, i) { return '<button class="pt' + (i === l.c ? ' cur' : '') + '" type="button" data-wc="' + i + '" title="' + esc(p.n) + '" aria-label="Wrap ' + esc(p.n) + '" style="background:' + hex(p.c) + '"></button>'; }).join('') + '</div>' : '') + '</div>';
+    if (KSH[id]) h += '<div class="upg" style="grid-template-columns:1fr"><div><b>BODY KIT</b><span>free · looks only, it drives the same</span></div>' + [['s', id === 'rig' ? 'Roof' : 'Tail'], ['f', 'Fenders'], ['h', 'Hood'], ['a', 'Aero']].map(function (p) { var o = kitOpts(id, p[0]); if (!o.length) return p[0] === 's' ? '<div class="kr"><i>Tail</i><span>Factory wing</span></div>' : ''; var v = Math.min(l[p[0]], o.length - 1); return '<div class="kr"><i>' + p[1] + '</i><div class="wraps">' + o.map(function (n, i) { return '<button class="wr' + (i === v ? ' cur' : '') + '" type="button" data-kt="' + p[0] + i + '">' + esc(n) + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
     h += '<div class="upg" style="grid-template-columns:1fr"><div><b>UNDERGLOW</b><span>' + esc(GLOWS[l.g].n) + ' · free</span></div><div class="paints">' + GLOWS.map(function (p, i) { return '<button class="pt ug' + (i === l.g ? ' cur' : '') + '" type="button" data-ug="' + i + '" title="' + esc(p.n) + '" aria-label="Underglow ' + esc(p.n) + '" style="' + (i ? 'background:' + hex(p.c) + ';box-shadow:0 0 10px ' + hex(p.c) : 'background:#0b0d16') + '">' + (i ? '' : '✕') + '</button>'; }).join('') + '</div></div>';
     return h;
   }
   function lookClick(id, d) {   // returns what to keep the focus on
     var l = LOOK[id] = cleanLook(LOOK[id]), k;
-    if (d.wr != null) { l.w = +d.wr; k = '[data-wr="' + d.wr + '"]'; } else if (d.wc != null) { l.c = +d.wc; k = '[data-wc="' + d.wc + '"]'; } else { l.g = +d.ug; k = '[data-ug="' + d.ug + '"]'; }
+    if (d.kt) { l[d.kt[0]] = +d.kt[1]; k = '[data-kt="' + d.kt + '"]'; } else if (d.wr != null) { l.w = +d.wr; k = '[data-wr="' + d.wr + '"]'; } else if (d.wc != null) { l.c = +d.wc; k = '[data-wc="' + d.wc + '"]'; } else { l.g = +d.ug; k = '[data-ug="' + d.ug + '"]'; }
     lookSave(); sfx('move'); return k;
+  }
+
+  /* ════════════════ 2026-12-26 · BODY KITS ════════════════
+     Parts made in code and placed on each car's measured shape: a tail, fenders, a hood and low aero. They share the
+     car's paint shader, so paint and wraps run straight across them. Looks only: they don't change how a car drives.
+       tail = [x, y, half width], hood = [x back, y back, x front, y front], nose/rump = how far the bumper reaches at
+       0, 30, 60 and 75 cm from the middle, sill = half width down low, wh = wheels [x, r, outer face] */
+  var KSH = {
+    hatch: { fy: 0.19, ry: 0.27, tail: [-1.36, 1.445, 0.52], hood: [0.95, 0.985, 1.58, 0.895], nose: [1.92, 1.91, 1.76, 1.62], rump: [1.86, 1.85, 1.82, 1.68], sill: 0.81, wh: [[1.19, .30, .87], [-1.27, .30, .88]], blow: 1 },
+    muscle: { fy: 0.25, ry: 0.29, tail: [-2.13, 1.0, 0.74], hood: [0.92, 0.98, 1.74, 0.845], nose: [2.32, 2.26, 2.20, 2.10], rump: [2.22, 2.21, 2.15, 2.02], sill: 0.86, wh: [[1.18, .34, .92], [-1.28, .38, .92]], blow: 1 },
+    gull: { fy: 0.185, ry: 0.35, tail: [-1.96, 0.965, 0.76], hood: [0.82, 0.89, 1.68, 0.775], nose: [2.0, 1.99, 1.98, 1.88], rump: [1.98, 1.98, 1.96, 1.9], sill: 0.83, wh: [[1.22, .32, .86], [-1.27, .33, .88]] },
+    wedge: { fy: 0.13, ry: 0.38, hood: [1.14, 0.80, 1.66, 0.615], nose: [2.04, 2.03, 2.0, 1.92], rump: [1.85, 1.84, 1.80, 1.78], sill: 0.85, wh: [[1.14, .26, .88], [-1.34, .35, .94]] },
+    exotic: { fy: 0.12, ry: 0.21, tail: [-2.08, 0.835, 0.84], hood: [0.98, 0.855, 1.70, 0.70], nose: [2.23, 2.22, 2.17, 2.10], rump: [2.23, 2.23, 2.12, 2.10], sill: 0.94, wh: [[1.15, .33, .91], [-1.40, .36, .96]] },
+    hyper: { fy: 0.09, ry: 0.25, hood: [1.20, 0.86, 1.82, 0.645], nose: [2.27, 2.25, 2.20, 2.14], rump: [2.25, 2.24, 2.23, 2.21], sill: 1.0, wh: [[1.19, .28, 1.03], [-1.39, .35, 1.0]] },
+    rally: { fy: 0.13, ry: 0.23, hood: [0.86, 1.085, 1.46, 0.965], nose: [1.94, 1.94, 1.93, 1.90], rump: [1.91, 1.91, 1.90, 1.90], sill: 0.92, wh: [[1.14, .36, .91], [-1.33, .35, .92]], blow: 1 },
+    rig: { roof: [0.36, 2.235, 0.66], hood: [1.18, 1.665, 1.98, 1.59], wh: [[1.59, .47, 1.0], [-1.30, .47, .99]], blow: 1 }
+  };
+  var KPART = { s: ['Stock', 'Ducktail', 'Street wing', 'GT wing'], f: ['Stock', 'Wide', 'Bolt-on'], h: ['Stock', 'Scoop', 'Cowl', 'Blower'], a: ['Stock', 'Street', 'Race'] };
+  function kitOpts(id, p) { var K = KSH[id]; if (!K) return []; if (p === 's') return K.tail ? KPART.s : K.roof ? ['Stock', 'Roof lights'] : []; if (p === 'h') return K.blow ? KPART.h : KPART.h.slice(0, 3); if (p === 'a') return K.nose ? KPART.a : []; return KPART.f; }
+  var KITG = {};
+  function kitGeo(id, look) {
+    var K = KSH[id]; if (!K || !look) return null; var pick = function (p) { var n = kitOpts(id, p).length, v = look[p] | 0; return n ? (v < n ? v : 1) : 0; }, s = pick('s'), f = pick('f'), h = pick('h'), a = pick('a'), key = id + s + f + h + a;
+    if (!(s || f || h || a)) return null; if (KITG[key]) return KITG[key];
+    var P = [], N = [], U = [];
+    // a skin over rows of points, smooth along it. m: 1 = painted, or a grey 0..0.99 for bare parts
+    function skin(R, m, flat) {
+      var r = R.length, c = R[0].length, T = [], i, j, C = [0, 0, 0]; R.forEach(function (q) { q.forEach(function (p) { for (var k = 0; k < 3; k++) C[k] += p[k] / (r * c); }); });
+      for (i = 0; i < r - 1; i++) for (j = 0; j < c - 1; j++) T.push([i, j, i + 1, j, i + 1, j + 1], [i, j, i + 1, j + 1, i, j + 1]);
+      var nn = R.map(function (q) { return q.map(function () { return [0, 0, 0]; }); }), at = function (t, k) { return R[t[k * 2]][t[k * 2 + 1]]; }, sum = 0;
+      var fn = T.map(function (t) { var A = at(t, 0), B = at(t, 1), D = at(t, 2), u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (var k = 0; k < 3; k++) { sum += n[k] * (A[k] + B[k] + D[k] - 3 * C[k]); var w = nn[t[k * 2]][t[k * 2 + 1]]; w[0] += n[0]; w[1] += n[1]; w[2] += n[2]; } return n; }), sg = sum < 0 ? -1 : 1;
+      T.forEach(function (t, ti) { (sg > 0 ? [0, 1, 2] : [0, 2, 1]).forEach(function (k) { var p = at(t, k), n = flat ? fn[ti] : nn[t[k * 2]][t[k * 2 + 1]], l = sg / (Math.hypot(n[0], n[1], n[2]) || 1); P.push(p[0], p[1], p[2]); N.push(n[0] * l, n[1] * l, n[2] * l); U.push(m === 1 ? 1 : 0, m); }); });
+    }
+    // eight corners: bottom ring then top ring, both going round the same way
+    function hull(b, t, m) { for (var i = 0; i < 4; i++) { var j = (i + 1) % 4; face([b[i], b[j], t[j], t[i]], b.concat(t), m); } face(t, b.concat(t), m); face(b, b.concat(t), m); }
+    function face(q, all, m) { var C = [0, 0, 0]; all.forEach(function (p) { for (var k = 0; k < 3; k++) C[k] += p[k] / all.length; }); var A = q[0], B = q[1], D = q[2], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2]) || 1, d = 0; for (var k = 0; k < 3; k++) d += n[k] * (A[k] - C[k]); var sg = d < 0 ? -1 : 1; (sg > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).forEach(function (i) { P.push(q[i][0], q[i][1], q[i][2]); N.push(n[0] / l * sg, n[1] / l * sg, n[2] / l * sg); U.push(m === 1 ? 1 : 0, m); }); }
+    function box(x0, x1, y0, y1, z0, z1, m) { hull([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], m); }
+    function tube(x, y, z, r, len, ax, m, cap) { var a0 = [], a1 = [], i; for (i = 0; i <= 14; i++) { var c = Math.cos(i / 14 * 6.28319) * r, d = Math.sin(i / 14 * 6.28319) * r, q = function (o) { return ax === 'x' ? [x + o, y + c, z + d] : ax === 'y' ? [x + c, y + o, z + d] : [x + c, y + d, z + o]; }; a0.push(q(-len / 2)); a1.push(q(len / 2)); } skin([a0, a1], m); [a0, a1].forEach(function (r0, k) { var ce = r0[0].map(function (v, j) { return (v + r0[7][j]) / 2; }); for (i = 0; i < 14; i++) face([ce, r0[i], r0[i + 1], ce], a0.concat(a1), cap == null ? m : k && Array.isArray(cap) ? cap[1] : Array.isArray(cap) ? cap[0] : cap); }); }
+    // a wing section swept from side to side
+    function wing(x, y, hw, ch, m, tilt, bow) { var prof = [[0.5, 0.02], [0.30, 0.10], [0, 0.13], [-0.32, 0.09], [-0.5, 0.03], [-0.5, 0.0], [-0.2, 0.01], [0.2, -0.02], [0.5, 0.02]], R = [], i, n = 13; for (i = 0; i < n; i++) { var t = i / (n - 1) * 2 - 1; R.push(prof.map(function (p) { var px = p[0] * ch, py = p[1] * ch * 0.9 + tilt * (0.5 - p[0]) * ch; return [x + px, y + py - bow * t * t, t * hw]; })); } skin(R, m); [R[0], R[n - 1]].forEach(function (r) { for (i = 1; i < r.length - 2; i++) face([r[0], r[i], r[i + 1], r[0]], R[0].concat(R[n - 1]), m); }); }
+
+    if (s && K.tail) {
+      var tx = K.tail[0], ty = K.tail[1], tw = K.tail[2], roof = id === 'hatch';
+      if (s === 1) { var R = []; for (var i = 0; i <= 14; i++) { var t = i / 14 * 2 - 1, e = 1 - Math.pow(Math.abs(t), 5) * 0.75, z = t * (tw + 0.04), hh = 0.115 * e; R.push([[tx + 0.24, ty - 0.015 + (roof ? 0.07 : 0), z], [tx + 0.06, ty + hh * 0.30 + (roof ? 0.05 : 0), z], [tx - 0.08, ty + hh * 0.8 + (roof ? 0.03 : 0), z], [tx - 0.15, ty + hh + (roof ? 0.02 : 0), z], [tx - 0.145, ty + hh * 0.7, z], [tx - 0.10, ty - 0.06, z]]); } skin(R, 1); }
+      if (s === 2) { var y2 = ty + (roof ? 0.13 : 0.21); wing(tx - 0.10, y2, tw + 0.02, 0.27, 1, 0.20, 0.0); [-1, 1].forEach(function (k) { var z = k * (tw - 0.03); hull([[tx + 0.10, ty - 0.05, z - 0.02], [tx - 0.10, ty - 0.05, z - 0.02], [tx - 0.10, ty - 0.05, z + 0.02], [tx + 0.10, ty - 0.05, z + 0.02]], [[tx + 0.02, y2 + 0.03, z - 0.02], [tx - 0.20, y2 + 0.05, z - 0.02], [tx - 0.20, y2 + 0.05, z + 0.02], [tx + 0.02, y2 + 0.03, z + 0.02]], 1); }); }
+      if (s === 3) { var y3 = ty + (roof ? 0.20 : 0.37), hw = roof ? 0.70 : Math.min(tw + 0.14, 0.92); wing(tx - 0.14, y3, hw, 0.32, 0.05, 0.24, 0.02); wing(tx - 0.33, y3 + 0.085, hw - 0.01, 0.12, 1, 0.55, 0.02); [-1, 1].forEach(function (k) { box(tx - 0.42, tx + 0.05, y3 - 0.045, y3 + 0.135, k * hw - 0.008, k * hw + 0.008, 1); var z = k * tw * 0.55; hull([[tx + 0.12, ty - 0.06, z - 0.013], [tx - 0.05, ty - 0.06, z - 0.013], [tx - 0.05, ty - 0.06, z + 0.013], [tx + 0.12, ty - 0.06, z + 0.013]], [[tx - 0.05, y3 + 0.05, z - 0.013], [tx - 0.20, y3 + 0.07, z - 0.013], [tx - 0.20, y3 + 0.07, z + 0.013], [tx - 0.05, y3 + 0.05, z + 0.013]], 0.10); }); }
+    }
+    if (s && K.roof) { var q = K.roof; box(q[0] - 0.03, q[0] + 0.03, q[1] + 0.02, q[1] + 0.07, -q[2], q[2], 0.06); for (var l = 0; l < 5; l++) { var lz = (l - 2) * q[2] * 0.42; tube(q[0] + 0.06, q[1] + 0.145, lz, 0.095, 0.10, 'x', 0.05, [0.05, 0.96]); } }
+    if (f) K.wh.forEach(function (w) {
+      var x = w[0], r = w[1], zo = w[2], big = id === 'rig', b = f === 2, R0 = r + (big ? 0.155 : 0.035), w1 = b ? 0.085 : 0.07; [-1, 1].forEach(function (k) {
+        var R = [], n = 22, i; for (i = 0; i <= n; i++) { var u = i / n, an = (big ? 0.04 + u * 0.92 : -0.03 + u * 1.06) * Math.PI, c = Math.cos(an), d = Math.sin(an), ed = Math.min(1, Math.min(u, 1 - u) * 6), o = w1 * (0.35 + 0.65 * ed), T = b ? [[R0, -0.10], [R0, o], [R0 + 0.03, o + 0.012], [R0 + 0.085, o - 0.012], [R0 + 0.10, -0.03], [R0 + 0.10, -0.12]] : [[R0, -0.10], [R0 - 0.004, o], [R0 + 0.022, o + 0.014], [R0 + 0.07, o * 0.72], [R0 + 0.13, o * 0.22], [R0 + 0.19, -0.06]]; R.push(T.map(function (p) { return [x + c * p[0], r + 0.004 + d * p[0], k * (zo + p[1])]; })); }
+        skin(R, b ? 0.07 : 1); if (b) for (i = 1; i < 9; i++) { var a2 = (0.02 + i / 9 * 0.96) * Math.PI; tube(x + Math.cos(a2) * (R0 + 0.062), r + Math.sin(a2) * (R0 + 0.062), k * (zo + w1 * 0.98), 0.013, 0.02, 'z', 0.55); }
+      });
+    });
+    if (h) {
+      var H = K.hood, hy = function (x) { return H[1] + (H[3] - H[1]) * (H[0] - x) / (H[0] - H[2]); }, len = H[2] - H[0], xa, xb, q0;
+      if (h === 1) { xa = H[0] + len * 0.10; xb = H[0] + len * 0.80; var Rs = []; for (q0 = 0; q0 <= 8; q0++) { var u1 = q0 / 8, X = xa + (xb - xa) * u1, ht = 0.115 * Math.sin(Math.min(1, u1 * 1.15) * 1.5708), wd = 0.15 + 0.07 * u1; Rs.push([[X, hy(X) - 0.04, -wd - 0.03], [X, hy(X) + ht * 0.55, -wd - 0.012], [X, hy(X) + ht, -wd + 0.035], [X, hy(X) + ht + 0.008, 0], [X, hy(X) + ht, wd - 0.035], [X, hy(X) + ht * 0.55, wd + 0.012], [X, hy(X) - 0.04, wd + 0.03]]); } skin(Rs, 1); var e2 = Rs[8]; skin([e2.slice(0, 4).map(function (p) { return [p[0] - 0.012, p[1], p[2]]; }), e2.slice(3).reverse().map(function (p) { return [p[0] - 0.012, p[1], p[2]]; })], 0.012, true); }
+      if (h === 2) { var Rc = []; for (q0 = 0; q0 <= 10; q0++) { var u2 = q0 / 10, X2 = H[0] - 0.02 + (len * 0.95) * u2, h2 = 0.105 * Math.pow(1 - u2, 0.8), w2 = 0.40 - 0.13 * u2; Rc.push([[X2, hy(X2) - 0.04, -w2 - 0.04], [X2, hy(X2) + h2 * 0.6, -w2], [X2, hy(X2) + h2, -w2 + 0.06], [X2, hy(X2) + h2 + 0.012, 0], [X2, hy(X2) + h2, w2 - 0.06], [X2, hy(X2) + h2 * 0.6, w2], [X2, hy(X2) - 0.04, w2 + 0.04]]); } skin(Rc, 1); var e3 = Rc[0]; skin([e3.slice(0, 4), e3.slice(3).reverse()], 0.012, true); }
+      if (h === 3) { var cx = H[0] + len * 0.42, cy = hy(cx); box(cx - 0.27, cx + 0.27, cy - 0.10, cy + 0.03, -0.21, 0.21, 0.03); box(cx - 0.22, cx + 0.20, cy + 0.03, cy + 0.17, -0.13, 0.13, 0.50); for (q0 = 0; q0 < 6; q0++) box(cx - 0.20 + q0 * 0.07, cx - 0.17 + q0 * 0.07, cy + 0.04, cy + 0.185, -0.142, 0.142, 0.66); tube(cx + 0.25, cy + 0.10, 0, 0.075, 0.06, 'x', 0.42, 0.62); tube(cx + 0.25, cy - 0.01, 0.0, 0.05, 0.05, 'x', 0.42, 0.62); box(cx + 0.235, cx + 0.265, cy - 0.02, cy + 0.12, -0.082, -0.070, 0.03); box(cx + 0.235, cx + 0.265, cy - 0.02, cy + 0.12, 0.070, 0.082, 0.03); hull([[cx - 0.19, cy + 0.185, -0.12], [cx + 0.12, cy + 0.185, -0.12], [cx + 0.12, cy + 0.185, 0.12], [cx - 0.19, cy + 0.185, 0.12]], [[cx - 0.17, cy + 0.30, -0.15], [cx + 0.19, cy + 0.31, -0.15], [cx + 0.19, cy + 0.31, 0.15], [cx - 0.17, cy + 0.30, 0.15]], 1); [-1, 0, 1].forEach(function (k) { tube(cx + 0.165, cy + 0.255, k * 0.093, 0.037, 0.012, 'x', 0.7, 0.01); }); }
+    }
+    if (a && K.nose) {
+      var ra = a === 2, out = ra ? 0.13 : 0.075, y0 = 0.145, zs = [0, 0.3, 0.6, 0.75, K.sill + (ra ? 0.05 : 0.01)], xs = K.nose.concat([K.nose[3] - (ra ? 0.10 : 0.16)]), edge = [], i5; for (i5 = 4; i5 > 0; i5--) edge.push([xs[i5] + out, -zs[i5]]); for (i5 = 0; i5 < 5; i5++) edge.push([xs[i5] + out, zs[i5]]);
+      var m5 = ra ? 0.045 : 1, th = ra ? 0.022 : 0.05, bk = 0.42; skin([edge.map(function (e) { return [e[0] - bk, K.fy + th, e[1] * 0.96]; }), edge.map(function (e) { return [e[0], K.fy + th, e[1]]; })], m5); skin([edge.map(function (e) { return [e[0], K.fy + th, e[1]]; }), edge.map(function (e) { return [e[0], K.fy, e[1]]; })], m5); skin([edge.map(function (e) { return [e[0], K.fy, e[1]]; }), edge.map(function (e) { return [e[0] - bk, K.fy, e[1] * 0.96]; })], 0.03);
+      var fx1 = K.wh[0][0] - K.wh[0][1] - 0.07, rx1 = K.wh[1][0] + K.wh[1][1] + 0.07, sw = K.sill, o5 = ra ? 0.10 : 0.065; [-1, 1].forEach(function (k) {
+        var S1 = []; for (var i6 = 0; i6 <= 10; i6++) { var u6 = i6 / 10, X6 = rx1 + (fx1 - rx1) * u6, fl = 1 - 0.35 * Math.sin(u6 * 3.14159); S1.push([[X6, 0.33, k * (sw - 0.05)], [X6, 0.27, k * (sw + 0.012)], [X6, 0.20, k * (sw + o5 * fl)], [X6, y0, k * (sw + o5 * fl)], [X6, y0, k * (sw - 0.10)]]); } skin(S1, 1); if (ra) box(rx1 + 0.02, fx1 - 0.02, y0 - 0.012, y0 + 0.004, k > 0 ? sw - 0.05 : -sw - 0.16, k > 0 ? sw + 0.16 : -sw + 0.05, 0.045);
+        if (ra) { [0, 1].forEach(function (c) { var X7 = K.nose[3] - 0.10 - c * 0.06, Y7 = 0.30 + c * 0.13, Z7 = K.sill - 0.10; hull([[X7 - 0.22, Y7 + 0.07, k * Z7], [X7 + 0.08, Y7, k * (Z7 - 0.06)], [X7 + 0.05, Y7, k * (Z7 + 0.13)], [X7 - 0.22, Y7 + 0.07, k * (Z7 + 0.15)]], [[X7 - 0.22, Y7 + 0.082, k * Z7], [X7 + 0.08, Y7 + 0.012, k * (Z7 - 0.06)], [X7 + 0.05, Y7 + 0.012, k * (Z7 + 0.13)], [X7 - 0.22, Y7 + 0.082, k * (Z7 + 0.15)]], 0.045); }); }
+      });
+      var bx = -K.rump[1], n8 = ra ? 6 : 4, w8 = ra ? 0.62 : 0.50; hull([[bx - 0.03, K.ry, -w8], [bx + 0.42, K.ry - 0.07, -w8], [bx + 0.42, K.ry - 0.07, w8], [bx - 0.03, K.ry, w8]], [[bx - 0.03, K.ry + 0.13, -w8], [bx + 0.42, K.ry - 0.05, -w8], [bx + 0.42, K.ry - 0.05, w8], [bx - 0.03, K.ry + 0.13, w8]], 0.035);
+      for (var i8 = 0; i8 < n8; i8++) { var z8 = (i8 / (n8 - 1) * 2 - 1) * (w8 - 0.02); box(bx - (ra ? 0.09 : 0.05), bx + 0.16, K.ry - 0.005, K.ry + 0.15, z8 - 0.008, z8 + 0.008, 0.06); }
+    }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeBoundingBox(); g.computeBoundingSphere(); g.keep = true; return (KITG[key] = g);
+  }
+  // the same parts for the photo cars (phones, split screen, Classic)
+  var KITF_V = '#include <fog_pars_vertex>\nvarying vec3 vN, vW, vP; varying vec2 vUv; void main(){ vN = normal; vP = position; vW = mat3(modelMatrix) * normal; vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
+  function kitFlat(geo, built, pm) {
+    var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: built.box.min }, b1: { value: built.box.max } }]); u.paint = pm.uniforms.paint; u.paintMix = pm.uniforms.paintMix; u.wrap = pm.uniforms.wrap;
+    return new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: KITF_V, fragmentShader: 'uniform vec3 b0, b1, paint; uniform vec4 wrap; uniform float paintMix; varying vec3 vN, vW, vP; varying vec2 vUv;\n#include <fog_pars_fragment>\n' + WRAP_GL + '\nvoid main(){ vec3 q = (vP - b0) / (b1 - b0), n = normalize(vN), N = normalize(vW); vec3 c = paintMix > 0.5 ? paint : vec3(0.62, 0.64, 0.67); if (wrap.x > 0.5) c = mix(c, wrap.yzw, wrapM(wrap.x, q, n)); c = vUv.x > 0.5 ? c : vec3(vUv.y); gl_FragColor = vec4(c * (0.42 + 0.46 * (0.5 + 0.5 * N.y)) + vec3(0.10) * pow(max(N.y, 0.0), 6.0) * vUv.x, 1.0);\n#include <fog_fragment>\n}', fog: true, side: THREE.DoubleSide }));
   }
 
   /* ── one frame of racing ── */
@@ -8365,15 +8445,16 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     $('gName').textContent = c.name; $('gKind').textContent = c.kind + (c.desc ? ' · ' + c.desc : '');
     var spd = Math.round(s1.top * (SET.units === 'kmh' ? 3.6 : 2.237)) + (SET.units === 'kmh' ? ' KM/H' : ' MPH');
     $('gStats').innerHTML = bar('SPEED · ' + spd, s0.top, s1.top, 40, 92) + bar('ACCEL', s0.acc, s1.acc, 10, 22) + bar('GRIP', s0.grip, s1.grip, 0.9, 1.35) + bar('NITRO', s0.cap, s1.cap, 2, 7);
-    var h = '';
+    var h = '', looks = UI.gtab === 'look'; $('gStats').hidden = own && looks;
     if (own) {
-      UPG.forEach(function (g) {
+      h += '<div class="gtabs"><button class="gt' + (looks ? '' : ' cur') + '" type="button" data-gt="perf">Performance</button><button class="gt' + (looks ? ' cur' : '') + '" type="button" data-gt="look">Looks</button></div>';
+      if (!looks) UPG.forEach(function (g) {
         var lv = u[g.k] || 0, cost = lv < 3 ? upgCost(c, lv) : 0;
         h += '<div class="upg"><div><b>' + g.name.toUpperCase() + '</b><span>' + g.desc + '</span><div class="pips">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < lv ? 'on' : '') + '"></i>'; }).join('') + '</div></div>' +
           (lv < 3 ? '<button class="buy" type="button" data-up="' + g.k + '"' + (SAVE.cash < cost ? ' disabled' : '') + '>' + money(cost) + '</button>' : '<span style="font:800 12px Orbitron,sans-serif;color:#ffd29a">MAX</span>') + '</div>';
       });
-      h += '<div class="upg" style="grid-template-columns:1fr"><div><b>PAINT</b><span>' + esc(PAINTS[u.paint].n) + ' · free</span></div><div class="paints">' + PAINTS.map(function (p, i) { return '<button class="pt' + (i === u.paint ? ' cur' : '') + '" type="button" data-pt="' + i + '" title="' + esc(p.n) + '" aria-label="' + esc(p.n) + '" style="background:#' + new THREE.Color(p.c).getHexString() + '"></button>'; }).join('') + '</div></div>';
-      h += lookHtml(c.id);
+      if (looks) h += '<div class="upg" style="grid-template-columns:1fr"><div><b>PAINT</b><span>' + esc(PAINTS[u.paint].n) + ' · free</span></div><div class="paints">' + PAINTS.map(function (p, i) { return '<button class="pt' + (i === u.paint ? ' cur' : '') + '" type="button" data-pt="' + i + '" title="' + esc(p.n) + '" aria-label="' + esc(p.n) + '" style="background:#' + new THREE.Color(p.c).getHexString() + '"></button>'; }).join('') + '</div></div>';
+      if (looks) h += lookHtml(c.id);
       h += '<div class="row" style="justify-content:flex-start;margin-top:8px">' + (c.id === SAVE.car ? '<span class="note" style="margin:0">✓ This is your car</span>' : '<button class="mi" type="button" data-drive="1">Drive this car</button>') + '</div>';
     } else if (PINK.held[c.id]) {
       var hn = first(PINK.held[c.id]), hp = Math.round(c.price * 0.4); h += '<div class="upg" style="grid-template-columns:1fr"><div><b>' + esc(hn.toUpperCase()) + ' HAS IT</b><span>Lost on a pink slip. Win it back for free in any other car, or pay ' + esc(hn) + ' off. Your upgrades are still on it.</span></div></div><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="mi" type="button" data-pk="re:' + c.id + '">Race ' + esc(hn) + '</button><button class="mi ghost" type="button" data-pk="buy:' + c.id + '"' + (SAVE.cash < hp ? ' disabled' : '') + '>Buy it back ' + money(hp) + '</button></div>';
@@ -8388,7 +8469,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var c = CARS[UI.gsel], d = b.dataset, msg = '', keep = null;
     if (d.gc != null) { UI.gsel = +d.gc; sfx('move'); keep = '[data-gc="' + d.gc + '"]'; }
     else if (d.up) { var lv = SAVE.cars[c.id][d.up] || 0, cost = upgCost(c, lv); if (lv < 3 && SAVE.cash >= cost) { SAVE.cars[c.id][d.up] = lv + 1; addCash(-cost); sfx('cash'); msg = UPG.filter(function (g) { return g.k === d.up; })[0].name + ' upgraded.'; } else sfx('no'); keep = '[data-up="' + d.up + '"]'; }
-    else if (d.wr != null || d.wc != null || d.ug != null) keep = lookClick(c.id, d);
+    else if (d.gt) { UI.gtab = d.gt; sfx('move'); keep = '[data-gt="' + d.gt + '"]'; }
+    else if (d.kt || d.wr != null || d.wc != null || d.ug != null) keep = lookClick(c.id, d);
     else if (d.pt != null) { SAVE.cars[c.id].paint = +d.pt; persist(); sfx('move'); keep = '[data-pt="' + d.pt + '"]'; }
     else if (d.buy) { if (SAVE.cash >= c.price) { SAVE.cars[c.id] = { eng: 0, tire: 0, nitro: 0, paint: c.paint }; SAVE.car = c.id; addCash(-c.price); sfx('cash'); msg = 'It\'s yours. ' + c.name + ' is now your car.'; } else sfx('no'); keep = '[data-drive],[data-up]'; }
     else if (d.drive) { SAVE.car = c.id; persist(); sfx('ok'); msg = 'You\'re driving the ' + c.name + '.'; keep = '[data-gc="' + UI.gsel + '"]'; }
