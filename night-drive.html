@@ -501,7 +501,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122604-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122605-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -3270,41 +3270,49 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
      version. The paint is real paint: colour underneath, the street in the clear coat on top. The tail wears the original
      rear photo, so the lamps are the ones you know. Wheels are round, turn with the road, and the front pair steers.
      The photo-projected car stays as the Classic look and as the fallback. */
-  var CARS3D = { muscle: 1, hatch: 1, gull: 1, wedge: 1, exotic: 1, hyper: 1, rally: 1, rig: 1, sedan: 1, wagon: 1, truck: 1, cruiser: 1, interceptor: 1 }, ND3D = window.ND3D_BASE || '/nd3d/';
+  var CARS3D = { muscle: 1, hatch: 1, gull: 1, wedge: 1, exotic: 1, hyper: 1, rally: 1, rig: 1, sedan: 1, wagon: 1, truck: 1, cruiser: 1, interceptor: 1, sport: 1, chopper: 1 }, ND3D = window.ND3D_BASE || '/nd3d/';
+  var BIKES3 = { sport: 1, chopper: 1 };   // their colour is on the points, no picture
   GFX.duo = []; function V3D(id) { return id === 'muscle' ? 2 : 1; }   // raise when a file changes
   function load3D(id) {
     if (!CARS3D[id] || TOUCH || !window.fetch) return Promise.resolve(null);
     var done = false;
-    return Promise.race([new Promise(function (res) { setTimeout(function () { res(null); }, 15000); }), Promise.all([fetch(ND3D + id + '.car?v=' + V3D(id)).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), loadImg(ND3D + id + '.webp?v=' + V3D(id)), loadImg(ND3D + id + '-far.webp?v=' + V3D(id))]).then(function (a) {
+    return Promise.race([new Promise(function (res) { setTimeout(function () { res(null); }, 15000); }), Promise.all([fetch(ND3D + id + '.car?v=' + V3D(id)).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), BIKES3[id] ? 1 : loadImg(ND3D + id + '.webp?v=' + V3D(id)), BIKES3[id] ? 1 : loadImg(ND3D + id + '-far.webp?v=' + V3D(id))]).then(function (a) {
       if (!a[1] || !a[2]) return null; var hl = new DataView(a[0]).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(a[0], 4, hl))), B = 4 + hl;
       H.geo = H.lods.map(function (d) {
         var g = new THREE.BufferGeometry(), n = d.nv, o = B + d.off, p = new Int16Array(a[0], o, n * 4), P = new Float32Array(n * 3), Q = (H.s || 6) / 65534;
         for (var i = 0; i < n; i++) { P[i * 3] = p[i * 4] * Q; P[i * 3 + 1] = p[i * 4 + 1] * Q; P[i * 3 + 2] = p[i * 4 + 2] * Q; }
-        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(a[0], o + n * 8, n * 4), 4), 3, 0, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(a[0], o + n * 12, n * 2), 2, true));
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(a[0], o + n * 8, n * 4), 4), 3, 0, true)); if (H.vc) g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(a[0], o + n * 12, n * 4), 4, true)); else g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(a[0], o + n * 12, n * 2), 2, true));
         g.setIndex(new THREE.BufferAttribute(new Uint16Array(a[0], o + n * 16, d.ni), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.keep = true; return g;
       });
-      H.tex = [a[1], a[2]].map(function (im) { var t = new THREE.Texture(im); t.anisotropy = MAXANI; t.needsUpdate = true; t.keep = true; return t; });
+      H.tex = H.vc ? [null, null] : [a[1], a[2]].map(function (im) { var t = new THREE.Texture(im); t.anisotropy = MAXANI; t.needsUpdate = true; t.keep = true; return t; });
       return H;
     })]).catch(function () { return null; });
   }
-  var BODY_V = '#include <fog_pars_vertex>\nvarying vec3 vN, vP, vWN, vWP; varying vec2 vUv; varying vec3 vPC; void main(){ vN = normal; vP = position; vUv = uv; mat4 MM = modelMatrix; vPC = vec3(1.0);\n#ifdef USE_INSTANCING\n MM = MM * instanceMatrix;\n#ifdef USE_INSTANCING_COLOR\n vPC = instanceColor;\n#endif\n#endif\n vWN = mat3(MM) * normal; vWP = (MM * vec4(position, 1.0)).xyz; vec4 mvPosition = viewMatrix * vec4(vWP, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
-  var BODY_F = ['uniform sampler2D map, atlas; uniform vec4 rRear; uniform vec3 b0, b1, paint; uniform float paintMix, brake, gL, showroom, fixedC, belt, crown, spots, grille; uniform vec3 gTop, gHor; uniform vec4 gLP[20]; uniform vec3 gLC[20]; varying vec3 vN, vP, vWN, vWP, vPC; varying vec2 vUv;',
+  var BODY_V = '#include <fog_pars_vertex>\nvarying vec3 vN, vP, vWN, vWP; varying vec2 vUv; varying vec3 vPC;\n#ifdef BIKE\n attribute vec4 color; varying vec3 vC;\n#endif\n void main(){\n#ifdef BIKE\n vC = color.rgb;\n#endif\n vN = normal; vP = position; vUv = uv; mat4 MM = modelMatrix; vPC = vec3(1.0);\n#ifdef USE_INSTANCING\n MM = MM * instanceMatrix;\n#ifdef USE_INSTANCING_COLOR\n vPC = instanceColor;\n#endif\n#endif\n vWN = mat3(MM) * normal; vWP = (MM * vec4(position, 1.0)).xyz; vec4 mvPosition = viewMatrix * vec4(vWP, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
+  var BODY_F = ['uniform sampler2D map, atlas; uniform vec4 rRear; uniform vec3 b0, b1, paint; uniform float paintMix, brake, gL, showroom, fixedC, belt, crown, spots, grille; uniform vec3 gTop, gHor; uniform vec4 gLP[20]; uniform vec3 gLC[20]; varying vec3 vN, vP, vWN, vWP, vPC; varying vec2 vUv;\n#ifdef BIKE\n varying vec3 vC;\n#endif\n',
     '#include <fog_pars_fragment>',
     'float hs(float x){ return fract(sin(x * 12.9898) * 43758.5453); }',
     // what a mirror here would see: the sky, the glow at the end of the street, lit windows going by, the road
     'vec3 street(vec3 R, float rough){ vec3 sky = mix(gHor, gTop, pow(clamp(R.y * 1.5, 0.0, 1.0), 0.6)); float hz = exp(-abs(R.y - 0.04) * 6.0); float a = atan(R.z, R.x) * 10.0 + (vWP.x + vWP.z) * 0.07, e = R.y * 9.0; float w = step(0.52, hs(floor(a) + floor(e) * 7.0)) * smoothstep(0.0, 0.15, fract(a)) * smoothstep(1.0, 0.8, fract(a)) * smoothstep(0.1, 0.3, fract(e)) * smoothstep(0.05, 0.10, R.y) * smoothstep(0.62, 0.35, R.y); w = mix(w, 0.3 * smoothstep(0.02, 0.1, R.y) * smoothstep(0.62, 0.3, R.y), rough);',
     ' vec3 up = sky * 0.55 + gHor * hz * 0.5 + vec3(1.0, 0.66, 0.34) * w * 0.55; if (showroom > 0.5) up = vec3(0.05, 0.06, 0.09) + vec3(1.0, 0.88, 0.74) * 0.85 * smoothstep(0.30, 0.85, R.y) * smoothstep(0.1, 0.6, abs(fract(atan(R.z, R.x) * 0.955) - 0.5) * 2.0) + vec3(0.45, 0.6, 1.0) * 0.5 * exp(-pow((R.y - 0.18) * 14.0, 2.0)); vec3 dn = gHor * 0.10 + vec3(0.02); return mix(dn, up, smoothstep(-0.06, 0.03, R.y)); }',
-    'void main(){ vec3 n = normalize(vN), N = normalize(vWN), V = normalize(cameraPosition - vWP); if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02); vec3 q = (vP - b0) / (b1 - b0); vec3 A = texture2D(map, vUv).rgb;',
+    'void main(){ vec3 n = normalize(vN), N = normalize(vWN), V = normalize(cameraPosition - vWP); if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02); vec3 q = (vP - b0) / (b1 - b0); \n#ifdef BIKE\n vec3 A = vC;\n#else\n vec3 A = texture2D(map, vUv).rgb;\n#endif\n',
     ' float lum = dot(A, vec3(0.3, 0.59, 0.11)), mx = max(A.r, max(A.g, A.b)), mn = min(A.r, min(A.g, A.b)), sat = (mx - mn) / max(mx, 0.01);',
     ' float glass = max(smoothstep(0.012, 0.05, A.b - A.r) * step(lum, 0.52), smoothstep(0.40, 0.30, lum) * step(sat, 0.5)) * smoothstep(belt, belt + 0.07, q.y) * smoothstep(0.02, 0.06, q.x); float body = smoothstep(0.34, 0.46, lum) * (1.0 - smoothstep(0.14, 0.24, sat)) * (1.0 - glass);',
     // pale glass on the nose is a headlight, not paint
     ' float hd = smoothstep(0.66, 0.78, lum) * smoothstep(0.65, 0.8, n.x) * step(0.93, q.x) * step(0.28, q.y) * step(abs(q.z - 0.5), 0.46) * step(0.20 * (1.0 - spots), abs(q.z - 0.5)); body *= 1.0 - grille * smoothstep(0.6, 0.75, n.x) * step(0.94, q.x) * step(0.36, q.y) * step(q.y, 0.60) * step(abs(q.z - 0.5), 0.23); body *= (1.0 - hd) * step(q.y, crown);',
+    // the motorcycles say by position what is painted, what is chrome and where the lamps are
+    'float lamp = 0.0;\n#ifdef BIKE\n glass = 0.0; hd = 0.0; float grey = smoothstep(0.28, 0.40, lum) * (1.0 - smoothstep(0.16, 0.28, sat));',
+    '#ifdef CHOP\n float tank = step(-0.22, vP.x) * step(vP.x, 0.39) * step(0.86, vP.y) * step(vP.y, 1.30) * step(abs(vP.z), 0.24), fend = step(vP.x, -0.60) * step(0.68, vP.y) * step(vP.y, 0.93), helm = step(1.58, vP.y) * step(vP.x, -0.18); body = grey * max(max(tank, fend), helm) * step(lum, 0.72);',
+    ' lamp = step(vP.x, -0.95) * smoothstep(0.40, 0.55, A.r) * smoothstep(1.6, 2.4, A.r / max(A.g, 0.02)); hd = step(0.55, vP.x) * smoothstep(0.35, 0.6, n.x) * smoothstep(0.092, 0.082, distance(vP.yz, vec2(1.08, -0.147)));',
+    '#else\n float wh = max(step(vP.x, -0.36) * step(vP.y, 0.72), step(0.36, vP.x) * step(vP.y, 0.64)), pipe = step(vP.x, -0.62) * step(vP.y, 0.93) * step(0.085, abs(vP.z)) * step(vP.y, 0.86 + 0.0 * vP.x); body = grey * (1.0 - wh) * (1.0 - pipe);',
+    ' float ld = distance(vP.yz, vec2(1.02, -0.03)); lamp = step(vP.x, -0.98) * step(n.x, -0.3) * smoothstep(0.078, 0.066, ld); A = mix(A, vec3(0.85, 0.05, 0.06), lamp); hd = step(0.50, vP.x) * step(1.0, vP.y) * step(vP.y, 1.19) * step(0.06, abs(vP.z)) * step(abs(vP.z), 0.24) * smoothstep(0.36, 0.22, lum);',
+    '#endif\n body *= (1.0 - lamp) * (1.0 - hd); float tail = 0.0;\n#else',
     // the tail: the original photo, square on
-    ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, belt < 0.5 ? 1.0 : 0.70), lamp = 0.0;',
-    ' if (tail > 0.0) { float zz = clamp((vP.z / (b1.z * 0.945)) * 0.5 * 0.97 + 0.5, 0.004, 0.996); vec4 t = texture2D(atlas, rRear.xy + vec2(zz, clamp(q.y, 0.004, 0.996)) * rRear.zw); float tl = dot(t.rgb, vec3(0.3, 0.59, 0.11)); vec3 tr = t.rgb / max(t.a, 0.01); float red = smoothstep(0.32, 0.55, tr.r) * smoothstep(1.35, 1.8, tr.r / max(tr.g, 0.02)); float k = tail * step(0.6, t.a); float ts = (max(tr.r, max(tr.g, tr.b)) - min(tr.r, min(tr.g, tr.b))) / max(max(tr.r, max(tr.g, tr.b)), 0.01); A = mix(A, tr, k); body = mix(body, smoothstep(0.30, 0.42, tl) * (1.0 - red) * (1.0 - smoothstep(0.30, 0.45, ts)), k); lamp = red * k; lum = mix(lum, tl, k); glass *= 1.0 - k; }',
+    ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, belt < 0.5 ? 1.0 : 0.70);',
+    ' if (tail > 0.0) { float zz = clamp((vP.z / (b1.z * 0.945)) * 0.5 * 0.97 + 0.5, 0.004, 0.996); vec4 t = texture2D(atlas, rRear.xy + vec2(zz, clamp(q.y, 0.004, 0.996)) * rRear.zw); float tl = dot(t.rgb, vec3(0.3, 0.59, 0.11)); vec3 tr = t.rgb / max(t.a, 0.01); float red = smoothstep(0.32, 0.55, tr.r) * smoothstep(1.35, 1.8, tr.r / max(tr.g, 0.02)); float k = tail * step(0.6, t.a); float ts = (max(tr.r, max(tr.g, tr.b)) - min(tr.r, min(tr.g, tr.b))) / max(max(tr.r, max(tr.g, tr.b)), 0.01); A = mix(A, tr, k); body = mix(body, smoothstep(0.30, 0.42, tl) * (1.0 - red) * (1.0 - smoothstep(0.30, 0.45, ts)), k); lamp = red * k; lum = mix(lum, tl, k); glass *= 1.0 - k; }\n#endif',
     ' float lit = 1.0;\n#ifdef USE_INSTANCING\n lit = 0.0;\n#endif\n vec3 coat = paintMix > 0.5 ? paint * vPC : vec3(0.60, 0.62, 0.65); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl) * (1.0 - (0.14 + 0.24 * showroom) * fixedC * smoothstep(0.5, 0.9, lum)), base, body * (1.0 - fixedC)); body = max(body, fixedC * (1.0 - tail) * smoothstep(0.24, 0.32, q.y) * step(sat, 0.45) * 0.8); base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, mix(vec3(0.30, 0.31, 0.33), vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), lit), hd);',
     ' float gr = smoothstep(0.30, 0.04, q.y); base *= 1.0 - 0.45 * gr;',
-    ' vec3 R = reflect(-V, N); float f5 = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0); float shine = max(body, glass); vec3 env = street(R, 1.0 - shine); float k = mix(0.03 + 0.10 * f5, mix(0.085, 0.16, glass) + 0.85 * f5, shine) * (1.0 - 0.5 * gr);',
+    ' vec3 R = reflect(-V, N); float f5 = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0); float shine = max(body, glass);\n#ifdef BIKE\n shine = max(shine, 0.75 * smoothstep(0.5, 0.75, lum) * (1.0 - smoothstep(0.1, 0.2, sat)));\n#endif\n vec3 env = street(R, 1.0 - shine); float k = mix(0.03 + 0.10 * f5, mix(0.085, 0.16, glass) + 0.85 * f5, shine) * (1.0 - 0.5 * gr);',
     ' vec3 sp = vec3(0.0); if (gL > 5.5) for (int i = 0; i < 16; i++) { vec3 D = gLP[i].xyz - vWP; float r2 = dot(D, D); if (r2 > 1600.0) continue; float s = max(dot(R, D * inversesqrt(r2)), 0.0); sp += gLC[i] * (pow(s, 420.0) * 0.8 + pow(s, 40.0) * 0.03) / (r2 * 0.03 + 1.0); }',
     ' vec3 b = base * (1.0 - k * 0.7); if (lamp > 0.0) b = mix(b, A * vec3(1.05, 0.55, 0.5) * mix(0.42, gL > 5.5 ? 1.15 + 1.6 * brake : 0.9 + brake, lit), lamp); vec3 g = env * k * 1.25 + pow(sp * (0.10 + 0.5 * f5 + 0.2 * glass) * shine, vec3(0.4545)) * 0.6;',
     ' if (showroom > 0.5) { vec3 K = normalize(vec3(4.0, 6.0, 3.0)), K2 = normalize(vec3(-5.0, 3.0, -4.0)); b *= 0.45 + vec3(1.0, 0.82, 0.62) * max(dot(N, K), 0.0) * 0.95 + vec3(0.5, 0.66, 1.0) * max(dot(N, K2), 0.0) * 0.6; }',
@@ -3445,22 +3453,47 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 
   /* people standing along the drives */
   function gfxFolk(scene, acc, flat) {
-    var F = acc.people.folk; if (!F || !F.length || TOUCH) return; peopleLoad(); scene.userData.gfxFolk = { list: F, flat: flat };
+    var F = acc.people.folk; if (!F || !F.length || TOUCH) return; peopleLoad(); people2(); scene.userData.gfxFolk = { list: F, flat: flat };
   }
   var FOLK_V = 'attribute float cell; attribute vec3 at; attribute vec3 sz; uniform float n; varying vec2 vUv;\n#include <fog_pars_vertex>\nvoid main(){ vUv = vec2((cell + (sz.z > 0.0 ? uv.x : 1.0 - uv.x)) / n, uv.y); vec2 d = normalize(cameraPosition.xz - at.xz); vec3 P = at + vec3(d.y, 0.0, -d.x) * position.x * sz.x + vec3(0.0, position.y * sz.y, 0.0); vec4 mvPosition = viewMatrix * vec4(P, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
   function folkStep(S) {
-    var f = S.scene.userData.gfxFolk; if (!f || f.done || !PEOPLE.tex) return; f.done = true;
+    var f = S.scene.userData.gfxFolk; if (!f || f.done || !PEOPLE.tex || (!PEOPLE2.tex && (f.wait = (f.wait || 0) + 1) < 400)) return; f.done = true; var two = !!PEOPLE2.tex, N = two ? 32 : PEOPLE.n;
     var g = new THREE.InstancedBufferGeometry(), p = new THREE.PlaneGeometry(1, 1); p.translate(0, 0.5, 0); g.setIndex(p.index); g.setAttribute('position', p.attributes.position); g.setAttribute('uv', p.attributes.uv);
-    var n = f.list.length, ce = [], at = [], sz = [], pairs = Math.max(1, (PEOPLE.n >> 1) - 1), ums = [];
+    var n = f.list.length, ce = [], at = [], sz = [], pairs = Math.max(1, (N >> 1) - 1), ums = [];
     f.list.forEach(function (o, i) { var k = ((i * 7 + 3) % pairs) * 2, h = 1.75 * o.h; ce.push(k); at.push(o.x, o.y, o.z); sz.push(h * 0.5, h, i % 2 ? 1 : -1); if (o.u) ums.push(o); });
     g.setAttribute('cell', new THREE.InstancedBufferAttribute(new Float32Array(ce), 1)); g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(at), 3)); g.setAttribute('sz', new THREE.InstancedBufferAttribute(new Float32Array(sz), 3)); g.instanceCount = n;
-    var mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, n: { value: PEOPLE.n }, tint: { value: new THREE.Color(0.62, 0.62, 0.68) } }]), vertexShader: FOLK_V, fragmentShader: PEOPLE_FRAG, fog: true, side: THREE.DoubleSide }); mat.uniforms.map.value = PEOPLE.tex;
+    var mat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, n: { value: N }, tint: { value: two ? new THREE.Color(0.60, 0.59, 0.62) : new THREE.Color(0.62, 0.62, 0.68) } }]), vertexShader: FOLK_V, fragmentShader: PEOPLE_FRAG, fog: true, side: THREE.DoubleSide }); mat.uniforms.map.value = two ? PEOPLE2.tex : PEOPLE.tex;
     var m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.userData.noStatic = true; if (f.flat) gfxFlat(S.scene, f.flat); gfxHD(S.scene, m);
     if (ums.length) {
       var mg = new Merger(), COL = [0x15151a, 0x2a2a34, 0x6e1424, 0x24407a];
       ums.forEach(function (o, i) { var y = o.y + 1.98 * o.h, c = COL[i % 4]; mg.add(new THREE.SphereGeometry(0.58, 10, 4, 0, 6.2832, 0, 1.05), mtx(o.x, y - 0.34, o.z), c); mg.add(new THREE.CylinderGeometry(0.012, 0.012, 0.95, 5), mtx(o.x, y - 0.22, o.z), 0x55555c); });
       gfxHD(S.scene, new THREE.Mesh(mg.geo(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
     }
+  }
+
+  /* ── part 4: photographed people, and the motorcycles as real models ── */
+  var PEOPLE2 = { tex: null, asked: false };
+  function people2() {
+    if (PEOPLE2.asked || TOUCH) return; PEOPLE2.asked = true;
+    loadImg(ND3D + 'people.webp?v=1').then(function (im) { if (!im) return; var t = new THREE.Texture(im); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; t.keep = true; PEOPLE2.tex = t; }, function () {});
+  }
+  var WHOLE = { aspect: 0.5, hgt: 1 };
+  function people2On(W) { var on = !!PEOPLE2.tex && gfxLevel() > 0, u = W.spr.material.uniforms; u.map.value = on ? PEOPLE2.tex : PEOPLE.tex; u.n.value = on ? 32 : PEOPLE.n; return on; }
+
+  var BIKE3D = {};
+  function solidBike(g, def, pm, tailM, opt) {
+    if (TOUCH || !CARS3D[def.id]) return; var flat = g.children.slice();
+    (BIKE3D[def.id] = BIKE3D[def.id] || load3D(def.id)).then(function (m3) {
+      if (!m3) return; var bx = m3.geo[0].boundingBox, S = new THREE.Group(), out = { group: S };
+      function mat(t) {
+        var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: new THREE.Vector4() }, showroom: { value: opt.env ? 1 : 0 }, paint: { value: new THREE.Color() }, paintMix: { value: 1 }, brake: { value: 0 } }, bodyTraits({}, m3)]);
+        u.paint.value = pm.color; u.map = { value: t }; u.atlas = { value: null }; u.belt.value = 4; ['gL', 'gTop', 'gHor', 'gLP', 'gLC'].forEach(function (k) { u[k] = GU[k]; });
+        var d = { BIKE: 1 }; if (def.id === 'chopper') d.CHOP = 1; return new THREE.ShaderMaterial({ defines: d, uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
+      }
+      out.near = new THREE.Mesh(m3.geo[0], mat(m3.tex[0])); out.far = new THREE.Mesh(m3.geo[1], mat(m3.tex[1])); out.far.visible = false;
+      [out.near, out.far].forEach(function (m) { m.onBeforeRender = function () { m.material.uniforms.brake.value = tailM.color.r > 0.7 ? 1 : 0; }; S.add(m); });
+      S.visible = false; g.add(S); GFX.duo.push({ g: g, flat: flat, solid: out, on: false, idle: 0 });
+    });
   }
   /* ════════════════ TRAFFIC ════════════════
      Period traffic in its lanes: with the race on the right, coming at you on the left wherever the road has a double
@@ -8076,7 +8109,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   /* ── people: walkers along every block face, instanced (legs, body, head, umbrella), who dive out of the way ── */
   var WALKERS = null, WALK_N = 0;
   function walkersBuild(R) {
-    walkersDispose(R); peopleLoad(); heroLoad();
+    walkersDispose(R); peopleLoad(); people2(); heroLoad();
     var n = WALK_N = TOUCH ? 72 : 150, sc = R.W.S.scene, rng = seeded(31337), list = [];
     var legG = new THREE.CylinderGeometry(0.13, 0.15, 0.85, 6), bodyG = new THREE.CylinderGeometry(0.2, 0.17, 0.66, 7), headG = new THREE.SphereGeometry(0.12, 7, 5), umbG = new THREE.ConeGeometry(0.55, 0.28, 8, 1, true);
     legG.translate(0, 0.43, 0); bodyG.translate(0, 1.18, 0); headG.translate(0, 1.64, 0); umbG.translate(0.1, 2.05, 0);
@@ -8161,9 +8194,9 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var W = WALKERS, L = W.list, I = W.I, M = W.M, Q = W.Q, E = W.E, S = W.S, V = W.V;
     if (!W.spr && PEOPLE.tex && RACE) walkersSprites(RACE);
     if (W.spr) {   // billboards: each plane turns to the camera, bobs as it walks, lies down when it's down
-      var cam = RACE && RACE.humans[0] ? RACE.humans[0].cam.position : null, cx = cam ? cam.x : 0, cz = cam ? cam.z : 0;
+      var cam = RACE && RACE.humans[0] ? RACE.humans[0].cam.position : null, cx = cam ? cam.x : 0, cz = cam ? cam.z : 0, two = people2On(W);
       for (var q = 0; q < L.length; q++) {
-        var w2 = L[q], moving = w2.st === 'walk' || w2.st === 'follow', frame = w2.cell + (moving && Math.sin(w2.ph * 1.3) > 0 ? 1 : 0), ce = PEOPLE.cells[frame] || { aspect: 0.45, hgt: 1 }, hh = 1.75 * w2.h * ce.hgt, bob2 = moving ? Math.abs(Math.sin(w2.ph * 1.3)) * 0.03 : 0;
+        var w2 = L[q], moving = w2.st === 'walk' || w2.st === 'follow', frame = w2.cell + (moving && Math.sin(w2.ph * 1.3) > 0 ? 1 : 0), ce = two ? WHOLE : PEOPLE.cells[frame] || { aspect: 0.45, hgt: 1 }, hh = 1.75 * w2.h * ce.hgt, bob2 = moving ? Math.abs(Math.sin(w2.ph * 1.3)) * 0.03 : 0;
         if (W.ca.getX(q) !== frame) { W.ca.setX(q, frame); W.caDirty = true; }
         var yaw = Math.atan2(cx - w2.x, cz - w2.z), tilt2 = 0;
         if (w2.st === 'down') tilt2 = -Math.PI / 2 * (w2.t < 1.2 ? 1 : 1 - smooth01((w2.t - 1.2) / 0.4)); else if (w2.st === 'dive') tilt2 = -0.5;
@@ -8361,6 +8394,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var hy = 0.86; flatten(g);
     var wheels = [], wm = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x666666, envMap: env, reflectivity: 0.25, combine: THREE.MixOperation });
     [[def.wheelX, 0], [-def.wheelX, 0]].forEach(function (p) { var w = new THREE.Mesh(wheelGeo(), wm); w.scale.set(1, 1, 0.45); w.position.set(p[0], 0.34, 0); g.add(w); wheels.push(w); });
+    solidBike(g, def, pm, tailL, opt);
     var fx = { wheels: wheels, tail: tailL, tailOff: 0x6a0a12, tailOn: 0xff2a36 };
     addCarFx(g, def, opt, fx, hy, def.Wd + 0.6);
     g.userData.fx = fx; g.userData.bike = true;
