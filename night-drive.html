@@ -501,7 +501,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122602-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122603-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -3149,7 +3149,25 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       [90, 555, 137, 716, -0.45], [148, 549, 230, 688, -0.3, 1], [233, 549, 318, 688, -0.3, 1], [450, 536, 555, 722, -0.7], [690, 545, 760, 714, -0.45], [768, 549, 938, 690, -0.3, 1]]), can: [[360, 478, 642, 515, 1.7, 0]] },
     '7b8ebfb9': { r: rowOf([[52, 98], [165, 222], [286, 336], [402, 452], [545, 597], [663, 713], [784, 831], [900, 948]], 0, 54, -0.25).concat(rowOf([[52, 98], [165, 222], [286, 336], [404, 451], [545, 595], [663, 713], [782, 832], [900, 948]], 130, 245, -0.28), rowOf([[50, 98], [167, 218], [286, 338], [402, 452], [545, 595], [663, 713], [782, 832], [900, 948]], 318, 428, -0.28),
       rowOf([[34, 110], [156, 230], [274, 346], [390, 462], [533, 606], [655, 724], [772, 840], [890, 960]], 102, 124, 0.13), rowOf([[30, 110], [156, 230], [274, 346], [390, 462], [533, 606], [655, 724], [772, 840], [890, 960]], 290, 312, 0.13),
-      [[0, 432, 1000, 440, 0.3], [115, 468, 480, 492, 0.42], [520, 470, 980, 494, 0.36], [35, 497, 98, 660, -0.4], [118, 494, 470, 574, -0.08], [125, 576, 228, 638, -0.3, 1], [250, 576, 350, 668, -0.75, 1], [365, 576, 470, 638, -0.3, 1], [530, 500, 613, 660, -0.32, 1], [617, 500, 700, 660, -0.32, 1], [712, 530, 768, 660, -0.6], [800, 500, 881, 660, -0.32, 1], [885, 500, 970, 660, -0.32, 1]]), esc: [[122, 352, [40, 235, 435], 1], [645, 880, [40, 235, 435], -1]] }
+      [[0, 432, 1000, 440, 0.3], [115, 468, 480, 492, 0.42], [520, 470, 980, 494, 0.36], [35, 497, 98, 660, -0.4], [118, 494, 470, 574, -0.08], [125, 576, 228, 638, -0.3, 1], [250, 576, 350, 668, -0.75, 1], [365, 576, 470, 638, -0.3, 1], [530, 500, 613, 660, -0.32, 1], [617, 500, 700, 660, -0.32, 1], [712, 530, 768, 660, -0.6], [800, 500, 881, 660, -0.32, 1], [885, 500, 970, 660, -0.32, 1]]), esc: [[122, 352, [40, 235, 435], 1], [645, 880, [40, 235, 435], -1]] },
+    // Sunset, Miami, Vegas and the desert: pictures 558 tall. g = where the picture's own pavement starts: the front ends
+    // there, so no painted sidewalk stands up as wall. bal: walkways and balconies [x0, x1, rail top, floor, metres out]
+    '233541d2': { y: 558, g: 478, r: [[0, 0, 114, 124, -0.46], [876, 0, 1000, 124, -0.46], [0, 392, 1000, 478, 0.1], [0, 126, 1000, 158, 0.4], [172, 235, 208, 478, 0.16], [795, 235, 828, 478, 0.16], [416, 180, 446, 478, 0.16], [560, 180, 586, 478, 0.16], [0, 238, 170, 385, -0.3, 1], [212, 238, 415, 385, -0.3, 1], [588, 238, 792, 385, -0.3, 1], [830, 238, 1000, 385, -0.3, 1], [447, 235, 556, 470, -0.4]] },
+    'e4dd1932': { y: 558, g: 470, r: [[0, 0, 1000, 94, -0.46]].concat(rowOf([[40, 142], [340, 442], [538, 640], [840, 942]], 154, 238, -0.2), rowOf([[40, 142], [340, 442], [538, 640], [840, 942]], 333, 410, -0.2), rowOf([[175, 226], [256, 308], [674, 726], [755, 808]], 152, 284, -0.25), rowOf([[175, 226], [256, 308], [674, 726], [755, 808]], 333, 466, -0.25), rowOf([[57, 120], [358, 422], [558, 620], [860, 922]], 250, 277, 0.2), rowOf([[57, 120], [358, 422], [558, 620], [860, 922]], 428, 453, 0.2), [[462, 343, 528, 468, 0.4]]), can: [[0, 94, 1000, 112, 1.3, 0]], bal: [[0, 1000, 213, 300, 1.25]] },
+    '36e3ef3d': { y: 558, g: 492, r: rowOf([[108, 190], [208, 292], [445, 557], [712, 797], [813, 900]], 0, 65, -0.25).concat([[190, 125, 798, 212, 0.3], [48, 220, 938, 236, 0.16], [428, 312, 497, 468, -0.6], [505, 312, 575, 468, -0.6]], rowOf([[65, 172], [180, 290], [297, 405], [590, 698], [703, 815], [820, 930]], 240, 478, -0.35).map(function (a) { return a.concat(1); })) },
+    'f831a5da': { y: 558, r: [[110, 0, 890, 45, -0.46]].concat(rowOf([[112, 168], [195, 250], [393, 448], [472, 531], [552, 608], [751, 809], [834, 891]], 130, 230, -0.22), rowOf([[112, 168], [195, 250], [393, 448], [472, 531], [552, 608], [751, 809], [834, 891]], 288, 386, -0.22), [[680, 425, 960, 488, 0.5], [770, 510, 850, 558, -0.46]], rowOf([[140, 228], [240, 310], [365, 442], [455, 550], [560, 640]], 502, 558, -0.3).map(function (a) { return a.concat(1); })), can: [[85, 45, 922, 100, 0.8, 0]], awn: [[10, 438, 650, 500, 1.2]] },
+    'eaba1140': { y: 558, g: 535, r: rowOf([[125, 243], [268, 406], [442, 562], [585, 700], [733, 858], [885, 1000]], 42, 155, -0.2).concat([[0, 0, 105, 165, -0.46], [206, 293, 285, 478, -0.4, 1], [291, 293, 417, 478, -0.4, 1], [421, 293, 527, 478, -0.4, 1], [600, 336, 686, 532, -0.46], [767, 393, 802, 535, 0.35]]), can: [[130, 262, 1000, 284, 0.55, 0]] },
+    'c70a0341': { y: 558, g: 546, r: [[0, 0, 60, 398, -0.46], [940, 0, 1000, 398, -0.46]].concat(rowOf([[78, 215], [348, 442], [560, 652], [785, 925]], 150, 212, -0.2), rowOf([[78, 215], [348, 442], [560, 652], [785, 925]], 283, 345, -0.2), [[65, 410, 215, 497, -0.2, 1], [285, 412, 412, 530, -0.35, 1], [425, 430, 578, 540, -0.46], [590, 412, 718, 530, -0.35, 1], [785, 410, 935, 497, -0.2, 1]]), can: [[20, 128, 238, 142, 0.8, 0], [320, 128, 470, 142, 0.8, 0], [535, 128, 685, 142, 0.8, 0], [765, 128, 980, 142, 0.8, 0], [20, 264, 238, 279, 0.8, 0], [320, 264, 470, 279, 0.8, 0], [535, 264, 685, 279, 0.8, 0], [765, 264, 980, 279, 0.8, 0], [20, 398, 980, 409, 0.9, 0]] },
+    'd9fc4bf6': { y: 558, g: 505, r: [[0, 0, 415, 107, -0.46], [585, 0, 1000, 107, -0.46], [403, 100, 597, 372, 0.3], [486, 0, 514, 270, 0.5]].concat(rowOf([[180, 243], [330, 395], [606, 670], [757, 820]], 190, 238, -0.2), rowOf([[180, 243], [330, 395], [606, 670], [757, 820]], 282, 330, -0.2), [[460, 190, 486, 240, 0.1], [514, 190, 540, 240, 0.1], [472, 283, 528, 330, 0.1], [145, 478, 440, 503, 0.35], [560, 478, 855, 503, 0.35], [455, 425, 545, 500, -0.46]], rowOf([[215, 288], [340, 412], [588, 660], [714, 786]], 425, 477, -0.3).map(function (a) { return a.concat(1); })), can: [[152, 178, 402, 188, 0.7, 0], [598, 178, 848, 188, 0.7, 0], [152, 272, 402, 281, 0.7, 0], [598, 272, 848, 281, 0.7, 0], [458, 272, 542, 281, 0.6, 0]], awn: [[138, 383, 862, 425, 1.6]] },
+    '17694cdc': { y: 558, r: [[338, 0, 665, 395, 0.25], [470, 0, 533, 395, 0.4], [55, 105, 335, 117, 0.14], [668, 105, 945, 117, 0.14], [55, 314, 335, 326, 0.14], [668, 314, 945, 326, 0.14], [78, 190, 186, 303, -0.2], [818, 190, 925, 303, -0.2], [372, 190, 468, 305, 0.05], [535, 190, 630, 305, 0.05], [220, 465, 382, 558, -0.4, 1], [412, 465, 590, 558, -0.4, 1], [620, 465, 782, 558, -0.4, 1]], can: [[18, 166, 982, 182, 0.9, 0], [10, 400, 990, 411, 1.1, 0]], awn: [[330, 412, 985, 460, 1.6]] },
+    '25a2374f': { y: 558, rc: 0x9a90b8, r: [[408, 30, 592, 470, 0.3]].concat([[127, 186], [240, 297], [350, 405], [484, 554]].reduce(function (o, y) { return o.concat(rowOf([[42, 112], [326, 396], [605, 675], [890, 962]], y[0], y[1], -0.2)); }, []), [[133, 216], [245, 329], [353, 445]].reduce(function (o, y) { return o.concat(rowOf([[188, 250], [762, 815]], y[0], y[1], -0.3)); }, []), rowOf([[466, 535]], 126, 186, 0.08), rowOf([[466, 535]], 240, 297, 0.08), rowOf([[466, 535]], 348, 405, 0.08), rowOf([[188, 252], [748, 812]], 484, 554, -0.2), [[460, 478, 540, 558, -0.46]]), can: [[0, 110, 408, 120, 0.5, 0], [592, 110, 1000, 120, 0.5, 0], [0, 228, 408, 236, 0.5, 0], [592, 228, 1000, 236, 0.5, 0], [0, 341, 408, 348, 0.5, 0], [592, 341, 1000, 348, 0.5, 0], [345, 445, 655, 470, 1.6, 0]], bal: [[160, 266, 176, 216, 0.95], [734, 840, 176, 216, 0.95], [160, 266, 289, 329, 0.95], [734, 840, 289, 329, 0.95], [160, 266, 403, 445, 0.95], [734, 840, 403, 445, 0.95]] },
+    '105364ce': { y: 558, g: 470, r: rowOf([[205, 343], [356, 493], [506, 643], [657, 795]], 10, 90, -0.25).concat(rowOf([[205, 343], [356, 493], [506, 643], [657, 795]], 142, 206, -0.25), [[0, 262, 198, 300, 0.2], [820, 262, 1000, 300, 0.2], [0, 0, 178, 70, 0.4], [820, 0, 1000, 70, 0.4], [198, 312, 355, 470, -0.42, 1], [360, 312, 640, 470, -0.46, 1], [645, 312, 806, 470, -0.42, 1]]), can: [[82, 208, 918, 262, 2.6, 1]] },
+    'cf413932': { y: 558, g: 429, r: [[0, 120, 147, 245, -0.3], [853, 120, 1000, 245, -0.3], [320, 0, 680, 245, -0.3], [0, 293, 147, 425, -0.3, 1], [853, 293, 1000, 425, -0.3, 1], [320, 310, 415, 425, -0.35, 1], [420, 310, 582, 425, -0.35, 1], [587, 310, 680, 425, -0.35, 1]], can: [[0, 247, 1000, 287, 1.3, 1]] },
+    '979d2f3d': { y: 558, g: 492, r: [[0, 0, 130, 128, -0.46], [860, 0, 1000, 128, -0.46], [415, 300, 585, 488, -0.4], [75, 355, 390, 405, 0.3], [620, 355, 935, 405, 0.3], [70, 405, 385, 437, 0.45], [620, 405, 935, 437, 0.45]], awn: [[398, 228, 608, 296, 1.1]] },
+    '88d9929e': { y: 558, g: 498, r: rowOf([[57, 167], [367, 477], [524, 632], [834, 942]], 142, 226, -0.2).concat(rowOf([[188, 250], [284, 346], [655, 715], [750, 810]], 138, 284, -0.25), rowOf([[107, 218], [384, 497], [790, 905]], 356, 440, -0.2), rowOf([[45, 100], [500, 552], [733, 790], [908, 962]], 318, 498, 0.2), [[552, 345, 733, 497, -0.46]]), can: [[0, 56, 1000, 80, 1.25, 0]], bal: [[0, 1000, 196, 300, 1.2]] },
+    'de3d5a10': { y: 558, g: 480, r: [[0, 236, 680, 255, 0.2], [318, 146, 345, 480, 0.14], [652, 146, 680, 480, 0.14], [15, 258, 125, 452, -0.35, 1], [210, 258, 318, 452, -0.35, 1], [135, 312, 198, 470, -0.46], [350, 258, 458, 450, -0.35, 1], [545, 258, 650, 450, -0.35, 1], [465, 312, 535, 475, -0.46], [685, 310, 790, 430, -0.35], [803, 320, 870, 470, -0.46], [878, 310, 1000, 430, -0.35]], awn: [[680, 205, 1000, 290, 1.4]] },
+    '9f0f2ab8': { y: 558, g: 408, r: rowOf([[10, 137], [157, 283], [303, 430], [570, 697], [718, 843], [864, 990]], 232, 335, -0.3).map(function (a) { return a.concat(1); }).concat([[0, 340, 434, 408, 0.08], [567, 340, 1000, 408, 0.08], [434, 215, 466, 408, 0.14], [535, 215, 567, 408, 0.14], [470, 232, 532, 405, -0.4]]), can: [[0, 150, 1000, 190, 0.9, 0]] },
+    '197934c8': { y: 558, r: rowOf([[10, 122], [328, 475], [522, 672], [878, 990]], 185, 284, -0.2).concat(rowOf([[10, 122], [328, 475], [522, 672], [878, 990]], 392, 490, -0.2), rowOf([[145, 210], [243, 298], [694, 755], [795, 848]], 187, 328, -0.25), rowOf([[145, 210], [243, 298], [694, 755], [795, 848]], 392, 535, -0.25), [[440, 228, 560, 332, 0.5]]), can: [[0, 105, 1000, 140, 1.25, 0], [0, 345, 1000, 362, 1.25, 0]] }
   };
   var RB = 0.52;   // the front stands this far off the old building box, so there is depth to cut into
   function gfxRoom(mat) {   // the facade picture, with rooms behind the shop glass and what is bright glowing
@@ -3170,13 +3188,13 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   // bars for railings, treads for stairs: cut out of a small texture, so far away they fade instead of flickering
   var RAILT = null;
   function railTex() {
-    if (RAILT) return RAILT; var c = cvs(128, 64), x = c.getContext('2d'); x.fillStyle = '#17161a';
+    if (RAILT) return RAILT; var c = cvs(128, 64), x = c.getContext('2d'); x.fillStyle = '#ffffff';
     x.fillRect(0, 0, 128, 5); x.fillRect(0, 58, 128, 6); for (var i = 0; i < 8; i++) x.fillRect(i * 16 + 6, 0, 4, 64);
     RAILT = texOf(c, true); return RAILT;
   }
   function gfxFacade(scene, fk) {
     if (TOUCH || !fk.list || !fk.list.length) return; var D = RELIEF[fk.f.id.slice(0, 8)]; if (!D) return;
-    var u = fk.uv, X = 1000, Y = 747, top = (1 - u[3]) * Y, bot = (1 - u[2]) * Y, xs = [u[0] * X, u[1] * X], ys = [top, bot], cells = [], i, j;
+    var u = fk.uv, X = 1000, Y = D.y || 747, top = (1 - u[3]) * Y, bot = Math.min((1 - u[2]) * Y, D.g || 1e9), xs = [u[0] * X, u[1] * X], ys = [top, bot], cells = [], i, j;
     var R = D.r.map(function (a) { return [Math.max(a[0], xs[0]), Math.max(a[1], top), Math.min(a[2], xs[1]), Math.min(a[3], bot), Math.max(a[4], 0.06 - RB), a[5] || 0]; }).filter(function (a) { return a[2] - a[0] > 2 && a[3] - a[1] > 2; });
     var xl = xs[0], xr = xs[1]; R.forEach(function (a) { xs.push(a[0], a[2]); ys.push(a[1], a[3]); });
     function uniq(a) { a.sort(function (p, q) { return p - q; }); return a.filter(function (v, k) { return !k || v - a[k - 1] > 0.5; }); }
@@ -3229,13 +3247,17 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
           } else { var lx = E[3] > 0 ? E[1] - 30 : E[0] + 30; [0, 14].forEach(function (g) { bar(at(lx + g, py, 0.95), at(lx + g, py + 95, 0.95), 0.045); }); for (s = 0; s < 6; s++) bar(at(lx, py + 14 + s * 15, 0.95), at(lx + 14, py + 14 + s * 15, 0.95), 0.035); }
         });
       });
+      (D.bal || []).forEach(function (K) {   // a floor that stands out, with a rail round it
+        slab(K[0], K[1], K[3], 0.02, K[4], 0.14); var rh = at(0, K[2], 0).y - at(0, K[3], 0).y; railing(at(K[0], K[3], K[4]), at(K[1], K[3], K[4]), rh); railing(at(K[0], K[3], 0.02), at(K[0], K[3], K[4]), rh); railing(at(K[1], K[3], K[4]), at(K[1], K[3], 0.02), rh);
+        if (K[1] - K[0] > 600) for (var s = 0; s <= 4; s++) { var px = K[0] + 4 + (K[1] - K[0] - 8) * s / 4; bar(at(px, bot, K[4] - 0.05), at(px, D.can ? D.can[0][3] : K[2], K[4] - 0.05), 0.09); }
+      });
       (D.can || []).forEach(function (K) { if (!K[5]) return; var n = Math.round((K[2] - K[0]) / 21); for (var s = 0; s <= n; s++) { var v = at(K[0] + (K[2] - K[0]) * s / n, K[3] + 4, K[4] - 0.08); bulbs.push(v.x, v.y, v.z); } });
     });
     var g = new THREE.BufferGeometry(); function at2(nm, arr, k) { g.setAttribute(nm, new THREE.Float32BufferAttribute(arr, k)); }
     at2('position', P, 3); at2('normal', N, 3); at2('uv', UVs, 2); at2('room', RM, 4); at2('kk', KK, 4); at2('outN', ON, 3); g.setIndex(IX);
     var G = new THREE.Group(); G.visible = false; G.userData.gfx = 1; var mat = gfxRoom(new THREE.MeshBasicMaterial({ color: 0x15161c, side: THREE.DoubleSide })); G.add(new THREE.Mesh(g, mat));
     if (iron.length) { var im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0x2a282e }), iron.length); im.frustumCulled = false; iron.forEach(function (M, k) { im.setMatrixAt(k, M); }); G.add(im); }
-    if (!rail.empty()) G.add(new THREE.Mesh(rail.geo(), new THREE.MeshLambertMaterial({ map: railTex(), alphaTest: 0.35, side: THREE.DoubleSide })));
+    if (!rail.empty()) G.add(new THREE.Mesh(rail.geo(), new THREE.MeshLambertMaterial({ map: railTex(), color: D.rc || 0x1c1a20, alphaTest: 0.35, side: THREE.DoubleSide })));
     if (bulbs.length) { var bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bulbs, 3)); G.add(new THREE.Points(bg, new THREE.PointsMaterial({ color: new THREE.Color(2.2, 1.6, 0.8), size: 0.34, map: GLOW, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); }
     scene.add(G); (scene.userData.gfxG = scene.userData.gfxG || []).push(G); (scene.userData.gfxFlat = scene.userData.gfxFlat || []);
     fk.onArt = function (t) { mat.map = t; mat.color.setHex(0xffffff); mat.needsUpdate = true; (scene.userData.gfxFlat).push(fk.mesh); };
@@ -3248,7 +3270,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
      version. The paint is real paint: colour underneath, the street in the clear coat on top. The tail wears the original
      rear photo, so the lamps are the ones you know. Wheels are round, turn with the road, and the front pair steers.
      The photo-projected car stays as the Classic look and as the fallback. */
-  var CARS3D = { muscle: 1, hatch: 1 }, ND3D = window.ND3D_BASE || '/nd3d/';
+  var CARS3D = { muscle: 1, hatch: 1, gull: 1, wedge: 1, exotic: 1, hyper: 1, rally: 1, rig: 1, sedan: 1, wagon: 1, truck: 1, cruiser: 1, interceptor: 1 }, ND3D = window.ND3D_BASE || '/nd3d/';
   GFX.duo = [];
   function load3D(id) {
     if (!CARS3D[id] || TOUCH || !window.fetch) return Promise.resolve(null);
@@ -3256,8 +3278,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     return Promise.race([new Promise(function (res) { setTimeout(function () { res(null); }, 15000); }), Promise.all([fetch(ND3D + id + '.car?v=1').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), loadImg(ND3D + id + '.webp?v=1'), loadImg(ND3D + id + '-far.webp?v=1')]).then(function (a) {
       if (!a[1] || !a[2]) return null; var hl = new DataView(a[0]).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(a[0], 4, hl))), B = 4 + hl;
       H.geo = H.lods.map(function (d) {
-        var g = new THREE.BufferGeometry(), n = d.nv, o = B + d.off, p = new Int16Array(a[0], o, n * 4), P = new Float32Array(n * 3);
-        for (var i = 0; i < n; i++) { P[i * 3] = p[i * 4] / 65534 * 6; P[i * 3 + 1] = p[i * 4 + 1] / 65534 * 6; P[i * 3 + 2] = p[i * 4 + 2] / 65534 * 6; }
+        var g = new THREE.BufferGeometry(), n = d.nv, o = B + d.off, p = new Int16Array(a[0], o, n * 4), P = new Float32Array(n * 3), Q = (H.s || 6) / 65534;
+        for (var i = 0; i < n; i++) { P[i * 3] = p[i * 4] * Q; P[i * 3 + 1] = p[i * 4 + 1] * Q; P[i * 3 + 2] = p[i * 4 + 2] * Q; }
         g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(a[0], o + n * 8, n * 4), 4), 3, 0, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(a[0], o + n * 12, n * 2), 2, true));
         g.setIndex(new THREE.BufferAttribute(new Uint16Array(a[0], o + n * 16, d.ni), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.keep = true; return g;
       });
@@ -3266,7 +3288,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     })]).catch(function () { return null; });
   }
   var BODY_V = '#include <fog_pars_vertex>\nvarying vec3 vN, vP, vWN, vWP; varying vec2 vUv; void main(){ vN = normal; vP = position; vUv = uv; vWN = mat3(modelMatrix) * normal; vWP = (modelMatrix * vec4(position, 1.0)).xyz; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
-  var BODY_F = ['uniform sampler2D map, atlas; uniform vec4 rRear; uniform vec3 b0, b1, paint; uniform float paintMix, brake, gL, showroom; uniform vec3 gTop, gHor; uniform vec4 gLP[20]; uniform vec3 gLC[20]; varying vec3 vN, vP, vWN, vWP; varying vec2 vUv;',
+  var BODY_F = ['uniform sampler2D map, atlas; uniform vec4 rRear; uniform vec3 b0, b1, paint; uniform float paintMix, brake, gL, showroom, fixedC, belt, crown, spots, grille; uniform vec3 gTop, gHor; uniform vec4 gLP[20]; uniform vec3 gLC[20]; varying vec3 vN, vP, vWN, vWP; varying vec2 vUv;',
     '#include <fog_pars_fragment>',
     'float hs(float x){ return fract(sin(x * 12.9898) * 43758.5453); }',
     // what a mirror here would see: the sky, the glow at the end of the street, lit windows going by, the road
@@ -3274,13 +3296,13 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     ' vec3 up = sky * 0.55 + gHor * hz * 0.5 + vec3(1.0, 0.66, 0.34) * w * 0.55; if (showroom > 0.5) up = vec3(0.05, 0.06, 0.09) + vec3(1.0, 0.88, 0.74) * 0.85 * smoothstep(0.30, 0.85, R.y) * smoothstep(0.1, 0.6, abs(fract(atan(R.z, R.x) * 0.955) - 0.5) * 2.0) + vec3(0.45, 0.6, 1.0) * 0.5 * exp(-pow((R.y - 0.18) * 14.0, 2.0)); vec3 dn = gHor * 0.10 + vec3(0.02); return mix(dn, up, smoothstep(-0.06, 0.03, R.y)); }',
     'void main(){ vec3 n = normalize(vN), N = normalize(vWN), V = normalize(cameraPosition - vWP); if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02); vec3 q = (vP - b0) / (b1 - b0); vec3 A = texture2D(map, vUv).rgb;',
     ' float lum = dot(A, vec3(0.3, 0.59, 0.11)), mx = max(A.r, max(A.g, A.b)), mn = min(A.r, min(A.g, A.b)), sat = (mx - mn) / max(mx, 0.01);',
-    ' float glass = max(smoothstep(0.012, 0.05, A.b - A.r) * step(lum, 0.52), smoothstep(0.40, 0.30, lum) * step(sat, 0.5)) * smoothstep(0.55, 0.62, q.y) * smoothstep(0.02, 0.06, q.x); float body = smoothstep(0.34, 0.46, lum) * (1.0 - smoothstep(0.14, 0.24, sat)) * (1.0 - glass);',
+    ' float glass = max(smoothstep(0.012, 0.05, A.b - A.r) * step(lum, 0.52), smoothstep(0.40, 0.30, lum) * step(sat, 0.5)) * smoothstep(belt, belt + 0.07, q.y) * smoothstep(0.02, 0.06, q.x); float body = smoothstep(0.34, 0.46, lum) * (1.0 - smoothstep(0.14, 0.24, sat)) * (1.0 - glass);',
     // pale glass on the nose is a headlight, not paint
-    ' float hd = smoothstep(0.66, 0.78, lum) * smoothstep(0.65, 0.8, n.x) * step(0.93, q.x) * step(0.28, q.y) * step(abs(q.z - 0.5), 0.46) * step(0.20, abs(q.z - 0.5)); body *= 1.0 - hd;',
+    ' float hd = smoothstep(0.66, 0.78, lum) * smoothstep(0.65, 0.8, n.x) * step(0.93, q.x) * step(0.28, q.y) * step(abs(q.z - 0.5), 0.46) * step(0.20 * (1.0 - spots), abs(q.z - 0.5)); body *= 1.0 - grille * smoothstep(0.6, 0.75, n.x) * step(0.94, q.x) * step(0.36, q.y) * step(q.y, 0.60) * step(abs(q.z - 0.5), 0.23); body *= (1.0 - hd) * step(q.y, crown);',
     // the tail: the original photo, square on
-    ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, 0.70), lamp = 0.0;',
+    ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, belt < 0.5 ? 1.0 : 0.70), lamp = 0.0;',
     ' if (tail > 0.0) { float zz = clamp((vP.z / (b1.z * 0.945)) * 0.5 * 0.97 + 0.5, 0.004, 0.996); vec4 t = texture2D(atlas, rRear.xy + vec2(zz, clamp(q.y, 0.004, 0.996)) * rRear.zw); float tl = dot(t.rgb, vec3(0.3, 0.59, 0.11)); vec3 tr = t.rgb / max(t.a, 0.01); float red = smoothstep(0.32, 0.55, tr.r) * smoothstep(1.35, 1.8, tr.r / max(tr.g, 0.02)); float k = tail * step(0.6, t.a); float ts = (max(tr.r, max(tr.g, tr.b)) - min(tr.r, min(tr.g, tr.b))) / max(max(tr.r, max(tr.g, tr.b)), 0.01); A = mix(A, tr, k); body = mix(body, smoothstep(0.30, 0.42, tl) * (1.0 - red) * (1.0 - smoothstep(0.30, 0.45, ts)), k); lamp = red * k; lum = mix(lum, tl, k); glass *= 1.0 - k; }',
-    ' vec3 coat = paintMix > 0.5 ? paint : vec3(0.60, 0.62, 0.65); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl), base, body); base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), hd);',
+    ' vec3 coat = paintMix > 0.5 ? paint : vec3(0.60, 0.62, 0.65); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl) * (1.0 - (0.14 + 0.24 * showroom) * fixedC * smoothstep(0.5, 0.9, lum)), base, body * (1.0 - fixedC)); body = max(body, fixedC * (1.0 - tail) * smoothstep(0.24, 0.32, q.y) * step(sat, 0.45) * 0.8); base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), hd);',
     ' float gr = smoothstep(0.30, 0.04, q.y); base *= 1.0 - 0.45 * gr;',
     ' vec3 R = reflect(-V, N); float f5 = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0); float shine = max(body, glass); vec3 env = street(R, 1.0 - shine); float k = mix(0.03 + 0.10 * f5, mix(0.085, 0.16, glass) + 0.85 * f5, shine) * (1.0 - 0.5 * gr);',
     ' vec3 sp = vec3(0.0); if (gL > 5.5) for (int i = 0; i < 16; i++) { vec3 D = gLP[i].xyz - vWP; float r2 = dot(D, D); if (r2 > 1600.0) continue; float s = max(dot(R, D * inversesqrt(r2)), 0.0); sp += gLC[i] * (pow(s, 420.0) * 0.8 + pow(s, 40.0) * 0.03) / (r2 * 0.03 + 1.0); }',
@@ -3296,7 +3318,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     m3.wheels.forEach(function (w) {
       var ph = pw.reduce(function (a, b) { return Math.abs(b.x - w.x) < Math.abs(a.x - w.x) ? b : a; }), r = w.r + 0.004, zo = w.zout - 0.045, zi = w.zin, fr = w.x > 0 ? 1 : 0;
       [1, -1].forEach(function (sd) {
-        function v(a, fr2, z, tyre) { P.push(w.x + Math.cos(a) * r * fr2, r + Math.sin(a) * r * fr2, sd * z); OFF.push(Math.cos(a) * ph.r * fr2 * 0.99, Math.sin(a) * ph.r * fr2 * 0.99); WC.push(ph.x, ph.y, w.x, r); FW.push(fr ? w.x : 0, sd * (zo + zi) / 2, fr); TY.push(tyre); }
+        function v(a, fr2, z, tyre) { P.push(w.x + Math.cos(a) * r * fr2, r + Math.sin(a) * r * fr2, sd * z); OFF.push(Math.cos(a) * ph.r * fr2 * 0.99, Math.sin(a) * ph.r * fr2 * 0.99); WC.push(ph.x, ph.y, w.x, r); FW.push(fr ? w.x : 0, sd * (zo + zi) / 2, fr); TY.push(tyre ? 2 : fr2); }
         for (var k = 0; k < SEG; k++) { var a0 = k / SEG * 6.28319, a1 = (k + 1) / SEG * 6.28319;
           for (var j = 0; j < RG.length - 1; j++) { var A = RG[j], B = RG[j + 1], za = zo - A[1], zb = zo - B[1]; [[a0, A[0], za], [a0, B[0], zb], [a1, B[0], zb], [a0, A[0], za], [a1, B[0], zb], [a1, A[0], za]].forEach(function (q) { v(q[0], q[1], q[2], 0); }); }
           [[a0, zo - 0.045], [a0, zi + 0.03], [a1, zi + 0.03], [a0, zo - 0.045], [a1, zi + 0.03], [a1, zo - 0.045]].forEach(function (q) { v(q[0], 1, q[1], 1); });
@@ -3308,11 +3330,11 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     return (m3.wg = g);
   }
   var W3_V = '#include <fog_pars_vertex>\nattribute vec2 off; attribute vec4 wc; attribute vec3 fw; attribute float ty; uniform float spin, steer; uniform vec4 rSide; uniform vec3 box0, box1; varying vec2 vUv, vT; void main(){ float c = cos(spin), s = sin(spin); vec2 p = wc.xy + vec2(c * off.x - s * off.y, s * off.x + c * off.y); vec2 q = clamp((p - box0.xy) / (box1.xy - box0.xy), 0.002, 0.998); vUv = rSide.xy + q * rSide.zw; vec3 P = position; vec2 d = P.xy - wc.zw; vT = vec2(ty, atan(d.y, d.x) - spin); if (fw.z > 0.5) { float a = steer, ca = cos(a), sa = sin(a); vec2 r = P.xz - fw.xy; P.xz = fw.xy + vec2(r.x * ca - r.y * sa, r.x * sa + r.y * ca); } vec4 mvPosition = modelViewMatrix * vec4(P, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
-  var W3_F = 'uniform sampler2D atlas; uniform float expo; varying vec2 vUv, vT;\n#include <fog_pars_fragment>\nvoid main(){ vec4 t = texture2D(atlas, vUv); vec3 c = mix(vec3(0.03, 0.03, 0.034), t.rgb, step(0.5, t.a)) * expo; if (vT.x > 0.5) c = vec3(0.05, 0.05, 0.055) * (0.65 + 0.35 * step(0.35, fract(vT.y * 9.0))); gl_FragColor = vec4(c, 1.0);\n#include <fog_fragment>\n}';
+  var W3_F = 'uniform sampler2D atlas; uniform float expo; varying vec2 vUv, vT;\n#include <fog_pars_fragment>\nvoid main(){ vec4 t = texture2D(atlas, vUv); vec3 c = mix(vec3(0.03, 0.03, 0.034), t.rgb, step(0.5, t.a)) * expo; c = mix(c, vec3(0.042, 0.042, 0.046) * expo, smoothstep(0.84, 0.90, vT.x)); if (vT.x > 1.5) c = vec3(0.05, 0.05, 0.055) * (0.65 + 0.35 * step(0.35, fract(vT.y * 9.0))); gl_FragColor = vec4(c, 1.0);\n#include <fog_fragment>\n}';
   function solidCar(data, built, pm, opt) {
     var m3 = data.m3, G = new THREE.Group(), bx = m3.geo[0].boundingBox, src = pm.uniforms, near = new THREE.Group(), out = { group: G, steer: { value: 0 } };
     function bodyMat(tex) {
-      var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: data.rear }, showroom: { value: opt.env ? 1 : 0 } }]);
+      var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: data.rear }, showroom: { value: opt.env ? 1 : 0 }, fixedC: { value: data.fixed ? 1 : 0 }, belt: { value: m3.L > 6 ? 0.38 : 0.55 }, crown: { value: bx.max.y > 2.2 ? 0.905 : 2 }, spots: { value: m3.L === 3.95 ? 1 : 0 }, grille: { value: m3.L === 4.8 ? 1 : 0 } }]);
       u.map = { value: tex }; u.atlas = { value: data.tex }; u.paint = src.paint; u.paintMix = src.paintMix; u.brake = src.brake; ['gL', 'gTop', 'gHor', 'gLP', 'gLC'].forEach(function (k) { u[k] = GU[k]; });
       return new THREE.ShaderMaterial({ uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
     }
