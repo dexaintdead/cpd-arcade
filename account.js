@@ -1,4 +1,4 @@
-/* ContentPad Arcade — player accounts, cloud saves and leaderboards (build 2026101001-acct: + Oak Hill Farm v2, Night Drive, time boards).
+/* ContentPad Arcade — player accounts, cloud saves and leaderboards (build 2026122601-acct: Night Drive rep, drag times, looks and pink slips; 2026101001: + Oak Hill Farm v2, Night Drive, time boards).
 
    Sign in with an email + 6-digit code. Progress then follows the player to any device:
    the Arcade page pulls the cloud save into this device's storage BEFORE the game loads,
@@ -143,7 +143,8 @@
       read: function () {
         var s = lsj('nd_save') || {};
         return { cash: s.cash || 0, earned: s.earned != null ? s.earned : (s.cash || 0), spent: s.spent || 0, cash_at: s.cash_at || 0, car: s.car || 'hatch', cars: s.cars || {},
-          unlocked: s.unlocked || 1, laps: s.laps || {}, wins: s.wins || 0, races: s.races || 0, podiums: s.podiums || {}, city: s.city || {}, story: s.story || {} };
+          unlocked: s.unlocked || 1, laps: s.laps || {}, wins: s.wins || 0, races: s.races || 0, podiums: s.podiums || {}, city: s.city || {}, story: s.story || {}, odd: s.odd || {},
+          rep: lsj('nd_rep') || {}, drag: { best: (lsj('nd_drag') || {}).best || {} }, look: lsj('nd_look') || {}, pink: ndPink(lsj('nd_pink')) };   // 2026-12-26: street rep, drag times, wraps and kits, pink slips
       },
       empty: function (d) { return !d.earned && !d.races && !Object.keys(d.laps || {}).length && !Object.keys((d.story && d.story.done) || {}).length; },
       write: function (d) {
@@ -158,6 +159,9 @@
         for (k in sd) st.done[k] = Math.max(st.done[k] || 0, sd[k] | 0);
         for (k in (st0.seen || {})) st.seen[k] = 1; for (k in ((d.story && d.story.seen) || {})) st.seen[k] = 1;
         cur.story = st;
+        // things found on foot are lists that only grow
+        if (d.odd) { var od = cur.odd || {}, nd = d.odd; ['tapes', 'photos', 'calls', 'rides'].forEach(function (k) { od[k] = (od[k] || []).concat(nd[k] || []).filter(function (v, i, a) { return a.indexOf(v) === i; }); }); ['talks', 'jobs', 'wrong'].forEach(function (k) { od[k] = Math.max(od[k] | 0, nd[k] | 0); }); cur.odd = od; }
+        ndMore(d);
         ls('nd_save', JSON.stringify(cur)); ls('arcade_best_night-drive', String(cur.wins || 0));
         try { window.dispatchEvent(new Event('arcade:sync')); } catch (e) {}
       }
@@ -191,6 +195,22 @@
       }
     }
   };
+
+  // Night Drive keeps rep, drag times, looks and pink slips in their own keys. A server that hasn't learned them sends
+  // nothing back, and then nothing here changes. What was changed on this device while a sync was in the air is kept.
+  function ndPink(p) {   // { held: {car: rival}, at: {car: when} } → { cars: {car: {by, at}} }
+    p = p || {}; var o = { cars: {}, won: p.won | 0, lost: p.lost | 0 }, h = p.held || {}, at = p.at || {}, k;
+    for (k in h) o.cars[k] = { by: h[k], at: at[k] || 1 };
+    for (k in at) if (!o.cars[k]) o.cars[k] = { by: '', at: at[k] };
+    return o;
+  }
+  function ndMore(d) {
+    var k, c;
+    if (d.rep) { c = lsj('nd_rep') || {}; c.rep = c.rep || {}; c.own = c.own || {}; for (k in (d.rep.rep || {})) c.rep[k] = Math.max(c.rep[k] || 0, d.rep.rep[k]); for (k in (d.rep.own || {})) c.own[k] = 1; c.out = Math.max(c.out | 0, d.rep.out | 0); ls('nd_rep', JSON.stringify(c)); }
+    if (d.drag) { c = lsj('nd_drag') || {}; c.best = c.best || {}; for (k in (d.drag.best || {})) if (!c.best[k] || d.drag.best[k] < c.best[k]) c.best[k] = d.drag.best[k]; ls('nd_drag', JSON.stringify(c)); }
+    if (d.look) { c = lsj('nd_look') || {}; for (k in d.look) if (!c[k] || (d.look[k].at || 1) > (c[k].at || 1)) c[k] = d.look[k]; ls('nd_look', JSON.stringify(c)); }
+    if (d.pink) { c = lsj('nd_pink') || {}; var mine = ndPink(c), out = { held: {}, at: {}, won: Math.max(c.won | 0, d.pink.won | 0), lost: Math.max(c.lost | 0, d.pink.lost | 0) }, all = mine.cars; for (k in (d.pink.cars || {})) if (!all[k] || (d.pink.cars[k].at || 1) > all[k].at) all[k] = d.pink.cars[k]; for (k in all) { out.at[k] = all[k].at; if (all[k].by) out.held[k] = all[k].by; } ls('nd_pink', JSON.stringify(out)); }
+  }
 
   // ── API ──────────────────────────────────────────────────────────────────
   var state = { player: lsj(PK), token: ls(TK) || '', online: null, listeners: [] };
