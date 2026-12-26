@@ -501,7 +501,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122601-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122602-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -1480,7 +1480,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
             // the photo on the street face, a hair in front of the box
             facadeQuad(fk, p0, f, sd, w, hf);
             var tall = opt.facadeBase && !fk.f.low;
-            list.push(bld(o, w, h, d, col.multiplyScalar(tall ? 0.7 : 0.38), { shop: 0, sign: tall ? null : (rng() < 0.3 ? si : null), signW: 7, signY: h + 0.25 }));
+            list.push(bld(o, w, h, d, col.multiplyScalar(tall ? 0.7 : 0.38), { rel: RELIEF[fk.f.id.slice(0, 8)] && !TOUCH ? hf : 0, shop: 0, sign: tall ? null : (rng() < 0.3 ? si : null), signW: 7, signY: h + 0.25 }));
           } else
           list.push(bld(o, w, h, d, col, { shop: rng() < opt.shopP ? [0xffffff, 0xffe8d0, 0xd8e4ff, 0xfff0e0][Math.floor(rng() * 4)] : 0, sign: si, signW: 8, signY: 4.3 + rng() * 1.2 }));
         }
@@ -1542,13 +1542,14 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function facadeSet(f) { var l = f.l || 0, r = f.r || 0, t = f.top || 0, b = f.b || 0; return { f: f, m: new Merger(), uv: [l, 1 - r, b, 1 - t], aspect: ((f.aw || 1376) * (1 - l - r)) / ((f.ah || 768) * (1 - t - b)) }; }
   function facadeQuad(fk, p0, f, sd, w, h) {   // p0: middle of the street face at ground level; sd: which side of the road
     var fr = p0.clone().addScaledVector(f.r, -sd * 0.05), a1 = fr.clone().addScaledVector(f.t, -w / 2), a2 = fr.clone().addScaledVector(f.t, w / 2), qq = sd < 0 ? [a1, a2] : [a2, a1], u = fk.uv;
+    (fk.list = fk.list || []).push({ a: qq[0].clone(), b: qq[1].clone(), h: h });
     fk.m.quad(qq[0], qq[1], qq[1].clone().add(V3(0, h, 0)), qq[0].clone().add(V3(0, h, 0)), 0xffffff, [[u[0], u[2]], [u[1], u[2]], [u[1], u[3]], [u[0], u[3]]]);
   }
   function facadeMesh(scene, fk) {
     if (fk.m.empty()) return;
     var mat = new THREE.MeshBasicMaterial({ color: 0x15161c, side: THREE.DoubleSide });
-    scene.add(new THREE.Mesh(fk.m.geo(), mat));
-    loadArt(ART + fk.f.id, 1280).then(function (t) { if (!t) return; t.anisotropy = Math.min(8, MAXANI); mat.map = t; mat.color.setHex(0xffffff); mat.needsUpdate = true; });
+    fk.mesh = new THREE.Mesh(fk.m.geo(), mat); scene.add(fk.mesh); gfxFacade(scene, fk);
+    loadArt(ART + fk.f.id, 1280).then(function (t) { if (!t) return; t.anisotropy = Math.min(8, MAXANI); mat.map = t; mat.color.setHex(0xffffff); mat.needsUpdate = true; fk.art = t; if (fk.onArt) fk.onArt(t); });
   }
   // ContentPad facade renders per drive (top / b / l / r: share of the image cropped off that edge)
   var FACADES = {
@@ -1771,7 +1772,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     if (def.bike) return makeBike(def, paintIdx, opt);
     if (!opt.procedural && PHOTO[def.id]) {
       var pc = makePhotoCar(def, paintIdx, opt);
-      if (pc) { var pfx = { wheels: [], photo: pc.mat, wheelMat: pc.wheelMat }; addCarFx(pc.group, def, opt, pfx, 0.62, pc.Wd); if (def.cop) addLightBar(pc.group, pfx, pc.roofX, pc.roofY, opt); pc.group.userData.fx = pfx; return pc.group; }
+      if (pc) { var pfx = { wheels: [], photo: pc.mat, wheelMat: pc.wheelMat, steer: pc.solid && pc.solid.steer }; addCarFx(pc.group, def, opt, pfx, 0.62, pc.Wd); if (def.cop) addLightBar(pc.group, pfx, pc.roofX, pc.roofY, opt); pc.group.userData.fx = pfx; return pc.group; }
     }
     var g = new THREE.Group(), paint = opt.paintHex != null ? { c: opt.paintHex, n: '' } : (PAINTS[paintIdx == null ? def.paint : paintIdx] || PAINTS[0]), steel = paint.n === 'Brushed steel';
     var env = opt.env || ENV;
@@ -2172,6 +2173,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 
   /* ════════════════ CAMERA ════════════════ */
   var CAMS = ['Chase', 'Far chase', 'Bumper'];
+  // front wheels: where you point them, held against the slide in a drift
+  function steerShown(c) { return clamp((c.steerSm || 0) * 0.42 - (c.slip || 0) * 0.8, -0.62, 0.62); }
   function placeCar(c, TR) {
     var f = frameAt(TR, c.s, c._f || (c._f = { p: new THREE.Vector3(), t: new THREE.Vector3(), r: new THREE.Vector3(), u: new THREE.Vector3() }));
     var yaw = c.yaw + c.vis + (c.visSpin || 0), cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -2181,7 +2184,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var m = c.mesh; m.position.copy(f.p).addScaledVector(f.r, c.d); if (c.lift) m.position.y += c.lift;
     var M = c._M || (c._M = new THREE.Matrix4()); M.makeBasis(F, f.u, Rg); m.quaternion.setFromRotationMatrix(M); bodyLean(c);
     var fx = m.userData.fx; for (var i = 0; i < fx.wheels.length; i++) fx.wheels[i].rotation.z = -c.spin;
-    if (fx.wheelMat) fx.wheelMat.uniforms.spin.value = c.spin % 6.2832;
+    if (fx.wheelMat) fx.wheelMat.uniforms.spin.value = c.spin % 6.2832; if (fx.steer) fx.steer.value = steerShown(c);
     if (fx.flames) { var on = c.boost || c.turbo > 0 || c.sling > 0; fx.flames.forEach(function (fl) { fl.visible = on; if (on) { var s = 0.8 + Math.random() * 0.6; fl.scale.set(1, s * (c.boost ? 1.4 : 0.9), 1); } }); }
     return f;
   }
@@ -2340,7 +2343,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
         cols: fillGaps(traceCols(S, 64), [0.5, 1]), widths: fillGaps(traceCols(T, 64).map(function (v) { return v ? (v[1] - v[0]) : null; }), 0.5), rows: traceRows(Rr, 24), base: P.base,
         wheels: findWheels(S), fixed: !!P.fixed
       };
-      PHOTO[id] = data; return data;
+      return load3D(id).then(function (m) { data.m3 = m; PHOTO[id] = data; return data; });
     });
   }
   var PHOTO_VERT = [
@@ -2531,7 +2534,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       var wg = photoWheels(built); wm = photoWheelMats(data, built, opt);
       g.add(new THREE.Mesh(wg.faces, wm.faces)); g.add(new THREE.Mesh(wg.tread, wm.tread));
     }
-    return { group: g, mat: m, wheelMat: wm && wm.faces, H: built.H, Wd: built.Wd, roofX: built.roofX, roofY: built.roofY };
+    var solid = null; if (data.m3 && !opt.ghost && built.wheels.length === 2) { solid = solidCar(data, built, m, opt); solid.group.visible = false; if (wm) solid.wheel.uniforms.spin = wm.faces.uniforms.spin; GFX.duo.push({ g: g, flat: g.children.slice(), solid: solid, on: false, idle: 0 }); g.add(solid.group); }
+    return { group: g, solid: solid, mat: m, wheelMat: wm && wm.faces, H: built.H, Wd: built.Wd, roofX: built.roofX, roofY: built.roofY };
   }
 
   /* ════════════════ FILM PASS ════════════════
@@ -2619,7 +2623,11 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
         // 2026-12-26: level 2 lays real asphalt (4 m tile, stains, tar seams); level 5 makes puddles that mirror
         'vec4 gA = vec4(0.5); float gD = distance(cameraPosition, vRW);',
         'if (gL > 1.5) { gA = texture2D(gAsph, vRW.xz * 0.25); vec4 gB = texture2D(gAsph, vRW.xz * 0.021 + 0.3); float st = rN(vRW.xz * 0.23) * 0.6 + rN(vRW.xz * 0.9) * 0.4;',
-        ' float pt = step(0.80, rH(floor(vRW.xz / vec2(5.3, 7.1)))); gl_FragColor.rgb *= mix(1.0, gA.b * 2.0, 0.75) * (0.62 + 0.62 * st) * (0.88 + 0.24 * gB.b * 2.0 - 0.12) * (1.0 - 0.22 * pt); }',
+        ' float pt = step(0.80, rH(floor(vRW.xz / vec2(5.3, 7.1)))); gl_FragColor.rgb *= mix(1.0, gA.b * 2.0, 0.75) * (0.62 + 0.62 * st) * (0.88 + 0.24 * gB.b * 2.0 - 0.12) * (1.0 - 0.22 * pt);',
+        ' if (gD < 90.0) { float fw = clamp(gD * 0.0022, 0.004, 0.2); vec2 cl = vec2(9.0, 21.0), ci = floor(vRW.xz / cl), cf = (vRW.xz / cl - ci - 0.5) * cl; float h1 = rH(ci + 5.5); vec2 cc = (vec2(rH(ci + 1.3), rH(ci + 8.1)) - 0.5) * vec2(5.0, 14.0); vec2 dl = cf - cc; float rr = length(dl);',
+        '  if (h1 > 0.62) { float disc = 1.0 - smoothstep(0.36 - fw, 0.36 + fw, rr); float ring = disc * smoothstep(0.30 - fw, 0.30 + fw, rr); vec2 pg = abs(fract(dl * 9.0) - 0.5); float stud = smoothstep(0.32, 0.22, max(pg.x, pg.y)) * (1.0 - smoothstep(6.0, 20.0, gD)); float col = 1.0 - smoothstep(0.62 - fw, 0.62 + fw, max(abs(dl.x), abs(dl.y)));',
+        '   gl_FragColor.rgb *= 1.0 - 0.28 * col * (1.0 - disc); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.105, 0.10, 0.10) * (0.75 + 0.7 * stud), disc * (1.0 - ring)); gl_FragColor.rgb *= 1.0 - 0.7 * ring; }',
+        '  else if (h1 < 0.30) { vec2 hs = vec2(0.6 + h1 * 2.0, 2.2 + h1 * 9.0); vec2 e = abs(dl) - hs; float ins = 1.0 - smoothstep(-fw, fw, max(e.x, e.y)); float seam = ins * smoothstep(-0.07 - fw, -0.05, max(e.x, e.y)); gl_FragColor.rgb *= 1.0 - 0.26 * ins - 0.35 * seam; } } }',
         'if (refOn > 0.5 && gL > 4.5) {',
         ' vec3 V = normalize(cameraPosition - vRW); vec2 uv = vRefP.xy / vRefP.w;',
         ' float low = rN(vRW.xz * 0.075) * 0.34 + rN(vRW.xz * 0.23) * 0.42 + rN(vRW.xz * 0.71) * 0.24; float amtW = clamp(refAmt + gRain * 0.25, 0.0, 1.0);',
@@ -2834,7 +2842,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       if (b.h < 3) return;
       var n = b.r.clone().multiplyScalar(b.face), F = b.p.clone().addScaledVector(n, b.d / 2), wallC = c.clone().set(b.col).multiplyScalar(b.h > 20 ? 0.42 : 0.5);
       function put(list, x, y, z, sx, sy, sz, col, roll) {   // x along the street, y up, z out from the wall
-        var p = F.clone().addScaledVector(b.t, x).addScaledVector(n, z); p.y += y;
+        var p = F.clone().addScaledVector(b.t, x).addScaledVector(n, z); p.y += y; if (b.rel && y < b.rel) p.addScaledVector(n, 0.52);
         var m = new M4().makeBasis(b.t, UP, b.r); if (roll) m.multiply(new M4().makeRotationZ(roll)); m.scale(new THREE.Vector3(sx, sy, sz)); m.setPosition(p); list.push([m, new THREE.Color(col)]);
       }
       var w = b.w, h = b.h, tint = wallC.getHex(), light = wallC.clone().multiplyScalar(1.5).getHex();
@@ -3034,7 +3042,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     if (ud.gfxOp.length > 400) ud.gfxOp.splice(100, 200);
   }
   function gfxSwitch(S, L) {   // what is shown and how strongly, for this level (called round the draw, so level 0 never sees a trace)
-    var ud = S.scene.userData, on = L > 0; (ud.gfxG || []).forEach(function (g) { g.visible = on; });
+    var ud = S.scene.userData, on = L > 0; (ud.gfxG || []).forEach(function (g) { g.visible = on; }); (ud.gfxFlat || []).forEach(function (m) { m.visible = !on; });
     (ud.gfxOp || []).forEach(function (o) { o[0].opacity = L > o[3] ? o[1] * o[2] : o[1]; });
     (ud.gfxLamp || []).forEach(function (o) { var k = L > 5.5; o[0].size = k ? o[1] * 0.42 : o[1]; o[0].color.copy(o[2]); if (k) o[0].color.multiplyScalar(2.6); });
   }
@@ -3080,7 +3088,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     gfxTargets(W, H); var w = GFX.w, hh = GFX.h, t = performance.now() / 1000 % 3600; dt = clamp(t - GU.gT.value, 0.001, 0.1); GFX.lastT = GU.gT.value; GU.gT.value = t;
     cam.updateMatrixWorld(); var fwd = _rL.set(0, 0, -1).transformDirection(cam.matrixWorld).clone(), road = h._f ? h._f.p.y : h.mesh.position.y > 0.5 ? h.mesh.position.y : 0;
     GU.gTop.value.copy(S.sky.material.uniforms.cTop.value); GU.gHor.value.copy(S.sky.material.uniforms.cMid.value).lerp(_gc.set(th.glow), th.glowAmt * 0.4);
-    gfxAdopt(S); GU.gL.value = L; gfxSwitch(S, L); gfxLights(S, h, cam, fwd);
+    gfxAdopt(S); GU.gL.value = L; gfxSwitch(S, L); gfxCars(L > 1.5, cam); gfxLights(S, h, cam, fwd);
     // weather
     var ex = S.extra || {}, rainA = ex.rain && ex.rain.visible !== false ? (ex.rainA == null ? 1 : ex.rainA) : 0; if (R.wx && R.wx.cur === 'rain') rainA = 1; var Wt = null, was = ex.rain && ex.rain.visible;
     GU.gRain.value = L > 7.5 ? rainA : 0;
@@ -3094,7 +3102,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     if (ex.rain) ex.rain.position.set(cam.position.x, cam.position.y - 4, cam.position.z);
     renderer.setRenderTarget(GFX.rt); renderer.setScissorTest(false); renderer.clear(); renderer.render(S.scene, cam);
     if (Wt) { Wt.fall.visible = Wt.splash.visible = Wt.spray.visible = false; if (ex.rain) ex.rain.visible = was; }
-    gfxSwitch(S, 0); GU.gL.value = 0; REFL.U.refOn.value = 0;
+    gfxSwitch(S, 0); gfxCars(false, null); GU.gL.value = 0; REFL.U.refOn.value = 0;
     // the passes
     GU.gL.value = L; _gm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); X.iVP.value.copy(_gm).invert(); X.cp.value.copy(cam.position); X.nf.value.set(cam.near, cam.far); X.px.value.set(1 / w, 1 / hh); X.dep.value = GFX.rt.depthTexture;
     var src = GFX.rt, wx = F.comp.uniforms, hw = GFX.a0.width, hq = GFX.a0.height, lite = SET.gfx == null && GFX.force == null && GFX.tier >= 2;
@@ -3124,6 +3132,206 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   window.addEventListener('keydown', function (e) {   // the lab page: 0 to 9 switch the level live
     if (!LAB || !/^Digit\d$/.test(e.code) || STATE !== 'race') return; GFX.force = +e.code.slice(5); hudMsg(0, 'GRAPHICS LEVEL ' + GFX.force + '<small>' + ['as it was', 'street detail', 'surfaces', 'one light', 'ambient occlusion', 'puddles', 'the lights come on', 'light in the air', 'rain and speed', 'the film grade'][GFX.force] + '</small>', '', 1.6);
   });
+
+  /* ── the remaster: buildings with depth ──
+     Each ContentPad facade gets a relief map by hand: which parts stand back (windows, doors, shop glass) and which stand
+     out (piers, cornices, canopies). The picture is cut along those lines and pushed in or out in metres, so light, shadow
+     and the view past the car all see a real front. Units: the picture is 1000 wide and 747 tall, y down.
+     r: [x0, y0, x1, y1, metres out (+) or in (−), kind]   kind 1 = shop glass: a room behind it that shifts as you pass
+     can: canopies [x0, y0, x1, y1, metres out, bulbs]   awn: awnings   esc: fire escapes [x0, x1, [platform y…], stair side] */
+  function rowOf(xs, y0, y1, d) { return xs.map(function (x) { return [x[0], y0, x[1], y1, d]; }); }
+  var RELIEF = {
+    '75c871fa': { r: [[415, 10, 462, 160, -0.28], [540, 12, 585, 162, -0.28], [412, 252, 460, 402, -0.28], [540, 250, 588, 405, -0.28], [328, 55, 362, 205, -0.25], [322, 280, 360, 430, -0.25], [648, 68, 685, 215, -0.25], [648, 285, 685, 430, -0.25], [10, 45, 38, 135, -0.2], [68, 160, 92, 280, -0.2], [10, 190, 38, 300, -0.2], [925, 30, 945, 130, -0.2], [925, 200, 946, 290, -0.2], [865, 170, 882, 275, -0.2], [98, 530, 126, 655, -0.22],
+      [356, 518, 480, 688, -0.35, 1], [518, 518, 618, 688, -0.35, 1], [638, 572, 706, 720, -0.7], [722, 570, 795, 684, -0.35, 1], [345, 455, 880, 480, 0.18]], awn: [[520, 455, 885, 572, 1.5]], esc: [[155, 372, [205, 440], 1], [640, 835, [205, 440], -1]] },
+    '37e3ba56': { r: [[280, 0, 375, 240, -0.4], [455, 0, 550, 240, -0.4], [632, 0, 726, 240, -0.4], [8, 65, 50, 238, -0.3], [953, 65, 992, 238, -0.3], [140, 0, 220, 240, 0.16], [395, 0, 438, 240, 0.12], [570, 0, 612, 240, 0.12], [795, 0, 865, 240, 0.16], [0, 283, 1000, 320, 0.28],
+      [283, 438, 728, 698, -0.75], [55, 498, 142, 635, 0.09], [152, 498, 240, 635, 0.09], [768, 498, 850, 635, 0.09], [860, 498, 948, 635, 0.09], [0, 660, 270, 700, 0.12], [742, 660, 1000, 700, 0.12]], can: [[175, 385, 830, 416, 2.3, 1]] },
+    'ec444fa9': { r: rowOf([[80, 131], [165, 226], [260, 311], [388, 437], [470, 531], [565, 613], [690, 742], [775, 836], [872, 921]], 56, 178, -0.3).concat(rowOf([[83, 131], [165, 226], [258, 312], [388, 437], [470, 531], [565, 612], [690, 742], [775, 836], [872, 921]], 257, 392, -0.3)).concat([[0, 0, 57, 722, 0.32], [322, 0, 378, 722, 0.32], [630, 0, 682, 722, 0.32], [946, 0, 1000, 722, 0.32], [57, 400, 322, 412, 0.2], [378, 400, 630, 412, 0.2], [682, 400, 946, 412, 0.2],
+      [90, 555, 137, 716, -0.45], [148, 549, 230, 688, -0.3, 1], [233, 549, 318, 688, -0.3, 1], [450, 536, 555, 722, -0.7], [690, 545, 760, 714, -0.45], [768, 549, 938, 690, -0.3, 1]]), can: [[360, 478, 642, 515, 1.7, 0]] },
+    '7b8ebfb9': { r: rowOf([[52, 98], [165, 222], [286, 336], [402, 452], [545, 597], [663, 713], [784, 831], [900, 948]], 0, 54, -0.25).concat(rowOf([[52, 98], [165, 222], [286, 336], [404, 451], [545, 595], [663, 713], [782, 832], [900, 948]], 130, 245, -0.28), rowOf([[50, 98], [167, 218], [286, 338], [402, 452], [545, 595], [663, 713], [782, 832], [900, 948]], 318, 428, -0.28),
+      rowOf([[34, 110], [156, 230], [274, 346], [390, 462], [533, 606], [655, 724], [772, 840], [890, 960]], 102, 124, 0.13), rowOf([[30, 110], [156, 230], [274, 346], [390, 462], [533, 606], [655, 724], [772, 840], [890, 960]], 290, 312, 0.13),
+      [[0, 432, 1000, 440, 0.3], [115, 468, 480, 492, 0.42], [520, 470, 980, 494, 0.36], [35, 497, 98, 660, -0.4], [118, 494, 470, 574, -0.08], [125, 576, 228, 638, -0.3, 1], [250, 576, 350, 668, -0.75, 1], [365, 576, 470, 638, -0.3, 1], [530, 500, 613, 660, -0.32, 1], [617, 500, 700, 660, -0.32, 1], [712, 530, 768, 660, -0.6], [800, 500, 881, 660, -0.32, 1], [885, 500, 970, 660, -0.32, 1]]), esc: [[122, 352, [40, 235, 435], 1], [645, 880, [40, 235, 435], -1]] }
+  };
+  var RB = 0.52;   // the front stands this far off the old building box, so there is depth to cut into
+  function gfxRoom(mat) {   // the facade picture, with rooms behind the shop glass and what is bright glowing
+    mat.gfxG = true;
+    mat.onBeforeCompile = function (sh) {
+      sh.uniforms.gL = GU.gL; sh.uniforms.gHor = GU.gHor; sh.uniforms.gTop = GU.gTop;
+      sh.vertexShader = 'attribute vec4 room; attribute vec4 kk; attribute vec3 outN; varying vec4 vRoom; varying vec4 vK; varying vec3 vO; varying vec3 vRW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vRoom = room; vK = kk; vO = outN; vRW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'uniform float gL; uniform vec3 gHor, gTop; varying vec4 vRoom; varying vec4 vK; varying vec3 vO; varying vec3 vRW;\n' + sh.fragmentShader.replace('#include <map_fragment>', [
+        'float glassy = 0.0; vec3 Vv = normalize(cameraPosition - vRW); float vn = max(dot(Vv, vO), 0.12);',
+        '#ifdef USE_MAP',
+        'vec2 fuv = vUv;',
+        'if (vK.z > 0.0) { vec3 rt = cross(vec3(0.0, 1.0, 0.0), vO); vec2 o = -vec2(dot(Vv, rt), Vv.y) / vn * vK.z * vK.xy; vec2 sz = vRoom.zw - vRoom.xy; vec2 q = (vUv - vRoom.xy) / sz + clamp(o / sz, vec2(-0.9), vec2(0.9)); q = abs(mod(q + 1.0, 2.0) - 1.0); fuv = vRoom.xy + q * sz; glassy = 1.0; }',
+        'vec4 texelColor = texture2D(map, fuv, glassy > 0.5 ? -0.5 : 0.0); texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor; diffuseColor.rgb *= vK.w;',
+        '#endif'].join('\n')).replace(OUT, OUT + '\n if (gL > 2.5) { vec3 q = gl_FragColor.rgb; float mx = max(q.r, max(q.g, q.b)); float e = smoothstep(0.58, 0.95, mx) * step(0.7, vK.w); gl_FragColor.rgb *= 1.0 + e * (gL > 5.5 ? 0.38 : 0.10); gl_FragColor.a = 1.0 - 0.9 * e; if (glassy > 0.5) { float fr = pow(1.0 - clamp(dot(Vv, vO), 0.0, 1.0), 4.0); gl_FragColor.rgb += mix(gHor, gTop, 0.5) * fr * 0.35; gl_FragColor.a *= 1.0 - 0.6 * fr; } }');
+    };
+    return mat;
+  }
+  // bars for railings, treads for stairs: cut out of a small texture, so far away they fade instead of flickering
+  var RAILT = null;
+  function railTex() {
+    if (RAILT) return RAILT; var c = cvs(128, 64), x = c.getContext('2d'); x.fillStyle = '#17161a';
+    x.fillRect(0, 0, 128, 5); x.fillRect(0, 58, 128, 6); for (var i = 0; i < 8; i++) x.fillRect(i * 16 + 6, 0, 4, 64);
+    RAILT = texOf(c, true); return RAILT;
+  }
+  function gfxFacade(scene, fk) {
+    if (TOUCH || !fk.list || !fk.list.length) return; var D = RELIEF[fk.f.id.slice(0, 8)]; if (!D) return;
+    var u = fk.uv, X = 1000, Y = 747, top = (1 - u[3]) * Y, bot = (1 - u[2]) * Y, xs = [u[0] * X, u[1] * X], ys = [top, bot], cells = [], i, j;
+    var R = D.r.map(function (a) { return [Math.max(a[0], xs[0]), Math.max(a[1], top), Math.min(a[2], xs[1]), Math.min(a[3], bot), Math.max(a[4], 0.06 - RB), a[5] || 0]; }).filter(function (a) { return a[2] - a[0] > 2 && a[3] - a[1] > 2; });
+    var xl = xs[0], xr = xs[1]; R.forEach(function (a) { xs.push(a[0], a[2]); ys.push(a[1], a[3]); });
+    function uniq(a) { a.sort(function (p, q) { return p - q; }); return a.filter(function (v, k) { return !k || v - a[k - 1] > 0.5; }); }
+    xs = uniq(xs); ys = uniq(ys); var nx = xs.length - 1, ny = ys.length - 1, own = [];
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var mx = (xs[i] + xs[i + 1]) / 2, my = (ys[j] + ys[j + 1]) / 2, o = -1; R.forEach(function (a, k) { if (mx > a[0] && mx < a[2] && my > a[1] && my < a[3]) o = k; }); own.push(o); }
+    function dep(i, j) { if (i < 0 || j < 0 || i >= nx) return -RB; if (j >= ny) return 0; var o = own[j * nx + i]; return o < 0 ? 0 : R[o][4]; }
+    // one front, as quads in picture units: [four corners x, y, z], normal, room, shade
+    var Q = [], used = [];
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      if (used[j * nx + i]) continue; var o0 = own[j * nx + i], i1 = i, j1 = j, ok = true;
+      while (i1 + 1 < nx && own[j * nx + i1 + 1] === o0 && !used[j * nx + i1 + 1]) i1++;
+      while (ok && j1 + 1 < ny) { for (var q = i; q <= i1; q++) if (own[(j1 + 1) * nx + q] !== o0 || used[(j1 + 1) * nx + q]) { ok = false; break; } if (ok) j1++; }
+      for (var b = j; b <= j1; b++) for (q = i; q <= i1; q++) used[b * nx + q] = 1;
+      var z = o0 < 0 ? 0 : R[o0][4], rm = o0 >= 0 && R[o0][5] ? R[o0] : null, x0 = xs[i], x1 = xs[i1 + 1], y0 = ys[j], y1 = ys[j1 + 1];
+      Q.push({ p: [[x0, y1, z], [x1, y1, z], [x1, y0, z], [x0, y0, z]], t: [[x0, y1], [x1, y1], [x1, y0], [x0, y0]], n: [0, 0, 1], room: rm, s: 1 });
+    }
+    for (j = 0; j < ny; j++) for (i = 0; i <= nx; i++) { var a = dep(i - 1, j), c = dep(i, j); if (Math.abs(a - c) < 0.01) continue; var hi = a > c ? a : c, lo = a > c ? c : a, x = xs[i], tx = a > c ? x - 3 : x + 3; Q.push({ p: a > c ? [[x, ys[j + 1], hi], [x, ys[j + 1], lo], [x, ys[j], lo], [x, ys[j], hi]] : [[x, ys[j + 1], lo], [x, ys[j + 1], hi], [x, ys[j], hi], [x, ys[j], lo]], t: [[tx, ys[j + 1]], [tx + 1, ys[j + 1]], [tx + 1, ys[j]], [tx, ys[j]]], n: [a > c ? 1 : -1, 0, 0], s: 0.62 }); }
+    for (i = 0; i < nx; i++) for (j = 0; j <= ny; j++) { a = dep(i, j - 1); c = dep(i, j); if (Math.abs(a - c) < 0.01) continue; hi = a > c ? a : c; lo = a > c ? c : a; var y = ys[j], ty = a > c ? y - 3 : y + 3, dn = a > c; Q.push({ p: dn ? [[xs[i], y, lo], [xs[i + 1], y, lo], [xs[i + 1], y, hi], [xs[i], y, hi]] : [[xs[i], y, hi], [xs[i + 1], y, hi], [xs[i + 1], y, lo], [xs[i], y, lo]], t: [[xs[i], ty], [xs[i + 1], ty], [xs[i + 1], ty + 1], [xs[i], ty + 1]], n: [0, dn ? -1 : 1, 0], s: dn ? 0.42 : 0.95 }); }
+    function boxQ(x0, y0, x1, y1, z0, z1, slope) {   // a solid that stands out, wearing its own piece of the picture
+      var yb = slope ? y1 : y0; Q.push({ p: [[x0, y1, z1], [x1, y1, z1], [x1, slope ? y1 - 14 : y0, z1], [x0, slope ? y1 - 14 : y0, z1]], t: [[x0, y1], [x1, y1], [x1, slope ? y1 - 14 : y0], [x0, slope ? y1 - 14 : y0]], n: [0, 0, 1], s: 1 });
+      if (slope) { Q.push({ p: [[x0, y1 - 14, z1], [x1, y1 - 14, z1], [x1, y0, z0], [x0, y0, z0]], t: [[x0 + 60, y1 - 14], [x1 - 60, y1 - 14], [x1 - 160, y0 + 8], [x0 + 20, y0 + 8]], n: [0, 0.7, 0.7], s: 1 }); return; }
+      Q.push({ p: [[x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0]], t: [[x0, y0 + 4], [x1, y0 + 4], [x1, y0 + 6], [x0, y0 + 6]], n: [0, 1, 0], s: 0.5 });
+      Q.push({ p: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], t: [[x0, y1 - 3], [x1, y1 - 3], [x1, y1 - 1], [x0, y1 - 1]], n: [0, -1, 0], s: 0.9 });
+      [[x0, -1], [x1, 1]].forEach(function (e) { Q.push({ p: e[1] < 0 ? [[e[0], y1, z0], [e[0], y1, z1], [e[0], y0, z1], [e[0], y0, z0]] : [[e[0], y1, z1], [e[0], y1, z0], [e[0], y0, z0], [e[0], y0, z1]], t: [[e[0] - e[1] * 6, y1], [e[0] - e[1] * 30, y1], [e[0] - e[1] * 30, y0], [e[0] - e[1] * 6, y0]], n: [e[1], 0, 0], s: 0.8 }); });
+    }
+    (D.can || []).forEach(function (k) { boxQ(k[0], k[1], k[2], k[3], 0, k[4]); }); (D.awn || []).forEach(function (k) { boxQ(k[0], k[1], k[2], k[3], 0, k[4], 1); });
+    // stamp it on every building that wears this picture
+    var P = [], N = [], UVs = [], RM = [], KK = [], ON = [], IX = [], rail = new Merger(), iron = [], bulbs = [], bi = 0;
+    fk.list.forEach(function (B) {
+      var A = B.a, W = B.b.clone().sub(A), w = W.length(), rt = W.multiplyScalar(1 / w), out = new THREE.Vector3().crossVectors(rt, UP), m = w / (xr - xl), H = B.h; bi++;
+      function at(px, py, pz) { return new THREE.Vector3(A.x + rt.x * (px - xl) * m + out.x * (pz + RB), A.y + H * (bot - py) / (bot - top), A.z + rt.z * (px - xl) * m + out.z * (pz + RB)); }
+      Q.forEach(function (k) {
+        var b0 = P.length / 3; k.p.forEach(function (c, e) {
+          var v = at(c[0], c[1], c[2]); P.push(v.x, v.y, v.z); N.push(rt.x * k.n[0] + out.x * k.n[2], k.n[1], rt.z * k.n[0] + out.z * k.n[2]); ON.push(out.x, 0, out.z);
+          UVs.push(k.t[e][0] / X, 1 - k.t[e][1] / Y); var r = k.room; if (r) RM.push(r[0] / X, 1 - r[3] / Y, r[2] / X, 1 - r[1] / Y); else RM.push(0, 0, 1, 1);
+          KK.push(1 / (X * m), (bot - top) / (H * Y), r ? 0.9 : 0, k.s);
+        }); IX.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+      });
+      function bar(p, q, th) { var d = q.clone().sub(p), l = d.length(), M = new THREE.Matrix4(), xa = d.multiplyScalar(1 / l), za = Math.abs(xa.y) > 0.9 ? rt.clone() : new THREE.Vector3().crossVectors(xa, UP).normalize(), ya = new THREE.Vector3().crossVectors(za, xa); M.makeBasis(xa, ya, za).scale(new THREE.Vector3(l, th, th)).setPosition(p.clone().add(q).multiplyScalar(0.5)); iron.push(M); }
+      function slab(px0, px1, py, z0, z1, th) { var c = at((px0 + px1) / 2, py, (z0 + z1) / 2), M = new THREE.Matrix4().makeBasis(rt, UP, out); M.scale(new THREE.Vector3((px1 - px0) * m, th, z1 - z0)).setPosition(c); iron.push(M); }
+      function railing(p, q, h) { var l = p.distanceTo(q), up = V3(0, h, 0); rail.quad(p, q, q.clone().add(up), p.clone().add(up), 0xffffff, [[0, 0], [l / 1.1, 0], [l / 1.1, 1], [0, 1]]); }
+      (D.esc || []).forEach(function (E) {
+        var z1 = 1.15; E[2].forEach(function (py, k) {
+          if (py < top + 6) return; slab(E[0], E[1], py, 0.02, z1, 0.07);
+          for (var s = 0; s < 4; s++) { var fx = E[0] + (E[1] - E[0]) * s / 3; bar(at(fx, py + 34, 0.05), at(fx, py + 3, z1 - 0.1), 0.05); }
+          railing(at(E[0], py, z1), at(E[1], py, z1), 1.0); railing(at(E[0], py, 0.05), at(E[0], py, z1), 1.0); railing(at(E[1], py, z1), at(E[1], py, 0.05), 1.0);
+          var nxt = E[2][k + 1]; if (nxt) {   // the stair down to the next landing
+            var xa = E[3] > 0 ? E[1] - 40 : E[0] + 40, xb = E[3] > 0 ? E[0] + 45 : E[1] - 45; [0.35, 0.85].forEach(function (zz) { bar(at(xa, py, zz), at(xb, nxt, zz), 0.07); bar(at(xa, py - 45, zz), at(xb, nxt - 45, zz), 0.035); });
+            for (s = 1; s < 11; s++) { var fy = py + (nxt - py) * s / 11, fx2 = xa + (xb - xa) * s / 11; bar(at(fx2, fy, 0.35), at(fx2, fy, 0.85), 0.05); }
+          } else { var lx = E[3] > 0 ? E[1] - 30 : E[0] + 30; [0, 14].forEach(function (g) { bar(at(lx + g, py, 0.95), at(lx + g, py + 95, 0.95), 0.045); }); for (s = 0; s < 6; s++) bar(at(lx, py + 14 + s * 15, 0.95), at(lx + 14, py + 14 + s * 15, 0.95), 0.035); }
+        });
+      });
+      (D.can || []).forEach(function (K) { if (!K[5]) return; var n = Math.round((K[2] - K[0]) / 21); for (var s = 0; s <= n; s++) { var v = at(K[0] + (K[2] - K[0]) * s / n, K[3] + 4, K[4] - 0.08); bulbs.push(v.x, v.y, v.z); } });
+    });
+    var g = new THREE.BufferGeometry(); function at2(nm, arr, k) { g.setAttribute(nm, new THREE.Float32BufferAttribute(arr, k)); }
+    at2('position', P, 3); at2('normal', N, 3); at2('uv', UVs, 2); at2('room', RM, 4); at2('kk', KK, 4); at2('outN', ON, 3); g.setIndex(IX);
+    var G = new THREE.Group(); G.visible = false; G.userData.gfx = 1; var mat = gfxRoom(new THREE.MeshBasicMaterial({ color: 0x15161c, side: THREE.DoubleSide })); G.add(new THREE.Mesh(g, mat));
+    if (iron.length) { var im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0x2a282e }), iron.length); im.frustumCulled = false; iron.forEach(function (M, k) { im.setMatrixAt(k, M); }); G.add(im); }
+    if (!rail.empty()) G.add(new THREE.Mesh(rail.geo(), new THREE.MeshLambertMaterial({ map: railTex(), alphaTest: 0.35, side: THREE.DoubleSide })));
+    if (bulbs.length) { var bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bulbs, 3)); G.add(new THREE.Points(bg, new THREE.PointsMaterial({ color: new THREE.Color(2.2, 1.6, 0.8), size: 0.34, map: GLOW, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))); }
+    scene.add(G); (scene.userData.gfxG = scene.userData.gfxG || []).push(G); (scene.userData.gfxFlat = scene.userData.gfxFlat || []);
+    fk.onArt = function (t) { mat.map = t; mat.color.setHex(0xffffff); mat.needsUpdate = true; (scene.userData.gfxFlat).push(fk.mesh); };
+    if (fk.art) fk.onArt(fk.art);
+  }
+
+  /* ── the remaster: real 3D cars ──
+     A car listed here has a sculpted body (made in ContentPad from its own photos, cleaned and slimmed for the game) in
+     nd3d/<id>.car: a small JSON header, then positions, normals, picture coordinates and triangles for a near and a far
+     version. The paint is real paint: colour underneath, the street in the clear coat on top. The tail wears the original
+     rear photo, so the lamps are the ones you know. Wheels are round, turn with the road, and the front pair steers.
+     The photo-projected car stays as the Classic look and as the fallback. */
+  var CARS3D = { muscle: 1, hatch: 1 }, ND3D = window.ND3D_BASE || '/nd3d/';
+  GFX.duo = [];
+  function load3D(id) {
+    if (!CARS3D[id] || TOUCH || !window.fetch) return Promise.resolve(null);
+    var done = false;
+    return Promise.race([new Promise(function (res) { setTimeout(function () { res(null); }, 15000); }), Promise.all([fetch(ND3D + id + '.car?v=1').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), loadImg(ND3D + id + '.webp?v=1'), loadImg(ND3D + id + '-far.webp?v=1')]).then(function (a) {
+      if (!a[1] || !a[2]) return null; var hl = new DataView(a[0]).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(a[0], 4, hl))), B = 4 + hl;
+      H.geo = H.lods.map(function (d) {
+        var g = new THREE.BufferGeometry(), n = d.nv, o = B + d.off, p = new Int16Array(a[0], o, n * 4), P = new Float32Array(n * 3);
+        for (var i = 0; i < n; i++) { P[i * 3] = p[i * 4] / 65534 * 6; P[i * 3 + 1] = p[i * 4 + 1] / 65534 * 6; P[i * 3 + 2] = p[i * 4 + 2] / 65534 * 6; }
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(a[0], o + n * 8, n * 4), 4), 3, 0, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(a[0], o + n * 12, n * 2), 2, true));
+        g.setIndex(new THREE.BufferAttribute(new Uint16Array(a[0], o + n * 16, d.ni), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.keep = true; return g;
+      });
+      H.tex = [a[1], a[2]].map(function (im) { var t = new THREE.Texture(im); t.anisotropy = MAXANI; t.needsUpdate = true; t.keep = true; return t; });
+      return H;
+    })]).catch(function () { return null; });
+  }
+  var BODY_V = '#include <fog_pars_vertex>\nvarying vec3 vN, vP, vWN, vWP; varying vec2 vUv; void main(){ vN = normal; vP = position; vUv = uv; vWN = mat3(modelMatrix) * normal; vWP = (modelMatrix * vec4(position, 1.0)).xyz; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
+  var BODY_F = ['uniform sampler2D map, atlas; uniform vec4 rRear; uniform vec3 b0, b1, paint; uniform float paintMix, brake, gL, showroom; uniform vec3 gTop, gHor; uniform vec4 gLP[20]; uniform vec3 gLC[20]; varying vec3 vN, vP, vWN, vWP; varying vec2 vUv;',
+    '#include <fog_pars_fragment>',
+    'float hs(float x){ return fract(sin(x * 12.9898) * 43758.5453); }',
+    // what a mirror here would see: the sky, the glow at the end of the street, lit windows going by, the road
+    'vec3 street(vec3 R, float rough){ vec3 sky = mix(gHor, gTop, pow(clamp(R.y * 1.5, 0.0, 1.0), 0.6)); float hz = exp(-abs(R.y - 0.04) * 6.0); float a = atan(R.z, R.x) * 10.0 + (vWP.x + vWP.z) * 0.07, e = R.y * 9.0; float w = step(0.52, hs(floor(a) + floor(e) * 7.0)) * smoothstep(0.0, 0.15, fract(a)) * smoothstep(1.0, 0.8, fract(a)) * smoothstep(0.1, 0.3, fract(e)) * smoothstep(0.05, 0.10, R.y) * smoothstep(0.62, 0.35, R.y); w = mix(w, 0.3 * smoothstep(0.02, 0.1, R.y) * smoothstep(0.62, 0.3, R.y), rough);',
+    ' vec3 up = sky * 0.55 + gHor * hz * 0.5 + vec3(1.0, 0.66, 0.34) * w * 0.55; if (showroom > 0.5) up = vec3(0.05, 0.06, 0.09) + vec3(1.0, 0.88, 0.74) * 0.85 * smoothstep(0.30, 0.85, R.y) * smoothstep(0.1, 0.6, abs(fract(atan(R.z, R.x) * 0.955) - 0.5) * 2.0) + vec3(0.45, 0.6, 1.0) * 0.5 * exp(-pow((R.y - 0.18) * 14.0, 2.0)); vec3 dn = gHor * 0.10 + vec3(0.02); return mix(dn, up, smoothstep(-0.06, 0.03, R.y)); }',
+    'void main(){ vec3 n = normalize(vN), N = normalize(vWN), V = normalize(cameraPosition - vWP); if (dot(N, V) < 0.0) N = normalize(N - V * dot(N, V) * 1.02); vec3 q = (vP - b0) / (b1 - b0); vec3 A = texture2D(map, vUv).rgb;',
+    ' float lum = dot(A, vec3(0.3, 0.59, 0.11)), mx = max(A.r, max(A.g, A.b)), mn = min(A.r, min(A.g, A.b)), sat = (mx - mn) / max(mx, 0.01);',
+    ' float glass = max(smoothstep(0.012, 0.05, A.b - A.r) * step(lum, 0.52), smoothstep(0.40, 0.30, lum) * step(sat, 0.5)) * smoothstep(0.55, 0.62, q.y) * smoothstep(0.02, 0.06, q.x); float body = smoothstep(0.34, 0.46, lum) * (1.0 - smoothstep(0.14, 0.24, sat)) * (1.0 - glass);',
+    // pale glass on the nose is a headlight, not paint
+    ' float hd = smoothstep(0.66, 0.78, lum) * smoothstep(0.65, 0.8, n.x) * step(0.93, q.x) * step(0.28, q.y) * step(abs(q.z - 0.5), 0.46) * step(0.20, abs(q.z - 0.5)); body *= 1.0 - hd;',
+    // the tail: the original photo, square on
+    ' float tail = smoothstep(0.42, 0.62, -n.x) * smoothstep(0.075, 0.055, q.x) * step(q.y, 0.70), lamp = 0.0;',
+    ' if (tail > 0.0) { float zz = clamp((vP.z / (b1.z * 0.945)) * 0.5 * 0.97 + 0.5, 0.004, 0.996); vec4 t = texture2D(atlas, rRear.xy + vec2(zz, clamp(q.y, 0.004, 0.996)) * rRear.zw); float tl = dot(t.rgb, vec3(0.3, 0.59, 0.11)); vec3 tr = t.rgb / max(t.a, 0.01); float red = smoothstep(0.32, 0.55, tr.r) * smoothstep(1.35, 1.8, tr.r / max(tr.g, 0.02)); float k = tail * step(0.6, t.a); float ts = (max(tr.r, max(tr.g, tr.b)) - min(tr.r, min(tr.g, tr.b))) / max(max(tr.r, max(tr.g, tr.b)), 0.01); A = mix(A, tr, k); body = mix(body, smoothstep(0.30, 0.42, tl) * (1.0 - red) * (1.0 - smoothstep(0.30, 0.45, ts)), k); lamp = red * k; lum = mix(lum, tl, k); glass *= 1.0 - k; }',
+    ' vec3 coat = paintMix > 0.5 ? paint : vec3(0.60, 0.62, 0.65); float fl = 0.5 + 0.5 * N.y; vec3 base = coat * coat * 0.18 + coat * (0.13 + 0.36 * fl) * mix(0.86, 1.06, smoothstep(0.4, 0.75, lum)); base = mix(A * (0.45 + 0.6 * fl), base, body); base = mix(base, vec3(0.018, 0.022, 0.032), glass); base = mix(base, vec3(1.0, 0.93, 0.78) * (gL > 5.5 ? 1.5 : 0.95), hd);',
+    ' float gr = smoothstep(0.30, 0.04, q.y); base *= 1.0 - 0.45 * gr;',
+    ' vec3 R = reflect(-V, N); float f5 = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0); float shine = max(body, glass); vec3 env = street(R, 1.0 - shine); float k = mix(0.03 + 0.10 * f5, mix(0.085, 0.16, glass) + 0.85 * f5, shine) * (1.0 - 0.5 * gr);',
+    ' vec3 sp = vec3(0.0); if (gL > 5.5) for (int i = 0; i < 16; i++) { vec3 D = gLP[i].xyz - vWP; float r2 = dot(D, D); if (r2 > 1600.0) continue; float s = max(dot(R, D * inversesqrt(r2)), 0.0); sp += gLC[i] * (pow(s, 420.0) * 0.8 + pow(s, 40.0) * 0.03) / (r2 * 0.03 + 1.0); }',
+    ' vec3 b = base * (1.0 - k * 0.7); if (lamp > 0.0) b = mix(b, A * vec3(1.05, 0.55, 0.5) * (gL > 5.5 ? 1.15 + 1.6 * brake : 0.9 + brake), lamp); vec3 g = env * k * 1.25 + pow(sp * (0.10 + 0.5 * f5 + 0.2 * glass) * shine, vec3(0.4545)) * 0.6;',
+    ' if (showroom > 0.5) { vec3 K = normalize(vec3(4.0, 6.0, 3.0)), K2 = normalize(vec3(-5.0, 3.0, -4.0)); b *= 0.45 + vec3(1.0, 0.82, 0.62) * max(dot(N, K), 0.0) * 0.95 + vec3(0.5, 0.66, 1.0) * max(dot(N, K2), 0.0) * 0.6; }',
+    ' vec3 col = b + g; float al = clamp(dot(b, vec3(0.333)) / max(dot(col, vec3(0.333)), 1e-4), 0.0, 1.0) * (1.0 - 0.9 * max(lamp, hd)); gl_FragColor = vec4(col, al);',
+    '#include <fog_fragment>', '}'].join('\n');
+  // round tyres with the photographed rim set into them; one mesh for all four
+  function wheels3D(data, m3) {
+    if (m3.wg) return m3.wg; var P = [], OFF = [], WC = [], FW = [], TY = [], pw = data.built.wheels, SEG = 36;
+    // rings out from the hub: [part of the radius, how far in from the tyre's face]
+    var RG = [[0, 0.030], [0.16, 0.022], [0.60, 0.034], [0.67, 0.012], [0.70, 0.016], [0.86, 0.0], [0.955, 0.012], [1.0, 0.045]];
+    m3.wheels.forEach(function (w) {
+      var ph = pw.reduce(function (a, b) { return Math.abs(b.x - w.x) < Math.abs(a.x - w.x) ? b : a; }), r = w.r + 0.004, zo = w.zout - 0.045, zi = w.zin, fr = w.x > 0 ? 1 : 0;
+      [1, -1].forEach(function (sd) {
+        function v(a, fr2, z, tyre) { P.push(w.x + Math.cos(a) * r * fr2, r + Math.sin(a) * r * fr2, sd * z); OFF.push(Math.cos(a) * ph.r * fr2 * 0.99, Math.sin(a) * ph.r * fr2 * 0.99); WC.push(ph.x, ph.y, w.x, r); FW.push(fr ? w.x : 0, sd * (zo + zi) / 2, fr); TY.push(tyre); }
+        for (var k = 0; k < SEG; k++) { var a0 = k / SEG * 6.28319, a1 = (k + 1) / SEG * 6.28319;
+          for (var j = 0; j < RG.length - 1; j++) { var A = RG[j], B = RG[j + 1], za = zo - A[1], zb = zo - B[1]; [[a0, A[0], za], [a0, B[0], zb], [a1, B[0], zb], [a0, A[0], za], [a1, B[0], zb], [a1, A[0], za]].forEach(function (q) { v(q[0], q[1], q[2], 0); }); }
+          [[a0, zo - 0.045], [a0, zi + 0.03], [a1, zi + 0.03], [a0, zo - 0.045], [a1, zi + 0.03], [a1, zo - 0.045]].forEach(function (q) { v(q[0], 1, q[1], 1); });
+          [[a0, 1, zi + 0.03], [a0, 0.3, zi], [a1, 0.3, zi], [a0, 1, zi + 0.03], [a1, 0.3, zi], [a1, 1, zi + 0.03]].forEach(function (q) { v(q[0], q[1], q[2], 1); });
+        }
+      });
+    });
+    var g = new THREE.BufferGeometry(); [['position', P, 3], ['off', OFF, 2], ['wc', WC, 4], ['fw', FW, 3], ['ty', TY, 1]].forEach(function (a) { g.setAttribute(a[0], new THREE.Float32BufferAttribute(a[1], a[2])); }); g.computeBoundingSphere(); g.keep = true;
+    return (m3.wg = g);
+  }
+  var W3_V = '#include <fog_pars_vertex>\nattribute vec2 off; attribute vec4 wc; attribute vec3 fw; attribute float ty; uniform float spin, steer; uniform vec4 rSide; uniform vec3 box0, box1; varying vec2 vUv, vT; void main(){ float c = cos(spin), s = sin(spin); vec2 p = wc.xy + vec2(c * off.x - s * off.y, s * off.x + c * off.y); vec2 q = clamp((p - box0.xy) / (box1.xy - box0.xy), 0.002, 0.998); vUv = rSide.xy + q * rSide.zw; vec3 P = position; vec2 d = P.xy - wc.zw; vT = vec2(ty, atan(d.y, d.x) - spin); if (fw.z > 0.5) { float a = steer, ca = cos(a), sa = sin(a); vec2 r = P.xz - fw.xy; P.xz = fw.xy + vec2(r.x * ca - r.y * sa, r.x * sa + r.y * ca); } vec4 mvPosition = modelViewMatrix * vec4(P, 1.0); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}';
+  var W3_F = 'uniform sampler2D atlas; uniform float expo; varying vec2 vUv, vT;\n#include <fog_pars_fragment>\nvoid main(){ vec4 t = texture2D(atlas, vUv); vec3 c = mix(vec3(0.03, 0.03, 0.034), t.rgb, step(0.5, t.a)) * expo; if (vT.x > 0.5) c = vec3(0.05, 0.05, 0.055) * (0.65 + 0.35 * step(0.35, fract(vT.y * 9.0))); gl_FragColor = vec4(c, 1.0);\n#include <fog_fragment>\n}';
+  function solidCar(data, built, pm, opt) {
+    var m3 = data.m3, G = new THREE.Group(), bx = m3.geo[0].boundingBox, src = pm.uniforms, near = new THREE.Group(), out = { group: G, steer: { value: 0 } };
+    function bodyMat(tex) {
+      var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { b0: { value: bx.min }, b1: { value: bx.max }, rRear: { value: data.rear }, showroom: { value: opt.env ? 1 : 0 } }]);
+      u.map = { value: tex }; u.atlas = { value: data.tex }; u.paint = src.paint; u.paintMix = src.paintMix; u.brake = src.brake; ['gL', 'gTop', 'gHor', 'gLP', 'gLC'].forEach(function (k) { u[k] = GU[k]; });
+      return new THREE.ShaderMaterial({ uniforms: u, vertexShader: BODY_V, fragmentShader: BODY_F, fog: true, side: THREE.DoubleSide });
+    }
+    out.near = new THREE.Mesh(m3.geo[0], bodyMat(m3.tex[0])); out.far = new THREE.Mesh(m3.geo[1], bodyMat(m3.tex[1])); out.far.visible = false; G.add(out.near); G.add(out.far);
+    var u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { spin: { value: 0 }, rSide: { value: data.side }, box0: { value: built.box.min }, box1: { value: built.box.max }, expo: { value: opt.expo || 1 } }]); u.atlas = { value: data.tex }; u.steer = out.steer;
+    out.wheel = new THREE.ShaderMaterial({ uniforms: u, vertexShader: W3_V, fragmentShader: W3_F, fog: true, side: THREE.DoubleSide }); G.add(new THREE.Mesh(wheels3D(data, m3), out.wheel));
+    // the dark of the wheel wells and the floor
+    var fl = new THREE.Mesh(LINER, LINERM); fl.scale.set(m3.L * 0.80, 0.26, m3.wheels[0].zin * 2 - 0.06); fl.position.set(0, 0.42, 0); G.add(fl);
+    return out;
+  }
+  var LINER = new THREE.BoxGeometry(1, 1, 1), LINERM = new THREE.MeshBasicMaterial({ color: 0x050507 }); LINER.keep = true;
+  // which of a car's two selves is drawn, and how detailed
+  function gfxCars(on, cam) {
+    var D = GFX.duo; for (var i = D.length - 1; i >= 0; i--) {
+      var c = D[i]; if (!c.g.parent) { if (++c.idle > 600) D.splice(i, 1); continue; } c.idle = 0;
+      if (c.on !== on) { c.on = on; c.flat.forEach(function (m) { m.visible = !on; }); c.solid.group.visible = on; }
+      if (on && cam) { var far = c.g.position.distanceToSquared(cam.position) > 484; if (c.farOn !== far) { c.farOn = far; c.solid.near.visible = !far; c.solid.far.visible = far; } }
+    }
+  }
 
   /* ════════════════ TRAFFIC ════════════════
      Period traffic in its lanes: with the race on the right, coming at you on the left wherever the road has a double
@@ -4430,7 +4638,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     m.quaternion.setFromRotationMatrix(M); if (!c.air) bodyLean(c);
     var fx = m.userData.fx; if (fx) {
       for (var i = 0; i < fx.wheels.length; i++) fx.wheels[i].rotation.z = -c.spin;
-      if (fx.wheelMat) fx.wheelMat.uniforms.spin.value = c.spin % 6.2832;
+      if (fx.wheelMat) fx.wheelMat.uniforms.spin.value = c.spin % 6.2832; if (fx.steer) fx.steer.value = steerShown(c);
       if (fx.flames) { var on = c.boost || c.turbo > 0 || c.sling > 0; fx.flames.forEach(function (fl) { fl.visible = on; if (on) { var s = 0.8 + Math.random() * 0.6; fl.scale.set(1, s * (c.boost ? 1.4 : 0.9), 1); } }); }
     }
     return f;
@@ -7363,7 +7571,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     } else if (garage) {
       var G = garageScene(); G.ang += 0.0035;
       var r = 8.2; G.cam.position.set(Math.cos(G.ang) * r, 2.2, Math.sin(G.ang) * r); G.cam.lookAt(0, 0.55, 0);
-      renderer.render(G.scene, G.cam);
+      var gg = gfxLevel(); if (gg > 1.5) { gfxCars(true, null); GU.gL.value = 4; GU.gHor.value.set(0x9a6a48); GU.gTop.value.set(0x1a2238); }
+      renderer.render(G.scene, G.cam); if (gg > 1.5) { gfxCars(false, null); GU.gL.value = 0; }
     }
     if (F) { F.rt.viewport.set(0, 0, F.w, F.h); F.rt.scissorTest = false; renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); filmFinish(F); }
   }
@@ -8752,7 +8961,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var talk = stars ? (prev ? null : M.win) : M.lose;
     if (talk) setTimeout(function () { if (STATE === 'results') talkShow(talk, null, null); }, 700);
   }
-  window.__nd = { get race() { return RACE; }, get state() { return STATE; }, start: function (type, i, opt) { startRace(type, TRACKS[i], opt || {}); }, photo: function () { var o = {}; Object.keys(PHOTO).forEach(function (k) { o[k] = (PHOTO[k].wheels || []).map(function (w) { return [w.x.toFixed(3), w.y.toFixed(3), w.r.toFixed(3)]; }); }); return o; }, film: function (src) { if (src) FILM_SRC = src; return filmShow(false); }, auto: function (on) { AUTO = !!on; if (RACE) RACE.humans.forEach(function (h) { if (on && !h.ai) h.ai = { skill: 1, lane: 0, laneNow: 0, laneT: 2, nitroOn: false }; }); }, speed: function (s) { TS = s; }, _step: function (sec, fn) { for (var i = 0; i < Math.round(sec * 60); i++) { if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); if (fn) fn(i); } }, sim: function (sec) { for (var i = 0; i < Math.round(sec * 60); i++) if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); render(); }, save: function () { return SAVE; }, _STORY: STORY, storyGo: function (ci, mi) { storyStart(ci, mi); }, _storyResults: function () { storyResults(); }, _talk: function () { return TALK; }, card: function () { return photoCanvas().c.toDataURL('image/jpeg', 0.85); }, tracks: TRACKS, build: BUILD, level: function (n, l) { GFX.force = n; GFX.dbg = l === 'ao' ? 1 : 0; return GFX; }, city: function (opt) { startCity(CITY, opt || {}); }, _HW: HW, _STUNT: STUNT, _TRAPS: TRAPS, _BOARDS: function () { return BOARDS; }, _PROPS: function () { return PROPS; }, _CS: function () { return CS(); }, _surf: function (c) { return surfaceAt(c); }, _push: function (x, z, r, y) { CP_Y = y || 0; var p = cityPush(x, z, r), o = { x: p.x, z: p.z, n: p.n }; CP_Y = 0; return o; }, _sp: function (x, z, r, y) { return stuntPush(x, z, r, y); }, _hgp: function (x, z, r) { return hwGroundPush(x, z, r); }, _open: function () { return OPEN; }, _CITY_RACES: CITY_RACES, _CG: CG, _drive: drive, _newCar: newCar, _CAR: CAR, _ODD: function () { return ODD; }, _WALK: function () { return WALKERS; }, _STATIC: STATIC, _act: function () { ACT.edge = true; }, _fc: function () { return RACE.footCops || []; }, _PEOPLE: PEOPLE, _HERO: HERO, _COPSPR: COPSPR, _CASTS: function () { return CASTS; }, _CASTSPR: CASTSPR, _sheet: sheetLoad, _renderer: function () { return renderer; }, _ledger: function () { return ledgerHtml(RACE); }, _wx: function (k) { if (k) wxStart(RACE, k); return RACE && RACE.wx; }, _job: function () { return { offer: RACE.jobOffer, job: RACE.job }; }, _jobOffer: function (k) { jobOffer(RACE, k); }, _SPECIAL: SPECIAL, _radio: radioSet, _odd: { take: oddTake, near: oddNear }, info: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; } };
+  window.__nd = { get race() { return RACE; }, get state() { return STATE; }, start: function (type, i, opt) { startRace(type, TRACKS[i], opt || {}); }, photo: function () { var o = {}; Object.keys(PHOTO).forEach(function (k) { o[k] = (PHOTO[k].wheels || []).map(function (w) { return [w.x.toFixed(3), w.y.toFixed(3), w.r.toFixed(3)]; }); }); return o; }, film: function (src) { if (src) FILM_SRC = src; return filmShow(false); }, auto: function (on) { AUTO = !!on; if (RACE) RACE.humans.forEach(function (h) { if (on && !h.ai) h.ai = { skill: 1, lane: 0, laneNow: 0, laneT: 2, nitroOn: false }; }); }, speed: function (s) { TS = s; }, _step: function (sec, fn) { for (var i = 0; i < Math.round(sec * 60); i++) { if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); if (fn) fn(i); } }, sim: function (sec) { for (var i = 0; i < Math.round(sec * 60); i++) if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); render(); }, save: function () { return SAVE; }, _STORY: STORY, storyGo: function (ci, mi) { storyStart(ci, mi); }, _storyResults: function () { storyResults(); }, _talk: function () { return TALK; }, card: function () { return photoCanvas().c.toDataURL('image/jpeg', 0.85); }, tracks: TRACKS, build: BUILD, _garage: function (id, p) { STATE = "garage"; garageCar(id, p); }, _ang: function (a) { garageScene().ang = a; render(); }, level: function (n, l) { GFX.force = n; GFX.dbg = l === 'ao' ? 1 : 0; return GFX; }, city: function (opt) { startCity(CITY, opt || {}); }, _HW: HW, _STUNT: STUNT, _TRAPS: TRAPS, _BOARDS: function () { return BOARDS; }, _PROPS: function () { return PROPS; }, _CS: function () { return CS(); }, _surf: function (c) { return surfaceAt(c); }, _push: function (x, z, r, y) { CP_Y = y || 0; var p = cityPush(x, z, r), o = { x: p.x, z: p.z, n: p.n }; CP_Y = 0; return o; }, _sp: function (x, z, r, y) { return stuntPush(x, z, r, y); }, _hgp: function (x, z, r) { return hwGroundPush(x, z, r); }, _open: function () { return OPEN; }, _CITY_RACES: CITY_RACES, _CG: CG, _drive: drive, _newCar: newCar, _CAR: CAR, _ODD: function () { return ODD; }, _WALK: function () { return WALKERS; }, _STATIC: STATIC, _act: function () { ACT.edge = true; }, _fc: function () { return RACE.footCops || []; }, _PEOPLE: PEOPLE, _HERO: HERO, _COPSPR: COPSPR, _CASTS: function () { return CASTS; }, _CASTSPR: CASTSPR, _sheet: sheetLoad, _renderer: function () { return renderer; }, _ledger: function () { return ledgerHtml(RACE); }, _wx: function (k) { if (k) wxStart(RACE, k); return RACE && RACE.wx; }, _job: function () { return { offer: RACE.jobOffer, job: RACE.job }; }, _jobOffer: function (k) { jobOffer(RACE, k); }, _SPECIAL: SPECIAL, _radio: radioSet, _odd: { take: oddTake, near: oddNear }, info: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; } };
 })();
 </script>
 </body>
