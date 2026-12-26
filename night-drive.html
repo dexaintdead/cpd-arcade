@@ -263,6 +263,16 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 .hud .pop b{display:block;font:900 clamp(16px,2.6vw,28px)/1 var(--hud);letter-spacing:.08em;color:#9ff0ff;text-shadow:0 0 16px rgba(94,224,255,.7),0 2px 0 rgba(0,0,0,.6)}
 .hud .pop small{display:block;margin-top:5px;font:800 clamp(12px,1.6vw,17px) var(--hud);letter-spacing:.2em;color:#ffd27a}
 .hud .pop.on{animation:popin 1.4s ease-out forwards}
+#tags{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#tags div{position:absolute;left:0;top:0;text-align:center;font-family:var(--hud);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6);will-change:transform}
+#tags b{display:block;font-weight:900;font-size:14px;letter-spacing:.1em}#tags i{display:block;font:800 11px var(--hud);font-style:normal;color:#dfe6f5;opacity:.8}#tags [hidden]{display:none}
+#goals2{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(max(14px,env(safe-area-inset-top)) + 118px);z-index:5;pointer-events:none;font-family:var(--hud);color:#fff;opacity:0;transform:translateX(-14px);transition:opacity .35s,transform .35s;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#goals2.on{opacity:1;transform:none}#goals2 b{display:block;font-weight:900;font-size:12px;letter-spacing:.24em;color:var(--amb);margin-bottom:5px}#goals2 span{display:block;font-weight:800;font-size:clamp(13px,1.5vw,17px);line-height:1.5}#goals2 span.ok{color:#9ff0ff}#goals2 small{font-weight:800;font-size:12px;color:#ffd27a}
+#rvSay{position:fixed;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translate(-50%,16px);z-index:5;pointer-events:none;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:40px;background:rgba(6,8,16,.72);opacity:0;transition:opacity .25s,transform .25s;max-width:min(86vw,440px);font-family:var(--hud);color:#fff}
+#rvSay.on{opacity:1;transform:translate(-50%,0)}#rvSay i{flex:none;width:46px;height:46px;border-radius:50%;background:#1b2030 center 20%/cover;border:2px solid #fff}#rvSay b{display:block;font-weight:900;font-size:12px;letter-spacing:.1em}#rvSay span{display:block;font:600 15px/1.3 var(--ui)}
+.goals3{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:10px 0 2px;font:700 14px var(--ui);color:#a9b2c6}.goals3[hidden]{display:none}.goals3 .ok{color:#9ff0ff}.goals3 b{color:#ffd27a}
+@media(max-height:460px){#goals2{top:calc(max(8px,env(safe-area-inset-top)) + 100px)}#rvSay{bottom:auto;top:max(8px,env(safe-area-inset-top))}}
+@media(max-width:560px) and (orientation:portrait){#rvSay{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 190px);width:max-content}#goals2{top:calc(max(10px,env(safe-area-inset-top)) + 210px)}}
 @keyframes popin{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
 .hud .streak{position:absolute;inset:0;width:100%;height:100%}
 .hud .msg.bust{font-size:clamp(40px,9vw,96px);color:#ff3a4a;text-shadow:0 0 30px rgba(255,40,60,.8),0 0 60px rgba(60,100,255,.6)}
@@ -475,6 +485,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       <div class="big" id="rBig"></div>
       <div class="note" id="rTrack"></div>
       <table class="res" id="rTable"></table>
+      <div class="goals3" id="rGoals" hidden></div>
       <div class="prize" id="rPrize"></div>
       <div class="note" id="rNote"></div>
       <div class="row" id="rBtns"></div>
@@ -501,7 +512,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122605-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122606-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -2115,6 +2126,165 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     else if (B.cop && B.cop.tgt === A && B.cop.atk) hit(B, A, -sgn, 2, mB, mA, -ds);
   }
 
+
+  /* ════════════════ 2026-12-26 · GAMEPLAY 1: RIVALS WORTH RACING ════════════════
+     Seven rivals who each drive their own way (and say so), a launch you can nail, cash for every pass, and three goals
+     a race. Measured before this: rivals finished 500 to 2,000 m apart and you were near one less than half the time.
+       block   how hard they cover the line when you close in (never more than one move, then a rest)
+       ram     leans on you when you're door to door          seek   sits in your slipstream, then swings out
+       err     runs wide if you hang on their bumper          boost  how early they spend nitro
+       late    brakes later than the others                   close  finds more on the last lap
+     Story races keep their own tuned drivers: there they only get the name tags. */
+  var PERSONA = {
+    'Ricky Chrome': { k: 'RICKY', t: 'covers the line', block: 0.9, ram: 0, seek: 0.2, err: 0.7, boost: 0.6, late: 1, close: 0, up: ['Not on my street.', 'Watch the paint, watch the paint!', 'Eat chrome.'], dn: ['You got lucky.', 'That was my lane!', 'Enjoy it. It\'s a rental.'] },
+    'Nova Kincaid': { k: 'NOVA', t: 'lives in your slipstream', block: 0.2, ram: 0, seek: 1, err: 0.25, boost: 0.45, late: 1.01, close: 0.4, up: ['Thanks for the tow.', 'You make good air.', 'Bye.'], dn: ['Good. Now I have a draft.', 'Mm. I\'m right here.', 'Noted.'] },
+    'Duke Delgado': { k: 'DUKE', t: 'leans on you', block: 0.4, ram: 1, seek: 0.3, err: 0.3, boost: 0.5, late: 0.985, close: 0, up: ['Move over, son.', 'Road\'s wide enough for one.', 'Pardon the dent.'], dn: ['Go on, then. I\'ll find you.', 'Quick little thing.', 'You\'ll run out of road.'] },
+    'Tina Starr': { k: 'TINA', t: 'brakes late, slides wide', block: 0.25, ram: 0, seek: 0.4, err: 0.95, boost: 0.7, late: 1.05, close: 0.2, up: ['Brakes are for traffic lights!', 'Did you see that? Tell me you saw that.', 'Whoo!'], dn: ['Ugh, I had it!', 'Wait wait wait wait.', 'Next corner. Next corner!'] },
+    'Sly Vega': { k: 'SLY', t: 'plays dirty', block: 1, ram: 0.6, seek: 0.3, err: 0.35, boost: 0.6, late: 1, close: 0.6, up: ['House always wins.', 'Nothing personal.', 'Wave to the cameras.'], dn: ['Now you owe me.', 'I let you have that one.', 'Careful up there. It\'s a long way down.'] },
+    'Max Montana': { k: 'MAX', t: 'burns nitro like water', block: 0.3, ram: 0.2, seek: 0.3, err: 0.6, boost: 1, late: 1, close: 0, up: ['Hold my drink!', 'Boosting! Boosting!', 'Too much? Never too much.'], dn: ['I\'m out of juice, that\'s all.', 'Hey, no fair!', 'You\'re buying dinner.'] },
+    'Lola Reyes': { k: 'LOLA', t: 'saves it for the last lap', block: 0.4, ram: 0, seek: 0.6, err: 0.2, boost: 0.35, late: 1.01, close: 1, up: ['Slow is smooth, sweetheart.', 'I was only warming up.', 'See you at the line.'], dn: ['Keep it warm for me.', 'It\'s not the last lap yet.', 'Lead all you like.'] }
+  };
+  function personaOn(R) { R.racers.forEach(function (c) { if (c.human == null && c.ai && !R.story) c.ai.p = PERSONA[c.name] || null; }); }
+  function gapTo(R, a, b) { return R.city ? (b.prog || 0) - (a.prog || 0) : b.total - a.total; }
+
+  // where a rival would like to be, given what you are doing (obstacles, traffic and the walls still overrule it)
+  function rivalAim(c, R, TR, h, target, wl, wr) {
+    var ai = c.ai, p = ai.p, v = c.v, me = null, bd = 1e9;
+    ai.cd = Math.max(0, (ai.cd || 0) - h); ai.vk = p.late * (ai.pk || 1); ai.lift = 0;
+    R.humans.forEach(function (o) { if (o.finished || o.busted || o.wreck || o.gone) return; var q = Math.abs(wrapD(o.s - c.s, TR.L)); if (q < bd) { bd = q; me = o; } });
+    if (R.laps - c.laps <= 1 && p.close) ai.vk *= 1 + 0.02 * p.close;
+    if (c.finished || !me || R.t < 5) return target;
+    var ds = wrapD(me.s - c.s, TR.L), dd = me.d - c.d, tight = Math.abs(sampleAt(TR.K, TR, c.s + 20)) > 1 / 140;
+    // you on their bumper for a while: nerves. They brake too late and run wide.
+    ai.heat = ds > -16 && ds < -3 && Math.abs(dd) < 3.5 && me.v > 18 ? (ai.heat || 0) + h : Math.max(0, (ai.heat || 0) - h * 0.7);
+    if (!(ai.wide > 0) && ai.heat > 4.5 && tight && (ai.errCd || 0) <= R.t) { ai.heat = 0; ai.errCd = R.t + 14; if (Math.random() < p.err) { ai.wide = 1.3; ai.wideS = sampleAt(TR.K, TR, c.s + 20) > 0 ? -1 : 1; R.ev.push(['wide', me, c]); } }
+    if (ai.wide > 0) { ai.wide -= h; ai.lift = 0.55; return clamp(c.d + ai.wideS * 3, wl + 0.6, wr - 0.6); }
+    // door to door
+    if (p.ram && Math.abs(ds) < 4.2 && Math.abs(dd) < 4.4 && v > 20 && !tight) {
+      if (ai.ramT > 0) { ai.ramT -= h; if (ai.ramT <= 0) ai.cd = 5 + Math.random() * 4; return me.d; }
+      if (!ai.cd && Math.random() < p.ram * h * 1.6) ai.ramT = 0.55;
+    } else ai.ramT = 0;
+    // you closing from behind: cover your side once, hold it, then give the road back
+    if (p.block && ds < -4.5 && ds > -30 && me.v > v - 2 && !tight) {
+      if (ai.blkT > 0) { ai.blkT -= h; if (ai.blkT <= 0) ai.cd = 3.5 + Math.random() * 3; return lerp(target, clamp(ai.blkD, wl + 1, wr - 1), p.block); }
+      if (!ai.cd && Math.random() < p.block * h * 2) { ai.blkT = 2.2 + Math.random(); ai.blkD = me.d; }
+    } else ai.blkT = 0;
+    // behind you: into the hole you make in the air, then out and past
+    if (p.seek && ds > 7 && ds < 32) {
+      ai.tow = Math.abs(dd) < 1.6 ? (ai.tow || 0) + h : (ai.tow || 0) * 0.98;
+      if (ai.tow > 2.4 - p.seek && !ai.cd && ds < 16) { ai.tow = 0; ai.cd = 8; c.sling = 1.2 + p.seek * 0.8; ai.lane = ai.laneNow = me.d > 0 ? -2.4 : 2.4; ai.laneT = 2.5; }
+      else if (!ai.cd && p.seek > 0.3) return lerp(target, me.d, 0.75 * p.seek);
+    } else ai.tow = 0;
+    return target;
+  }
+
+  // The pace: the two best-placed for a fight stay in touch, the rest string out a little. Nobody is slowed near you.
+  function racePace(R) {
+    if (!R.humans.length) return; var lead = R.humans[0]; R.humans.forEach(function (o) { if (gapTo(R, lead, o) > 0) lead = o; });
+    var list = R.racers.filter(function (c) { return c.human == null && !c.finished && !c.busted; });
+    list.sort(function (a, b) { return Math.abs(gapTo(R, lead, a)) - Math.abs(gapTo(R, lead, b)); });
+    list.forEach(function (c, i) {
+      // eases off ahead of you (less on the last lap, less for the one you're really racing), pushes behind you
+      var g = gapTo(R, lead, c), near = 18 + i * 22, last = !R.city && R.laps - lead.laps <= 1 ? 0.6 : 1, k = clamp((Math.abs(g) - near) / (180 + i * 60), 0, 1); k = k * (2 - k);
+      c.rub = g > 0 ? 1 - 0.27 * k * last : 1 + 0.17 * k; if (c.ai) c.ai.pk = g > 0 ? 1 - 0.12 * k * last : 1 + 0.035 * k;
+    });
+  }
+
+  /* the launch: gas as the light goes green. Early or late is an ordinary start, never a punishment. Touch: tap Nitro */
+  function launchWatch(R) {
+    R.humans.forEach(function (c) {
+      if (AUTO || c.launched) return; var on = TOUCH && TCH.active ? c.inp.nitro : c.inp.thr > 0.5, t = R.state === 'count' ? R.t : R.t;
+      if (on && c.gasAt == null) c.gasAt = t; else if (!on) c.gasAt = null;
+      if (R.state === 'run') {
+        if (c.gasAt != null) {
+          c.launched = true; var off = c.gasAt, g = off > -0.32 && off < 0.22 ? 2 : off > -0.75 && off < 0.45 ? 1 : 0; c.launchG = g;
+          if (g) { c.turbo = Math.max(c.turbo, g === 2 ? 1.9 : 0.9); c.v = Math.max(c.v, g === 2 ? 9 : 4); c.tank = Math.min(c.st.cap, c.tank + c.st.cap * (g === 2 ? 0.25 : 0.1)); if (c.human != null) { hudMsg(c.human, g === 2 ? 'PERFECT LAUNCH' : 'GOOD LAUNCH', '', 1.2); sfx(g === 2 ? 'sling' : 'nitro'); c.cam.userData.shake = g * 0.12; if (g === 2) goalHit(R, 'launch', 1); } }
+        } else if (R.t > 0.6) c.launched = true;
+      }
+    });
+  }
+
+  /* passes: worth cash, and they feed the same combo as near misses. The rival has something to say about it */
+  function passes(R, dt) {
+    if (R.type === 'tt' || (R.city && !R.cps)) return;
+    R.humans.forEach(function (c, hi) {
+      if (c.finished || c.busted) return; var B = R.bonus[hi]; B.passes = B.passes || 0;
+      R.racers.forEach(function (o) {
+        if (o === c || o.finished || o.busted) return; var g = gapTo(R, c, o), P = o.pw || (o.pw = {}), w = P[hi] || (P[hi] = { side: g > 0 ? 1 : -1, t: 0, n: 0 });
+        var side = g > 3 ? 1 : g < -3 ? -1 : w.side; if (side === w.side) { w.t = 0; return; }
+        w.t += dt; if (w.t < 0.35) return; w.side = side; w.t = 0; if (R.t < 6 || Math.abs(g) > 60) return;
+        if (side < 0) {
+          if (o.wreck || c.wreck) return; w.n++; B.passes++; if (w.n > 3) return;   // the same car over and over stops paying
+          var cash = Math.round(100 * (1 + Math.min(4, B.combo) * 0.5) / 5) * 5; B.combo++; B.comboT = 4; B.cash += cash; goalHit(R, 'pass', 1);
+          popMsg(hi, 'PASSED ' + o.name.toUpperCase() + (B.combo > 1 ? ' ×' + B.combo : ''), '+$' + cash); sfx('nearmiss', 0.6); rivalSay(R, o, 'dn');
+        } else if (!c.wreck) rivalSay(R, o, 'up');
+      });
+      var led = c.place === 1; if (led) goalHit(R, 'lead', dt);
+    });
+  }
+  function rivalSay(R, o, k) {
+    var p = PERSONA[o.name]; if (!p || o.human != null || R.story || R.humans.length > 1 || (R.sayT || 0) > R.t) return; R.sayT = R.t + 8;
+    var L = p[k], i = (o.said = (o.said || 0) + 1) + (o.name.length % 3), el = $('rvSay'); if (!el) return;
+    el.innerHTML = '<i style="background-image:url(' + castPortrait(p.k, 128) + ');border-color:' + CAST[p.k].c + '"></i><div><b style="color:' + CAST[p.k].c + '">' + esc(o.name) + '</b><span>' + esc(L[i % L.length]) + '</span></div>'; el.className = 'on'; R.sayOff = R.t + 3.2; sfx('radio');
+  }
+
+  /* three goals a race, different every time, paid on top of the finish */
+  var GOALS2 = {
+    beat: { n: function (g) { return 'Beat ' + g.who; } }, launch: { n: function () { return 'Perfect launch'; }, need: 1 },
+    pass: { n: function (g) { return 'Pass ' + g.need + ' rivals'; }, need: 5 }, near: { n: function (g) { return g.need + ' near misses'; }, need: 4 },
+    drift: { n: function (g) { return 'Bank ' + g.need.toLocaleString('en-US') + ' drift points'; }, need: 2500 }, clean: { n: function () { return 'Don\'t get wrecked'; } },
+    sling: { n: function (g) { return g.need + ' slingshots'; }, need: 2 }, lead: { n: function (g) { return 'Lead for ' + g.need + ' seconds'; }, need: 20 }
+  };
+  function goalsPick(R) {
+    if (R.story || R.humans.length !== 1 || R.racers.length < 4 || !(R.type === 'gp' || R.type === 'free' || (R.city && R.cps))) return;
+    var pool = ['launch', 'pass', 'drift', 'clean', 'sling', 'lead']; if ((R.traffic || []).length) pool.push('near');
+    var foe = R.racers.filter(function (c) { return c.human == null; }), i = R.goalSeed = (SAVE.races | 0) + Math.floor(Math.random() * 7), who = foe[i % Math.min(3, foe.length)], G = [{ id: 'beat', who: who.name, c: who, v: 0 }];
+    for (var k = 0; k < 2; k++) { var id = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; G.push({ id: id, need: GOALS2[id].need, v: 0 }); }
+    R.goals = G; goalsHud(R, 9);
+  }
+  function goalPay(R) { return Math.round(400 * ((R.race || R.def).pay || 1) / 50) * 50; }
+  function goalHit(R, id, n) {
+    if (!R.goals) return; R.goals.forEach(function (g) {
+      if (g.id !== id || g.ok) return; g.v += n; if (g.v + 1e-6 >= g.need) { g.ok = true; popMsg(0, 'GOAL', '✓ ' + GOALS2[id].n(g) + ' · +' + money(goalPay(R))); sfx('lap'); goalsHud(R, 4); }
+    });
+  }
+  function goalsHud(R, t) {
+    var el = $('goals2'); if (!el || !R.goals) return; el.innerHTML = '<b>TONIGHT</b>' + R.goals.map(function (g) { return '<span' + (g.ok ? ' class="ok"' : '') + '>' + (g.ok ? '✓' : '○') + ' ' + esc(GOALS2[g.id].n(g)) + '</span>'; }).join('') + '<small>+' + money(goalPay(R)) + ' each</small>'; el.className = 'on'; R.goalOff = (R.state === 'count' ? 0 : R.t) + t;
+  }
+  function goalsSettle(R) {   // called once, just before the results: adds the pay to the street cash
+    var el = $('goals2'); if (el) el.className = ''; el = $('rvSay'); if (el) el.className = ''; if (!R.goals || R.goalPaid) return; R.goalPaid = true; var me = R.humans[0], B = R.bonus[0];
+    R.goals.forEach(function (g) { if (g.id === 'beat') g.ok = me.finished && !(g.c.finished && g.c.finishT < me.finishT); if (g.id === 'clean') g.ok = me.finished && !B.wrecks && !me.wreck; });
+    var n = R.goals.filter(function (g) { return g.ok; }).length, each = goalPay(R); R.goalCash = n * each + (n === 3 ? each : 0); B.cash += R.goalCash;
+  }
+  function goalsResult(R) {
+    var el = $('rGoals'); if (!el) return; if (!R.goals) { el.hidden = true; return; } el.hidden = false;
+    el.innerHTML = R.goals.map(function (g) { return '<span class="' + (g.ok ? 'ok' : '') + '">' + (g.ok ? '✓ ' : '– ') + esc(GOALS2[g.id].n(g)) + '</span>'; }).join('') + (R.goalCash ? '<b>+ ' + money(R.goalCash) + (R.goals.every(function (g) { return g.ok; }) ? ' · all three' : '') + '</b>' : '');
+  }
+
+  /* who is that: names over the nearest rivals, with the gap */
+  var _tg = new THREE.Vector3();
+  function nameTags(R) {
+    var w = $('tags'); if (!w) return; var show = R.humans.length === 1 && R.state === 'run' && R.t > 2.2 && !(R.city && !R.cps) && STATE === 'race' && !R.humans[0].finished && !R.humans[0].wreck && SET.film !== 'x', me = R.humans[0], n = 0;
+    if (show) {
+      var cam = me.cam, W = innerWidth, H = innerHeight, L = [], used = [];
+      R.racers.forEach(function (c) { if (c === me || c.finished || c.gone || !c.mesh || c.wreck) return; var d = c.mesh.position.distanceTo(me.mesh.position); if (d < 120) L.push([d, c]); });
+      L.sort(function (a, b) { return a[0] - b[0]; });
+      for (var i = 0; i < L.length && n < 3; i++) {
+        var c = L[i][1]; _tg.copy(c.mesh.position); _tg.y += c.def.bike ? 2.3 : 1.95; _tg.project(cam); if (_tg.z > 1 || Math.abs(_tg.x) > 0.98 || Math.abs(_tg.y) > 0.9) continue; var sx = (_tg.x + 1) / 2 * W, sy = (1 - _tg.y) / 2 * H; if (used.some(function (u) { return Math.abs(u[0] - sx) < 74 && Math.abs(u[1] - sy) < 34; })) continue; used.push([sx, sy]);
+        var el = w.children[n]; if (!el) { el = document.createElement('div'); el.innerHTML = '<b></b><i></i>'; w.appendChild(el); }
+        var p = PERSONA[c.name], nm = c.name.split(' ')[0].toUpperCase(), gd = Math.round(L[i][0]) + ' M'; if (el._n !== nm) { el.firstChild.textContent = nm; el._n = nm; el.style.color = p ? CAST[p.k].c : '#fff'; } if (el._g !== gd) { el.lastChild.textContent = gd; el._g = gd; }
+        el.style.opacity = clamp((125 - L[i][0]) / 50, 0, 0.95).toFixed(2); el.style.transform = 'translate(' + ((_tg.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - _tg.y) / 2 * H).toFixed(1) + 'px) translate(-50%,-100%) scale(' + clamp(1.15 - L[i][0] / 160, 0.6, 1.05).toFixed(2) + ')'; el.hidden = false; n++;
+      }
+    }
+    for (; n < w.children.length; n++) w.children[n].hidden = true;
+  }
+  function raceCraft(R, dt) {   // once a frame, drives and city
+    if (R.craft == null) { R.craft = 1; personaOn(R); goalsPick(R); if (R.type !== 'tt' && !R.story && !(R.city && !R.cps)) tipLaunch(); }
+    if (R.type !== 'tt' && !(R.city && !R.cps)) launchWatch(R);
+    if (R.state === 'run') { passes(R, dt); if (R.sayOff && R.t > R.sayOff) { R.sayOff = 0; $('rvSay').className = ''; } if (R.goalOff && R.t > R.goalOff) { R.goalOff = 0; $('goals2').className = ''; } }
+  }
+  function tipLaunch() { var n = 0; try { n = +localStorage.getItem('nd_tip_launch') || 0; if (n < 4) localStorage.setItem('nd_tip_launch', n + 1); } catch (e) { } if (n < 4) hudMsg(0, '<small>' + (TOUCH && TCH.active ? 'Tap NITRO' : 'Hit the gas') + ' right on GO for a launch boost</small>', '', 3); }
+
   /* ════════════════ AI ════════════════ */
   // Racing line + brake-aware speed; steers round the nearest thing ahead (another racer, a cruiser or traffic,
   // judged by how fast they are closing). aim: a lane to hold instead of the racing line (the police use it).
@@ -2124,6 +2294,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     ai.laneNow += (ai.lane - ai.laneNow) * Math.min(1, h * 0.8);
     var look = 12 + v * 0.45, target = aim != null ? aim : sampleAt(TR.line, TR, c.s + look) * 0.8 + ai.laneNow, thrCap = 1, brkMin = 0, best = 1e9;
     var wr = sampleAt(TR.wr, TR, c.s + look) - 1.7, wl = -(sampleAt(TR.wl, TR, c.s + look) - 1.7);
+    if (ai.p && aim == null && RACE) target = rivalAim(c, RACE, TR, h, target, wl, wr);
     // is there room to pass at lateral position d, from here to a bit past the obstacle?
     function blocked(d, upto) {
       var j, o2, g;
@@ -2157,11 +2328,12 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var desired = Math.atan2(target - c.d, look), k = sampleAt(TR.K, TR, c.s);
     var yawMax = Math.min(1.9, LAT * c.st.grip / Math.max(v, 7));
     var yawCmd = k * v + (desired - c.yaw) * 2.6;
-    var vt = sampleAt(TR.vb, TR, c.s + 4 + v * 0.25) * Math.sqrt(c.st.grip * ai.skill);
+    var vt = sampleAt(TR.vb, TR, c.s + 4 + v * 0.25) * Math.sqrt(c.st.grip * ai.skill) * (ai.p ? ai.vk || 1 : 1);
     var thr = v < vt - 1 ? 1 : v < vt + 0.5 ? 0.3 : 0, brk = v > vt + 2.5 ? clamp((v - vt) / 8, 0.2, 1) : 0;
     if (c.v < -0.5) { thr = 1; brk = 0; }
     var nitro = false;
-    if (c.tank > c.st.cap * 0.5 && vt > v + 14 && Math.abs(k) < 1 / 300) ai.nitroOn = true;
+    if (c.tank > c.st.cap * (ai.p ? 0.85 - 0.6 * ai.p.boost : 0.5) && vt > v + 14 && Math.abs(k) < 1 / 300) ai.nitroOn = true;
+    if (ai.p && ai.lift) thr = Math.min(thr, ai.lift);
     if (ai.nitroOn) { nitro = true; if (c.tank < 0.2 || vt < v + 4) ai.nitroOn = false; }
     c.inp.steer = clamp(yawCmd / yawMax, -1, 1); c.inp.thr = Math.min(thr, thrCap); c.inp.brk = Math.max(brk, brkMin); c.inp.nitro = nitro && !brkMin; c.inp.drift = false;
     // stuck nose-in against something: back up for a moment, wheel turned the other way, then try again
@@ -3604,7 +3776,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
         var gap = Math.abs(t.d - c.d) - (c.def.Wd + t.Wd) / 2, rel = c.v - t.dir * t.v;
         if (gap < 0 || gap > 1.25 || c.v < 22 || rel < 12) continue;
         var onc = t.dir < 0, cash = (onc ? 150 : 75) * (1 + Math.min(4, B.combo) * 0.5);
-        B.combo++; B.comboT = 3; B.nm++; B.cash += Math.round(cash / 5) * 5;
+        B.combo++; B.comboT = 3; B.nm++; goalHit(R, 'near', 1); B.cash += Math.round(cash / 5) * 5;
         c.tank = Math.min(c.st.cap, c.tank + (onc ? 0.55 : 0.35));
         popMsg(hi, (onc ? 'ONCOMING ' : '') + 'NEAR MISS' + (B.combo > 1 ? ' ×' + B.combo : ''), '+$' + (Math.round(cash / 5) * 5));
         sfx('nearmiss', 0.8);
@@ -3929,7 +4101,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       }
       if (!H.block && lap === R.laps && !me.finished && R.laps > 1) { roadblock(R); hudMsg(0, 'ROADBLOCK AHEAD<small>find the gap</small>', 'warn', 2.4); }
       if (H.block && !H.block.done && wrapD(me.s - H.block.s, TR.L) > 260) { H.block.cars.forEach(function (c) { c.gone = true; c.mesh.visible = false; c.d = 30; }); H.block.done = true; }
-      if (H.over === 'busted') { H.overT += dt; if (H.overT > 3 && !R.done) { R.done = true; showResults(); } }
+      if (H.over === 'busted') { H.overT += dt; if (H.overT > 3 && !R.done) { R.done = true; goalsSettle(R); showResults(); goalsResult(R); } }
     }
     R.cars.forEach(function (c) {
       if (c.wrecked && !c.gone) { c.wreckT += dt; if (c.smoke) c.smoke.material.opacity = 0.5 * (1 - c.wreckT / 8); if (c.wreckT > 8) { c.gone = true; c.mesh.visible = false; c.s = (c.s + TR.L / 2) % TR.L; c.d = 30; } }
@@ -3982,7 +4154,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     if (pts < 60 || D.t < 0.45) { D.pts = 0; return; }
     if (clean) {
       var cash = Math.round(pts / 8 / 5) * 5 * ((R.wx && R.wx.driftMult) || 1);
-      B.cash += cash; B.dpts = (B.dpts || 0) + pts; B.drifts = (B.drifts || 0) + 1; if (pts > (B.dbest || 0)) B.dbest = pts;
+      B.cash += cash; B.dpts = (B.dpts || 0) + pts; goalHit(R, 'drift', pts); B.drifts = (B.drifts || 0) + 1; if (pts > (B.dbest || 0)) B.dbest = pts;
       D.last = { pts: pts, cash: cash, t: 1.6, ok: true };
       if (D.t > 1.6) { c.turbo = Math.max(c.turbo, Math.min(1.2, 0.3 + D.t * 0.2)); }
       sfx('drift', Math.min(1, pts / 2500));
@@ -4128,7 +4300,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     else if (e[0] === 'nitro') sfx('nitro');
     else if (e[0] === 'spinout') { driftFail(R, c); hudMsg(hi, 'SPUN OUT<small>too much angle · counter-steer to catch it</small>', 'warn', 1.5); sfx('spin'); }
     else if (e[0] === 'slipready') { popMsg(hi, 'SLIPSTREAM FULL', 'pull out to slingshot'); sfx('slipready'); }
-    else if (e[0] === 'sling') { hudMsg(hi, 'SLINGSHOT', '', 0.9); sfx('sling'); c.cam.userData.shake = 0.15; }
+    else if (e[0] === 'wide') { popMsg(hi, e[2].name.split(' ')[0].toUpperCase() + ' RAN WIDE', 'you got in their head'); }
+    else if (e[0] === 'sling') { goalHit(R, 'sling', 1); hudMsg(hi, 'SLINGSHOT', '', 0.9); sfx('sling'); c.cam.userData.shake = 0.15; }
   }
   // the drift meter on the HUD: running points, multiplier, a bar for the angle; then the banked result (or LOST)
   function driftHud(H, c, dt) {
@@ -5015,7 +5188,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
         var gap = Math.abs(-ox * dz + oz * dx) - (c.def.Wd + t.Wd) / 2, tdot = Math.cos(t.th) * dx + Math.sin(t.th) * dz, rel = c.v - tdot * t.v;
         if (gap < 0 || gap > 1.25 || c.v < 22 || rel < 12) continue;
         var onc = tdot < -0.5, cash = (onc ? 150 : 75) * (1 + Math.min(4, B.combo) * 0.5) * (c.def.bike ? 2 : 1) * (c.def.nmMult || 1) * ((R.wx && R.wx.nmMult) || 1);   // 2026-11-16: a bike splitting lanes pays double; the limo ×3; the fog ×2
-        B.combo++; B.comboT = 3; B.nm++; B.cash += Math.round(cash / 5) * 5;
+        B.combo++; B.comboT = 3; B.nm++; goalHit(R, 'near', 1); B.cash += Math.round(cash / 5) * 5;
         c.tank = Math.min(c.st.cap, c.tank + (onc ? 0.55 : 0.35));
         popMsg(hi, (c.def.bike ? 'LANE SPLIT' : (onc ? 'ONCOMING ' : '') + 'NEAR MISS') + (B.combo > 1 ? ' ×' + B.combo : ''), '+$' + (Math.round(cash / 5) * 5));
         sfx('nearmiss', 0.8);
@@ -6722,7 +6895,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
         var sorted = R.racers.slice().sort(function (a, b) { if (!!a.busted !== !!b.busted) return a.busted ? 1 : -1; if (a.finished && b.finished) return a.finishT - b.finishT; if (a.finished) return -1; if (b.finished) return 1; return b.prog - a.prog; });
         sorted.forEach(function (o, q) { o.place = q + 1; });
         var lead = Math.max.apply(null, R.humans.map(function (hh) { return hh.prog; }));
-        R.racers.forEach(function (o) { if (o.human != null) { o.rub = 1; return; } var gap = o.prog - lead; o.rub = gap > 60 ? 1 - Math.min(0.1, (gap - 60) / 1400) : gap < -60 ? 1 + Math.min(0.07, (-gap - 60) / 1400) : 1; });
+        if (!R.story) { R.humans.forEach(function (o) { o.rub = 1; }); racePace(R); }
+        else R.racers.forEach(function (o) { if (o.human != null) { o.rub = 1; return; } var gap = o.prog - lead; o.rub = gap > 60 ? 1 - Math.min(0.1, (gap - 60) / 1400) : gap < -60 ? 1 + Math.min(0.07, (-gap - 60) / 1400) : 1; });
       }
       R.cars.forEach(function (o) { if (!o.cop || o.block) return; if (o.cop.mode !== 'chase' || !o.cop.tgt) { o.rub = 1; return; } var g = Math.hypot(o.cop.tgt.x - o.x, o.cop.tgt.z - o.z); o.rub = g > 60 ? 1 + Math.min(0.12, (g - 60) / 600) : 1.02; });
       R.ev.forEach(function (e) { raceEvent(R, e); });
@@ -6742,9 +6916,10 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       G_AIR = (STATIC.on ? 7 : 15) * (R.humans[0] && R.humans[0].def.lowG && !R.humans[0].foot ? R.humans[0].def.lowG : 1);
       if (R.cps && R.humans.every(function (hh) { return hh.finished; })) {
         R.wait += dt;
-        if (!R.done && (R.racers.every(function (o) { return o.finished || o.busted; }) || R.wait > 7)) { R.done = true; cityShowResults(); }
+        if (!R.done && (R.racers.every(function (o) { return o.finished || o.busted; }) || R.wait > 7)) { R.done = true; goalsSettle(R); cityShowResults(); goalsResult(R); }
       }
     }
+    raceCraft(R, dt);
     // place everything, cameras, engines
     var now = performance.now() / 1000;
     for (var j = 0; j < R.cars.length; j++) {
@@ -7008,7 +7183,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   /* ── HUD ── */
   var HUDS = [];
   function buildHud() {
-    var wrap = $('hudWrap'); wrap.innerHTML = ''; HUDS = [];
+    var wrap = $('hudWrap'); wrap.innerHTML = '<div id="tags"></div><div id="goals2"></div><div id="rvSay"></div>'; HUDS = [];
     var split = RACE.humans.length > 1, tt = RACE.type === 'tt', hp = RACE.type === 'hp';
     RACE.humans.forEach(function (h, i) {
       var d = document.createElement('div'); d.className = 'hud p' + i + (split ? ' split' : '') + (hp ? ' hpm' : '');
@@ -7055,6 +7230,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   }
   var hudTick = 0;
   function updateHud(dt) {
+    nameTags(RACE);
     hudTick += dt; var full = hudTick > 1 / 15; if (full) hudTick = 0;
     RACE.humans.forEach(function (h, i) {
       var H = HUDS[i]; if (!H) return;
@@ -7169,7 +7345,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       // keep the pack close: rivals ease off well ahead of the leading player, and push when well behind
       if (R.type !== 'tt' && R.humans.length) {
         var lead = Math.max.apply(null, R.humans.map(function (h) { return h.total; }));
-        R.racers.forEach(function (c) { if (c.human != null && !c.finished) return; if (c.human != null) { c.rub = 1; return; } var gap = c.total - lead; c.rub = gap > 60 ? 1 - Math.min(0.1, (gap - 60) / 1400) : gap < -60 ? 1 + Math.min(0.07, (-gap - 60) / 1400) : 1; });
+        if (!R.story) { R.humans.forEach(function (c) { c.rub = 1; }); racePace(R); }
+        else R.racers.forEach(function (c) { if (c.human != null && !c.finished) return; if (c.human != null) { c.rub = 1; return; } var gap = c.total - lead; c.rub = gap > 60 ? 1 - Math.min(0.1, (gap - 60) / 1400) : gap < -60 ? 1 + Math.min(0.07, (-gap - 60) / 1400) : 1; });
         // cruisers close in hard from far back, then match pace
         R.cars.forEach(function (c) { if (!c.cop || c.block) return; if (c.cop.mode !== 'chase' || !c.cop.tgt) { c.rub = 1; return; } var g = wrapD(c.cop.tgt.s - c.s, TR.L); c.rub = g > 60 ? 1 + Math.min(0.12, (g - 60) / 600) : 1.02; });
       }
@@ -7182,9 +7359,10 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       // the end
       if (R.humans.every(function (h) { return h.finished; })) {
         R.wait += dt;
-        if (!R.done && (R.racers.every(function (c) { return c.finished || c.busted; }) || R.wait > 6)) { R.done = true; showResults(); }
+        if (!R.done && (R.racers.every(function (c) { return c.finished || c.busted; }) || R.wait > 6)) { R.done = true; goalsSettle(R); showResults(); goalsResult(R); }
       }
     }
+    raceCraft(R, dt);
     // place everything and drive the cameras / engines
     var now = performance.now() / 1000;
     for (var j = 0; j < R.cars.length; j++) {
