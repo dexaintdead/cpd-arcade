@@ -7355,7 +7355,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function dgSt(c) { c.dg = { g: 0, rpm: 0, rev: 0.15, heat: 0, cut: 0, bog: 0, spin: 0, lane: 0, was: false, st: 0, perf: 0, good: 0, blown: false, trap: 0, grade: null, at: 0.94, think: 0 }; c.rl = c.rlV = c.pt = c.ptV = 0; }
   function startDrag(S, opt) {
     opt = opt || {}; LAST = { type: 'drag', def: S, opt: opt }; endRace(true);
-    var def = TRACKS[S.t], W = loadWorld(def), TR = W.TR, PK = opt.pink, L = PK ? { n: 'Pink slip', q: 0.81, k: 0.975, pay: 0 } : DLV[DRAG.lv]; TR.theme = def.theme;
+    var def = TRACKS[S.t], W = loadWorld(def), TR = W.TR, PK = opt.pink, L = PK ? { n: 'Pink slip', q: 0.82, k: 0.98, pay: 0 } : DLV[DRAG.lv]; TR.theme = def.theme;
     var u = myCar(SAVE.car), me = newCar(CAR[SAVE.car], u, u.paint, 'You', 0), racers = [], used = [me.paint], names = RIVALS.slice(), T0 = TIERS[SAVE.car] == null ? 1 : TIERS[SAVE.car];
     // rivals bring something near your car's class and are tuned to it: the shifting decides it
     var pool = CARS.filter(function (c) { return !c.bike && Math.abs((TIERS[c.id] == null ? 1 : TIERS[c.id]) - T0) <= 1.6; }).map(function (c) { return c.id; }), myLane = PK ? 1 : 1 + Math.floor(Math.random() * 2);
