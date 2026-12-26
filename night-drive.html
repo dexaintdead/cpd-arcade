@@ -280,6 +280,9 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 @media(max-height:460px){#repHud{top:calc(max(8px,env(safe-area-inset-top)) + 84px)}#repHud i{width:110px}#orAsk{top:58%}#orBar{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:41%;width:25vw}body.outrun #rvSay{opacity:0!important}}
 @media(max-width:560px) and (orientation:portrait){#orBar{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);left:26%;width:44vw}body.outrun #rvSay{opacity:0!important}}
 #cityRep{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 14px}.rpc{display:flex;align-items:center;gap:10px;padding:7px 16px 7px 7px;border-radius:40px;background:rgba(8,10,18,.6);text-align:left}.rpc i{width:42px;height:42px;border-radius:50%;background:#1b2030 center 20%/cover;border:2px solid #fff;flex:none}.rpc b{display:block;font:800 13px var(--ui);color:#fff}.rpc span{font:600 12px var(--ui);color:#b9c2d6}.rpc.own{box-shadow:inset 0 0 0 1px rgba(255,194,58,.8)}.rpc.own b{color:#ffc23a}
+#sPink{margin:auto auto 0}.pkBox{padding:14px 22px 18px;border-radius:18px;background:rgba(8,10,18,.74);max-width:900px;margin:0 auto}.pkBox .h2{margin:0 0 8px;color:#ff7a8a}.pkBox .p{margin:10px auto 12px}
+#pkVs{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,34px)}#pkVs em{font:900 clamp(18px,2.6vw,30px) var(--hud);color:#ff4a5a}.pks{display:flex;flex-direction:column;text-align:right;min-width:0}.pks.r{flex-direction:row;align-items:center;gap:12px;text-align:left}.pks.r>div{display:flex;flex-direction:column}.pks span{font:700 12px var(--ui);color:#b9c2d6}.pks b{font:800 clamp(16px,2vw,22px) var(--ui);color:#fff}.pks small{font:700 12px var(--ui);color:#ffd27a}.pks i{width:56px;height:56px;border-radius:50%;background:#1b2030 center 20%/cover;border:2px solid #fff;flex:none}
+@media(max-width:560px){#pkVs em{font-size:16px}.pks i{width:40px;height:40px}.pkBox{padding:12px 12px 14px}}@media(max-height:460px){.pkBox{padding:8px 16px 10px}.pkBox .h2{display:none}.pkBox .p{margin:6px auto 8px;font-size:12px}.pks i{width:40px;height:40px}}
 #tags{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
 #tags div{position:absolute;left:0;top:0;text-align:center;font-family:var(--hud);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6);will-change:transform}
 #tags b{display:block;font-weight:900;font-size:14px;letter-spacing:.1em}#tags i{display:block;font:800 11px var(--hud);font-style:normal;color:#dfe6f5;opacity:.8}#tags [hidden]{display:none}
@@ -412,7 +415,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     <h2 class="h2">Drag Racing</h2>
     <p class="p">Four lanes, one straight, and you work the gearbox. Get the needle in the green on GO, shift in the green every time, slide round the traffic, and don't cook the engine. Rivals bring cars in your class, so the shifting decides it.</p>
     <div class="tracks" id="dgList"></div>
-    <div class="carpick cityopts"><button class="mi" type="button" data-dg="lv">Rivals: <span id="dgLv"></span></button><button class="mi" type="button" data-go="garage">Car: <span id="dgCar"></span></button></div>
+    <div class="carpick cityopts"><button class="mi" type="button" data-dg="lv">Rivals: <span id="dgLv"></span></button><button class="mi" type="button" data-go="garage">Car: <span id="dgCar"></span></button><button class="mi" type="button" data-pk="open">Race for pink slips</button></div>
     <div class="row"><button class="mi ghost" type="button" data-go="back">◀ Back</button></div>
   </section>
 
@@ -459,6 +462,11 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     </div>
   </section>
 
+  <!-- pink slips -->
+  <section class="scr" id="sPink" hidden>
+    <div class="pkBox"><h2 class="h2">Pink Slips</h2><div id="pkVs"></div><p class="p" id="pkTxt"></p><div class="row" id="pkBtns"></div></div>
+  </section>
+
   <!-- settings -->
   <section class="scr" id="sSettings" hidden>
     <div class="box">
@@ -501,7 +509,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       <button class="mi" type="button" data-go="restart">Restart</button>
       <button class="mi" type="button" data-go="reset" id="pzReset">Reset car (T)</button>
       <button class="mi ghost" type="button" data-go="settings">Settings</button>
-      <button class="mi ghost" type="button" data-go="quit">Quit to menu</button>
+      <button class="mi ghost" type="button" data-go="quit" id="pzQuit">Quit to menu</button>
     </div>
     <div id="ledger" class="led" hidden></div>
   </section>
@@ -539,7 +547,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
 <script>
 (function () {
   'use strict';
-  var GAME_ID = 'night-drive', BUILD = '2026122608-nd';
+  var GAME_ID = 'night-drive', BUILD = '2026122609-nd';
   var $ = function (id) { return document.getElementById(id); };
   var EMBED = false; try { EMBED = window.top !== window; } catch (e) { EMBED = true; }
   function post(type, extra) { try { if (EMBED) window.parent.postMessage(Object.assign({ arcade: type, game: GAME_ID }, extra || {}), '*'); } catch (e) {} }
@@ -762,8 +770,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function persist() { ls('nd_save', JSON.stringify(SAVE)); ls('arcade_best_' + GAME_ID, String(SAVE.wins || 0)); }
   // money is lifetime earned minus lifetime spent (both only grow), so cloud saves from two devices merge safely
   function addCash(n) { n = Math.round(n); if (n > 0) SAVE.earned += n; else SAVE.spent = Math.min(SAVE.earned, SAVE.spent - n); SAVE.cash = SAVE.earned - SAVE.spent; SAVE.cash_at = Date.now(); persist(); }
-  window.addEventListener('storage', function (e) { if (e.key === 'nd_save') { loadSave(); if (UI.cur) UI.refresh(); } });
-  window.addEventListener('arcade:sync', function () { loadSave(); if (UI.cur) UI.refresh(); });
+  window.addEventListener('storage', function (e) { if (e.key === 'nd_save' || e.key === 'nd_pink') { loadSave(); PINK = pinkLoad(); pinkFix(); if (UI.cur) UI.refresh(); } });
+  window.addEventListener('arcade:sync', function () { loadSave(); pinkFix(); if (UI.cur) UI.refresh(); });
   var SET = Object.assign({ sound: true, music: true, units: 'mph', cam: 0 }, lsj('nd_settings') || {});
   var FREE = Object.assign({ laps: 3, rivals: 5, diff: 1, traffic: 2, police: 1 }, lsj('nd_free') || {});
   function saveFree() { ls('nd_free', JSON.stringify(FREE)); }
@@ -5598,7 +5606,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   }
   function endCityExtras(R) {
     var sc = R.W.S.scene; repOff();
-    (R.beacons || []).forEach(function (b) { sc.remove(b); }); (R.markers || []).concat(R.dmarks || [], R.bmarks || []).forEach(function (m) { sc.remove(m.mesh); });
+    (R.beacons || []).forEach(function (b) { sc.remove(b); }); (R.markers || []).concat(R.dmarks || [], R.bmarks || [], R.pmarks || []).forEach(function (m) { sc.remove(m.mesh); });
     if (R.arrow) sc.remove(R.arrow);
     footCopsClear(R); if (R.job && R.job.beacon) sc.remove(R.job.beacon); if (R.wx && R.wx.cur) wxEnd(R); $('jobHud').hidden = true;
     staticOff(R); walkersDispose(R); oddDispose(R); castDispose(R); R.humans.forEach(function (h) { if (h.foot) footEnd(R, h); }); $('fPrompt').hidden = true;
@@ -6972,7 +6980,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
         hh.eng.set(rpm, hh.inp.thr, hh.drift ? 0.9 : hh.touch ? 0.5 : (hh.inp.brk > 0.5 && v > 15 ? 0.4 : 0), hh.boost);
       }
     });
-    if (!R.outrun) dragMeetStep(R, dt); if (R.state === 'run') repFrame(R, dt); if (R.goDrag) { sfx('ok'); var gd = R.goDrag; startDrag(STRIPS[gd.k], { back: gd.back }); return; }
+    if (!R.outrun) dragMeetStep(R, dt); if (R.state === 'run') { repFrame(R, dt); pinkStep(R, dt); } if (R.goPink) { sfx('ok'); var gp = R.goPink; endRace(); UI.show('sTitle', true); pinkOpen(gp); return; } if (R.goDrag) { sfx('ok'); var gd = R.goDrag; startDrag(STRIPS[gd.k], { back: gd.back }); return; }
     if (R.goRace != null && !R.outrun) { sfx('ok'); startCity(CITY, Object.assign({}, CITY_OPT, { mode: 'race', race: R.goRace })); return; }   // stopped in a start light
     cityGuides(R);
     updateHud(dt);
@@ -7047,6 +7055,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       if (cq) { x.fillStyle = '#ffb050'; x.strokeStyle = '#000'; x.lineWidth = 1.5 * lw * S; x.beginPath(); x.arc(cq[0], cq[1], 7 * lw * S, 0, 7); x.fill(); x.stroke(); }
     }
     cityMapIcons(x, P, lw, S);
+    if (R.pmarks) R.pmarks.forEach(function (m) { var q = P(m.node.x, m.node.z); x.fillStyle = '#ff3626'; x.beginPath(); x.arc(q[0], q[1], 7 * lw * S, 0, 7); x.fill(); });
     if (R.bmarks) R.bmarks.forEach(function (m) { var q = P(m.node.x, m.node.z); x.fillStyle = '#ffc23a'; x.beginPath(); x.arc(q[0], q[1], 8 * lw * S, 0, 7); x.fill(); });
     if (R.outs) R.outs.forEach(function (c) { var q = P(c.x, c.z), p = PERSONA[c.name]; x.fillStyle = p ? CAST[p.k].c : '#fff'; x.beginPath(); x.arc(q[0], q[1], 5 * lw * S, 0, 7); x.fill(); x.strokeStyle = '#000'; x.lineWidth = 1.5 * lw * S; x.stroke(); });
     if (R.dmarks) R.dmarks.forEach(function (m) { var q = P(m.node.x, m.node.z); x.fillStyle = '#ff3b9a'; x.beginPath(); x.arc(q[0], q[1], 6 * lw * S, 0, 7); x.fill(); });
@@ -7139,7 +7148,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     WORLD = { def: def, TR: TR, S: S };
     return WORLD;
   }
-  function owned(id) { return !!SAVE.cars[id]; }
+  function owned(id) { return !!SAVE.cars[id] && !(PINK && PINK.held[id]); }
   function myCar(id) { var c = SAVE.cars[id] || { eng: 0, tire: 0, nitro: 0, paint: CAR[id].paint }; return c; }
 
   // type: gp (Grand Prix), free (Free Race), hp (Hot Pursuit), tt (Time Trial), 2p (split screen)
@@ -7205,6 +7214,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   }
   function endRace(keepWorld) {
     if (!RACE) return;
+    if (RACE.pink && RACE.state === 'run' && !RACE.pink.done) { var pm = RACE.humans[0]; pinkSettle(RACE, !!pm.finished && !pm.dnf && pm.place === 1); }   // walking out after GO is losing
     RACE.humans.forEach(function (h) { if (h.eng) h.eng.stop(); });
     RACE.cars.concat(RACE.traffic || []).forEach(function (c) { if (c.mesh) { RACE.W.S.scene.remove(c.mesh); c.mesh.traverse(function (o) { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); }); } });
     if (RACE.tl) [RACE.tl.head, RACE.tl.tail].forEach(function (p) { RACE.W.S.scene.remove(p); p.geometry.dispose(); });
@@ -7345,22 +7355,23 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function dgSt(c) { c.dg = { g: 0, rpm: 0, rev: 0.15, heat: 0, cut: 0, bog: 0, spin: 0, lane: 0, was: false, st: 0, perf: 0, good: 0, blown: false, trap: 0, grade: null, at: 0.94, think: 0 }; c.rl = c.rlV = c.pt = c.ptV = 0; }
   function startDrag(S, opt) {
     opt = opt || {}; LAST = { type: 'drag', def: S, opt: opt }; endRace(true);
-    var def = TRACKS[S.t], W = loadWorld(def), TR = W.TR, L = DLV[DRAG.lv]; TR.theme = def.theme;
+    var def = TRACKS[S.t], W = loadWorld(def), TR = W.TR, PK = opt.pink, L = PK ? { n: 'Pink slip', q: 0.82, k: 0.98, pay: 0 } : DLV[DRAG.lv]; TR.theme = def.theme;
     var u = myCar(SAVE.car), me = newCar(CAR[SAVE.car], u, u.paint, 'You', 0), racers = [], used = [me.paint], names = RIVALS.slice(), T0 = TIERS[SAVE.car] == null ? 1 : TIERS[SAVE.car];
     // rivals bring something near your car's class and are tuned to it: the shifting decides it
-    var pool = CARS.filter(function (c) { return !c.bike && Math.abs((TIERS[c.id] == null ? 1 : TIERS[c.id]) - T0) <= 1.6; }).map(function (c) { return c.id; }), myLane = 1 + Math.floor(Math.random() * 2);
+    var pool = CARS.filter(function (c) { return !c.bike && Math.abs((TIERS[c.id] == null ? 1 : TIERS[c.id]) - T0) <= 1.6; }).map(function (c) { return c.id; }), myLane = PK ? 1 : 1 + Math.floor(Math.random() * 2);
     for (var i = 0; i < 4; i++) {
+      if (PK && (i === 0 || i === 3)) continue;
       var c; if (i === myLane) c = me; else {
         var id = pool[Math.floor(Math.random() * pool.length)], paint; do { paint = Math.floor(Math.random() * PAINTS.length); } while (used.indexOf(paint) >= 0 && used.length < PAINTS.length); used.push(paint);
-        c = newCar(CAR[id], { eng: u.eng, tire: u.tire, nitro: u.nitro }, paint, names.splice(Math.floor(Math.random() * names.length), 1)[0], null); var k = L.k * (1 + (i - 1.5) * 0.008 + rnd(-0.008, 0.008));
+        c = newCar(CAR[id], { eng: u.eng, tire: u.tire, nitro: u.nitro }, paint, names.splice(Math.floor(Math.random() * names.length), 1)[0], null); if (PK) { id = PK.car; paint = PK.paint; c = newCar(CAR[id], { eng: 1, tire: 1, nitro: 1 }, paint, PK.name, null); } var k = L.k * (1 + (i - 1.5) * 0.008 + rnd(-0.008, 0.008));
         c.st = Object.assign({}, c.st, { top: me.st.top * lerp(1, c.st.top / me.st.top, 0.15) * k, acc: me.st.acc * lerp(1, c.st.acc / me.st.acc, 0.15) * k, cap: me.st.cap }); c.ai = { drag: 1, q: clamp(L.q + rnd(-0.06, 0.06), 0.3, 0.99) };
       }
       dgSt(c); c.dg.lane = i; c.d = DLANE[i]; c.total = -3; c.s = ((-3 % TR.L) + TR.L) % TR.L; c.tank = c.st.cap * 0.6; c.mesh = makeCar(c.def, c.paint, { beam: c.human != null ? 0.5 : 0.32 }); W.S.scene.add(c.mesh); racers.push(c);
     }
-    RACE = { type: 'drag', drag: S, lvl: L, race: { place: S.p + ' · ' + S.tag, name: S.n }, def: def, TR: TR, W: W, cars: racers.slice(), racers: racers, humans: [me], laps: 1, t: -4.6, state: 'count', ev: [], wait: 0, ghost: null, rec: [], recT: 0, msgs: [], cd: 5, done: false, diff: DIFFS[1], traffic: [], tl: null, slow: 0, craft: 1 };
+    RACE = { type: 'drag', drag: S, lvl: L, race: { place: S.p + ' · ' + S.tag, name: S.n }, def: def, TR: TR, W: W, cars: racers.slice(), racers: racers, humans: [me], laps: 1, t: -4.6, state: 'count', ev: [], wait: 0, ghost: null, rec: [], recT: 0, msgs: [], cd: 5, done: false, diff: DIFFS[1], traffic: [], tl: null, slow: 0, craft: 1, pink: PK ? Object.assign({}, PK) : null };
     RACE.bonus = [{ cash: 0, nm: 0, combo: 0, comboT: 0, td: 0, ctd: 0, wrecks: 0, esc: 0, pulled: 0 }];
     // traffic: a few slow cars in the lanes ahead, never two abreast without a way through
-    var n = S.traffic + (DRAG.lv === 2 ? 1 : 0), all = makeTraffic(RACE, 2), keep = []; all.forEach(function (t) { if (t.dir > 0 && keep.length < n) keep.push(t); else { W.S.scene.remove(t.mesh); } });
+    var n = S.traffic + (DRAG.lv === 2 && !PK ? 1 : 0), all = makeTraffic(RACE, 2), keep = []; all.forEach(function (t) { if (t.dir > 0 && keep.length < n) keep.push(t); else { W.S.scene.remove(t.mesh); } });
     keep.forEach(function (t, j) { t.s = lerp(0.34, 0.86, (j + 0.5) / keep.length) * S.len + rnd(-12, 12); t.d = t.lane = DLANE[Math.floor(Math.random() * 4)]; t.v = t.vWant = 11 + Math.random() * 3; }); RACE.traffic = keep; RACE.tl = trafficLights(RACE);
     setupPolice(RACE, 0); RACE.sparks = makeSparks(RACE); RACE.tfx = makeTyreFx(RACE, W.S.scene); if (W.S.refl) W.S.refl.hide.push(RACE.tfx.skid);
     me.eng = Engine(0); me.cam = CAMS[0]; me.cam.userData = {}; placeCar(me, TR); updateCam(me.cam, me, TR, 0.016, SET.cam, true);
@@ -7438,13 +7449,13 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function dragResults(R) {
     var S = R.drag, me = R.humans[0], rows = R.racers.map(function (c) { return { c: c, t: c.finished ? c.finishT : R.t + (S.len - c.total) / Math.max(10, c.v) }; }).sort(function (a, b) { return a.t - b.t; }), place = rows.findIndex(function (r) { return r.c === me; }) + 1, B = R.bonus[0], G = me.dg;
     var prize = me.dnf ? 0 : Math.round(S.pay * R.lvl.pay * [1, 0.4, 0.2, 0.05][place - 1] / 50) * 50, ms = Math.round(me.finishT * 1000), old = DRAG.best[S.id], rec = !me.dnf && (!old || ms < old); if (rec) { DRAG.best[S.id] = ms; dragSave(); }
-    addCash(prize + B.cash); SAVE.races++; persist();
+    if (R.pink) pinkSettle(R, place === 1 && !me.dnf); addCash(prize + B.cash); SAVE.races++; persist();
     $('rBig').textContent = me.dnf ? 'Engine blown' : place === 1 ? 'You win' : ['', '2nd', '3rd', '4th'][place - 1] + ' place'; $('rTrack').textContent = 'Drag · ' + S.n + ' · ' + S.tag + ' · ' + R.lvl.n;
     $('rTable').innerHTML = rows.map(function (r, i) { return '<tr' + (r.c === me ? ' class="you"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(r.c.name) + '<small>' + esc(r.c.def.name) + '</small></td><td class="r">' + (r.c.dnf ? 'DNF' : r.t.toFixed(3) + ' s') + '<small>' + (r.c.dg.trap ? dgSpd(r.c.dg.trap) : '') + '</small></td></tr>'; }).join('');
     $('rGoals').hidden = false; $('rGoals').innerHTML = '<span class="' + (/PERF/.test(G.launch || '') ? 'ok' : '') + '">' + esc((G.launch || '').toLowerCase()) + '</span><span class="' + (G.perf ? 'ok' : '') + '">' + G.perf + ' perfect shift' + (G.perf === 1 ? '' : 's') + '</span>' + (B.nm ? '<span class="ok">' + B.nm + ' near miss' + (B.nm === 1 ? '' : 'es') + '</span>' : '');
     $('rPrize').textContent = prize + B.cash ? '+ ' + money(prize + B.cash) : ''; $('rNote').textContent = (rec && old ? 'New best, by ' + ((old - ms) / 1000).toFixed(3) + ' s' : rec ? 'First time on the board' : DRAG.best[S.id] ? 'Your best: ' + (DRAG.best[S.id] / 1000).toFixed(3) + ' s' : '') + (B.cash ? ' · skill cash ' + money(B.cash) : '');
-    $('rBtns').innerHTML = '<button class="mi" type="button" data-r="again">Run it again</button>' + (LAST.opt.back ? '<button class="mi" type="button" data-r="droam">Back to the city</button>' : '<button class="mi ghost" type="button" data-r="strips">Other strips</button>') + '<button class="mi ghost" type="button" data-r="garage">Garage</button><button class="mi ghost" type="button" data-r="menu">Menu</button>';
-    STATE = 'results'; $('touch').hidden = true; UI.show('sResults', true); $('ui').classList.add('dim'); musicStart('results'); var hd = ['strip', 'nyc', 'miami', 'vegas', 'strip'][STRIPS.indexOf(S)]; repLine(hd, me.dnf ? 0 : repPlace(hd, place, [0.6, 0.85, 1.2][DRAG.lv])); post('over', { score: SAVE.wins, place: place, mode: 'drag', track: S.id });
+    if (R.pink) pinkResult(R); else $('rBtns').innerHTML = '<button class="mi" type="button" data-r="again">Run it again</button>' + (LAST.opt.back ? '<button class="mi" type="button" data-r="droam">Back to the city</button>' : '<button class="mi ghost" type="button" data-r="strips">Other strips</button>') + '<button class="mi ghost" type="button" data-r="garage">Garage</button><button class="mi ghost" type="button" data-r="menu">Menu</button>';
+    STATE = 'results'; $('touch').hidden = true; UI.show('sResults', true); $('ui').classList.add('dim'); musicStart('results'); var hd = ['strip', 'nyc', 'miami', 'vegas', 'strip'][STRIPS.indexOf(S)]; repLine(hd, me.dnf || (R.pink && (place > 1 || R.pink.rematch)) ? 0 : repPlace(hd, place, R.pink ? 1.2 : [0.6, 0.85, 1.2][DRAG.lv])); post('over', { score: SAVE.wins, place: place, mode: 'drag', track: S.id });
   }
   /* the instruments: a big rev counter with the green zone, gear, speed, heat and nitro; and who's where along the strip */
   function dragHud(R) {
@@ -7609,6 +7620,83 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   }
   function PADDED() { try { return !!pad(0); } catch (e) { return false; } }
   function repMenu() { var e = $('cityRep'); if (!e) return; e.innerHTML = HOODS.map(function (d) { var H = HOOD[d], p = PERSONA[H.b], own = REP.own[d]; return '<div class="rpc' + (own ? ' own' : '') + '"><i style="background-image:url(' + castPortrait(p.k, 128) + ');border-color:' + CAST[p.k].c + '"></i><div><b>' + (own ? '♛ ' : '') + esc(H.n) + '</b><span>' + (own ? 'Yours' : REP.rep[d] >= REP_FULL ? esc(H.b) + ' is waiting' : 'Rep ' + Math.floor(REP.rep[d]) + '/' + REP_FULL + ' · ' + esc(H.b)) + '</span></div></div>'; }).join(''); }
+
+  /* ════════════════ 2026-12-26 · PINK SLIPS ════════════════
+     One on one, one strip, your car for theirs. Win and it's yours, paint and upgrades and all. Lose and they drive yours
+     until you win it back (free, in whatever else you own) or buy it back for 40%.
+     The cloud save only ever adds cars, so a lost one stays in nd_save and is marked as held here (nd_pink, this device):
+     owned() says no while somebody else has it. The Pocket Rocket can't be staked, so there's always a car to drive. */
+  function pinkLoad() { var r = lsj('nd_pink') || {}, o = { held: {}, won: Math.max(0, r.won | 0), lost: Math.max(0, r.lost | 0) }; Object.keys(r.held || {}).forEach(function (k) { if (CAR[k] && k !== 'hatch' && RIVALS.indexOf(r.held[k]) >= 0) o.held[k] = r.held[k]; }); return o; }
+  var PINK = pinkLoad(); pinkFix();
+  function pinkSave() { ls('nd_pink', JSON.stringify(PINK)); }
+  function pinkBest() { var b = 'hatch'; CARS.forEach(function (c) { if (owned(c.id) && c.price > CAR[b].price) b = c.id; }); return b; }
+  function pinkFix() { if (!SAVE || !PINK) return; Object.keys(PINK.held).forEach(function (k) { if (!SAVE.cars[k]) delete PINK.held[k]; }); if (PINK.held[SAVE.car]) SAVE.car = pinkBest(); }
+  function pinkOk() { return SAVE.car !== 'hatch'; }
+  function first(n) { return n.split(' ')[0]; }
+  function pinkRoll(back) {   // who turns up: something from three quarters to about twice what yours is worth, one you haven't got if there is one
+    var mine = CAR[SAVE.car], old = UI.pk && UI.pk.car, L = CARS.filter(function (c) { return !c.bike && c.id !== mine.id && c.id !== 'hatch' && !PINK.held[c.id] && c.price >= mine.price * 0.55 && c.price <= mine.price * 2.1; });
+    if (!L.length) L = CARS.filter(function (c) { return !c.bike && c.id !== mine.id && c.id !== 'hatch' && !PINK.held[c.id]; }).sort(function (a, b) { return Math.abs(a.price - mine.price) - Math.abs(b.price - mine.price); }).slice(0, 2);
+    if (!L.length) L = [mine];
+    var N = L.filter(function (c) { return !owned(c.id); }); if (N.length) L = N; if (L.length > 1) L = L.filter(function (c) { return c.id !== old; });
+    var c = L[Math.floor(Math.random() * L.length)], busy = Object.keys(PINK.held).map(function (k) { return PINK.held[k]; }), names = RIVALS.filter(function (n) { return busy.indexOf(n) < 0 && !(UI.pk && UI.pk.name === n); }), p; do { p = Math.floor(Math.random() * PAINTS.length); } while (p === myCar(SAVE.car).paint);
+    UI.pk = { name: names[Math.floor(Math.random() * names.length)] || RIVALS[0], car: c.id, paint: p, k: Math.floor(Math.random() * STRIPS.length), back: back || null, stake: SAVE.car };
+  }
+  function pinkRematch(id) { UI.pk = { name: PINK.held[id], car: id, paint: myCar(id).paint, k: Math.floor(Math.random() * STRIPS.length), back: null, rematch: true }; }
+  function pinkOpen(back) { if (pinkOk()) pinkRoll(back); else UI.pk = { none: true, back: back || null }; UI.show('sPink'); }
+  function pinkCars() {   // both cars on the garage floor
+    var G = garageScene(), K = UI.pk, u = myCar(SAVE.car), key = 'pk' + SAVE.car + u.paint + (K.none ? '' : K.car + K.paint) + (PHOTO[SAVE.car] ? 'p' : '') + (PHOTO[K.car] ? 'p' : ''); if (G.key === key) return;
+    pinkClear(); garageCar(SAVE.car, u.paint); if (!K.none) { G.car.position.z = 1.5; G.car2 = makeCar(CAR[K.car], K.paint, { env: G.env, bare: true }); G.car2.position.z = -1.5; G.scene.add(G.car2); } G.key = key; G.pk = true; resize();
+  }
+  function pinkClear() { var G = GAR; if (!G) return; if (G.car2) { G.scene.remove(G.car2); G.car2.traverse(function (o) { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); }); G.car2 = null; } if (G.car) G.car.position.z = 0; if (G.pk) { G.pk = false; G.key = ''; resize(); } }
+  function renderPink() {
+    var K = UI.pk || { none: true }, me = CAR[SAVE.car], h; pinkCars();
+    if (K.none) { $('pkVs').innerHTML = '<div class="pks"><span>Your car</span><b>' + esc(me.name) + '</b><small>not worth anybody\'s while</small></div>'; $('pkTxt').textContent = 'Nobody puts their car up against a ' + me.name + '. Drive something worth taking.'; h = '<button class="mi" type="button" data-go="garage">Garage</button>'; }
+    else {
+      var c = CAR[K.car], S = STRIPS[K.k], P = PERSONA[K.name], own = owned(c.id);
+      $('pkVs').innerHTML = '<div class="pks"><span>' + (K.rematch ? 'You drive' : 'You put up') + '</span><b>' + esc(me.name) + '</b><small>' + (K.rematch ? 'nothing to lose' : 'worth ' + money(me.price)) + '</small></div><em>VS</em><div class="pks r"><i style="background-image:url(' + castPortrait(P.k, 128) + ');border-color:' + CAST[P.k].c + '"></i><div><span>' + esc(K.name) + (K.rematch ? ' has your' : ' puts up') + '</span><b>' + esc(c.name) + '</b><small>worth ' + money(c.price) + '</small></div></div>';
+      $('pkTxt').textContent = S.n + ', ' + S.tag.toLowerCase() + ', one on one. ' + (K.rematch ? 'Win and you get your ' + c.name + ' back.' : own ? 'You already have a ' + c.name + ', so a win pays ' + money(c.price * 0.5) + '. Lose and ' + first(K.name) + ' drives away in your ' + me.name + '.' : 'Win and the ' + c.name + ' is yours. Lose, blow the engine or quit after GO, and ' + first(K.name) + ' drives away in your ' + me.name + '.');
+      h = '<button class="mi" type="button" data-pk="go">' + (K.rematch ? 'Race ' + esc(first(K.name)) : 'Race for slips') + '</button>' + (K.rematch ? '' : '<button class="mi ghost" type="button" data-pk="roll">Find someone else</button>');
+    }
+    $('pkBtns').innerHTML = h + '<button class="mi ghost" type="button" data-go="back">' + (K.back ? 'Back to the city' : '◀ Back') + '</button>';
+  }
+  function pinkClick(d) {
+    if (d === 'open') { sfx('ok'); pinkOpen(null); }
+    else if (d === 'roll') { sfx('move'); pinkRoll(UI.pk.back); renderPink(); UI.focus($('pkBtns').children[1]); }
+    else if (d === 'go') { var K = UI.pk; if (!K || K.none || (!K.rematch && K.stake !== SAVE.car)) { pinkOpen(K && K.back); return; } sfx('ok'); startDrag(STRIPS[K.k], { back: K.back, pink: K }); }
+    else if (/^re:/.test(d)) { var id = d.slice(3); if (!PINK.held[id]) return; sfx('ok'); pinkRematch(id); UI.show('sPink'); }
+    else if (/^buy:/.test(d)) { var b = d.slice(4), n = PINK.held[b], $c = Math.round(CAR[b].price * 0.4); if (!n) return; if (SAVE.cash < $c) { sfx('no'); return; } delete PINK.held[b]; pinkSave(); SAVE.car = b; addCash(-$c); sfx('cash'); renderGarage('Paid up. ' + first(n) + ' gave the ' + CAR[b].name + ' back.'); UI.focus(document.querySelector('#sGarage [data-gc="' + UI.gsel + '"]')); }
+  }
+  function pinkSettle(R, won) {   // once per race, whatever way it ended
+    var K = R.pink; if (!K || K.done) return; K.done = true; K.win = won; var id = K.car;
+    if (won) { PINK.won++; if (K.rematch) { delete PINK.held[id]; SAVE.car = id; } else if (owned(id)) { K.cash = Math.round(CAR[id].price * 0.5); addCash(K.cash); } else { SAVE.cars[id] = { eng: 1, tire: 1, nitro: 1, paint: K.paint }; K.got = true; } }
+    else if (!K.rematch) { PINK.lost++; PINK.held[K.stake] = K.name; pinkFix(); }
+    pinkSave(); persist();
+  }
+  function pinkResult(R) {
+    var K = R.pink, c = CAR[K.car], n = first(K.name), P = PERSONA[K.name], b;
+    $('rBig').textContent = K.win ? (K.rematch ? 'You got it back' : 'You win the slip') : K.rematch ? 'Not this time' : 'You lost your car';
+    $('rTrack').textContent = 'Pink slips · ' + R.drag.n + ' · ' + R.drag.tag;
+    $('rPrize').textContent = K.win ? (K.cash ? '+ ' + money(K.cash) : c.name + (K.rematch ? ' is home' : ' is yours')) : K.rematch ? n + ' still has your ' + c.name : n + ' has your ' + CAR[K.stake].name;
+    $('rNote').textContent = K.win ? (K.got ? 'It comes with a stage of engine, tires and nitro.' : '') : K.rematch ? 'You can try again as often as you like.' : 'It\'s waiting in the garage: win it back for free, or buy it back for ' + money(CAR[K.stake].price * 0.4) + '.';
+    b = K.win ? (K.got ? '<button class="mi" type="button" data-pr="drive">Drive it</button>' : '') : '<button class="mi" type="button" data-pr="re">Race ' + esc(n) + ' to win it back</button>';
+    $('rBtns').innerHTML = b + (K.back ? '<button class="mi' + (b ? ' ghost' : '') + '" type="button" data-r="droam">Back to the city</button>' : '<button class="mi' + (b ? ' ghost' : '') + '" type="button" data-pr="more">Another slip</button>') + '<button class="mi ghost" type="button" data-r="garage">Garage</button><button class="mi ghost" type="button" data-r="menu">Menu</button>';
+    if (P) { R.sayOff = 1e9; $('rNote').insertAdjacentHTML('beforeend', '<br><i>“' + esc(K.win ? P.dn[PINK.won % 3] : P.up[PINK.lost % 3]) + '” ' + esc(n) + '</i>'); }
+  }
+  function pinkAfter(d) {   // the buttons on the results
+    var K = RACE && RACE.pink; if (!K) return; sfx('ok'); $('ui').classList.remove('dim'); var back = K.back;
+    if (d === 'drive') { SAVE.car = K.car; persist(); if (back) { startCity(CITY, Object.assign({}, CITY_OPT, { mode: 'roam', spawn: back })); return; } endRace(); UI.show('sTitle', true); UI.gsel = CARS.indexOf(CAR[SAVE.car]); UI.show('sGarage'); return; }
+    var id = K.rematch ? K.car : K.stake; endRace(); UI.show('sTitle', true); if (d === 're' && PINK.held[id]) { pinkRematch(id); UI.pk.back = back; UI.show('sPink'); } else { UI.show('sDrag'); pinkOpen(null); }
+  }
+  /* in the city: one red light, somewhere new each time */
+  function pinkStep(R, dt) {
+    if (R.mode !== 'roam' || R.story) return; var me = R.humans[0]; if (!me) return;
+    if (!R.pmarks) { R.pmarks = []; var L = hoodSpot(null, 700, 130, me).filter(function (s) { return (R.markers || []).concat(R.dmarks || [], R.bmarks || []).every(function (m) { return Math.hypot(m.node.x - s.x, m.node.z - s.z) > 45; }); }); if (L.length) { var s = L[Math.floor(Math.random() * L.length)], g = beaconMesh(0xff2418, 7, 45); g.position.set(s.x, 0, s.z); R.W.S.scene.add(g); R.pmarks.push({ node: s, mesh: g, inT: 0 }); } }
+    R.pmarks.forEach(function (m) {
+      var d = Math.hypot(m.node.x - me.x, m.node.z - me.z); m.mesh.userData.mat.uniforms.a.value = (0.3 + 0.12 * Math.sin(R.t * 5)) * clamp(d / 30, 0.15, 1) * (R.outrun ? 0.2 : 1); if (R.outrun || me.foot) return;
+      if (d < 65 && d > 12 && !m.told) { m.told = true; hudMsg(0, 'PINK SLIPS<small>your car for theirs · stop in the red light</small>', '', 2.6); } if (d > 95) m.told = false;
+      if (d < 10 && Math.abs(me.v) < 4 && !me.wreck && !me.busted) { m.inT += dt; if (m.inT > 0.8) { m.inT = -6; if (R.pol && R.pol.chasing) hudMsg(0, 'LOSE THE POLICE FIRST<small>then come back</small>', 'warn', 2.2); else if (!pinkOk()) hudMsg(0, 'NOBODY WANTS A ' + esc(CAR[SAVE.car].name.toUpperCase()) + '<small>come back in something worth taking</small>', 'warn', 3); else R.goPink = { x: me.x, z: me.z, th: me.th }; } } else if (m.inT > 0) m.inT = 0;
+    });
+  }
 
   /* ── one frame of racing ── */
   function updateRace(dt) {
@@ -7909,6 +7997,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     if (STATE !== 'race' || !RACE) return;
     STATE = 'pause'; KEY = {}; if (EG) EG.gain.setTargetAtTime(0, AC.currentTime, 0.05);
     $('touch').hidden = true; UI.show('sPause', true); $('ui').classList.add('dim');
+    [].forEach.call(document.querySelectorAll('#sPause [data-go=restart]'), function (e) { e.hidden = !!RACE.pink; }); $('pzQuit').textContent = RACE.pink && RACE.state === 'run' && !RACE.pink.rematch ? 'Quit and lose the car' : 'Quit to menu';
     var led = $('ledger'); led.hidden = !RACE.city; if (RACE.city) led.innerHTML = ledgerHtml(RACE);
   }
   function resume() {
@@ -7924,18 +8013,19 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     show: function (id, fresh) {
       if (fresh) this.stack = []; else if (this.cur && this.cur !== id) this.stack.push(this.cur);
       var ui = $('ui'); ui.hidden = false; ui.classList.remove('dim');
-      ['sTitle', 'sStory', 'sChap', 'sTracks', 'sCity', 'sDrag', 's2P', 'sFree', 'sGarage', 'sSettings', 'sPause', 'sResults'].forEach(function (s) { $(s).hidden = s !== id; });
+      ['sTitle', 'sStory', 'sChap', 'sTracks', 'sCity', 'sDrag', 's2P', 'sFree', 'sGarage', 'sPink', 'sSettings', 'sPause', 'sResults'].forEach(function (s) { $(s).hidden = s !== id; });
       this.cur = id; this.refresh();
       var inRace = !!RACE && (STATE === 'pause' || STATE === 'results');
-      $('bg').hidden = inRace || id === 'sGarage'; ui.classList.toggle('dim', inRace);
-      if (id === 'sGarage') STATE = 'garage'; else if (!inRace) STATE = 'menu';
-      if (!inRace && id !== 'sGarage') { setBg(TITLE_ART); musicStart('title'); }
-      $('cash').hidden = !(id === 'sTitle' || id === 'sStory' || id === 'sChap' || id === 'sTracks' || id === 'sCity' || id === 'sDrag' || id === 'sGarage' || id === 'sResults');
+      $('bg').hidden = inRace || id === 'sGarage' || id === 'sPink'; ui.classList.toggle('dim', inRace);
+      if (id === 'sGarage' || id === 'sPink') STATE = 'garage'; else if (!inRace) STATE = 'menu';
+      if (!inRace && id !== 'sGarage' && id !== 'sPink') { setBg(TITLE_ART); musicStart('title'); }
+      $('cash').hidden = !(id === 'sTitle' || id === 'sStory' || id === 'sChap' || id === 'sTracks' || id === 'sCity' || id === 'sDrag' || id === 'sGarage' || id === 'sPink' || id === 'sResults');
       var f = this.items()[0]; this.focus(id === 'sTracks' || id === 'sStory' || id === 'sChap' ? (this.items().filter(function (x) { return x.classList.contains('tk') && !x.dataset.locked; }).pop() || f) : f);
     },
     back: function () {
       if (this.cur === 'sPause') return resume();
       if (this.cur === 'sResults') return;
+      if (this.cur === 'sPink' && UI.pk && UI.pk.back) { startCity(CITY, Object.assign({}, CITY_OPT, { mode: 'roam', spawn: UI.pk.back })); return; }
       var prev = this.stack.pop();
       if (!prev) { if (this.cur !== 'sTitle') this.show('sTitle', true); return; }
       this.cur = null; this.show(prev);
@@ -7972,6 +8062,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       if (this.cur === 's2P') render2P();
       if (this.cur === 'sFree') renderFree();
       if (this.cur === 'sGarage') renderGarage();
+      if (this.cur === 'sPink') renderPink();
       if (this.cur === 'sSettings') renderSettings();
       if (this.cur === 'sTitle') { $('mExit').hidden = !EMBED; $('mFilm').hidden = !FILM_SRC; $('titleHint').textContent = (TOUCH ? 'Tap to choose.' : 'Arrow keys or a controller to choose, Enter or (A) to go.') + (SAVE.wins ? '  ·  ' + SAVE.wins + ' race win' + (SAVE.wins === 1 ? '' : 's') : ''); }
     }
@@ -8058,6 +8149,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       else startRace(UI.mode, t, {});
       return;
     }
+    if ((d = b.dataset.pk)) { pinkClick(d); return; }
+    if ((d = b.dataset.pr)) { pinkAfter(d); return; }
     if ((d = b.dataset.dg)) { sfx('ok'); if (d === 'lv') { DRAG.lv = (DRAG.lv + 1) % 3; dragSave(); renderDrag(); } else startDrag(STRIPS[+d], {}); return; }
     if ((d = b.dataset.city)) {
       if (d === 'roam') { sfx('ok'); startCity(CITY, Object.assign({}, CITY_OPT, { mode: 'roam' })); return; }
@@ -8121,6 +8214,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     return GAR;
   }
   function garageCar(id, paint) {
+    if (UI.cur === 'sGarage') pinkClear();
     var G = garageScene(), key = id + ':' + paint + (PHOTO[id] ? ':p' : ''); if (G.key === key) return;
     if (G.car) { G.scene.remove(G.car); G.car.traverse(function (o) { if (o.geometry && !o.geometry.keep) o.geometry.dispose(); }); }
     G.car = makeCar(CAR[id], paint, { env: G.env, bare: true }); G.car.position.x = 0; G.scene.add(G.car); G.key = key;
@@ -8128,7 +8222,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   function bar(label, base, now, lo, hi) { var b = clamp((base - lo) / (hi - lo), 0.05, 1) * 100, n = clamp((now - lo) / (hi - lo), 0.05, 1) * 100; return '<div class="stat"><span>' + label + '</span><div class="bar"><u style="width:' + n + '%"></u><i style="width:' + b + '%"></i></div></div>'; }
   function renderGarage(msg) {
     var c = CARS[UI.gsel], own = owned(c.id), u = myCar(c.id), s0 = stats(c, {}), s1 = stats(c, own ? u : {});
-    $('gCars').innerHTML = CARS.map(function (k, i) { return '<button class="gc' + (i === UI.gsel ? ' sel' : '') + (k.id === SAVE.car ? ' cur' : '') + '" type="button" data-gc="' + i + '">' + esc(k.name.split(' ')[0]) + '<small>' + (owned(k.id) ? (k.id === SAVE.car ? 'Driving' : 'Owned') : money(k.price)) + '</small></button>'; }).join('');
+    $('gCars').innerHTML = CARS.map(function (k, i) { return '<button class="gc' + (i === UI.gsel ? ' sel' : '') + (k.id === SAVE.car ? ' cur' : '') + '" type="button" data-gc="' + i + '">' + esc(k.name.split(' ')[0]) + '<small>' + (owned(k.id) ? (k.id === SAVE.car ? 'Driving' : 'Owned') : PINK.held[k.id] ? 'Lost' : money(k.price)) + '</small></button>'; }).join('');
     $('gName').textContent = c.name; $('gKind').textContent = c.kind + (c.desc ? ' · ' + c.desc : '');
     var spd = Math.round(s1.top * (SET.units === 'kmh' ? 3.6 : 2.237)) + (SET.units === 'kmh' ? ' KM/H' : ' MPH');
     $('gStats').innerHTML = bar('SPEED · ' + spd, s0.top, s1.top, 40, 92) + bar('ACCEL', s0.acc, s1.acc, 10, 22) + bar('GRIP', s0.grip, s1.grip, 0.9, 1.35) + bar('NITRO', s0.cap, s1.cap, 2, 7);
@@ -8141,6 +8235,8 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       });
       h += '<div class="upg" style="grid-template-columns:1fr"><div><b>PAINT</b><span>' + esc(PAINTS[u.paint].n) + ' · free</span></div><div class="paints">' + PAINTS.map(function (p, i) { return '<button class="pt' + (i === u.paint ? ' cur' : '') + '" type="button" data-pt="' + i + '" title="' + esc(p.n) + '" aria-label="' + esc(p.n) + '" style="background:#' + new THREE.Color(p.c).getHexString() + '"></button>'; }).join('') + '</div></div>';
       h += '<div class="row" style="justify-content:flex-start;margin-top:8px">' + (c.id === SAVE.car ? '<span class="note" style="margin:0">✓ This is your car</span>' : '<button class="mi" type="button" data-drive="1">Drive this car</button>') + '</div>';
+    } else if (PINK.held[c.id]) {
+      var hn = first(PINK.held[c.id]), hp = Math.round(c.price * 0.4); h += '<div class="upg" style="grid-template-columns:1fr"><div><b>' + esc(hn.toUpperCase()) + ' HAS IT</b><span>Lost on a pink slip. Win it back for free in any other car, or pay ' + esc(hn) + ' off. Your upgrades are still on it.</span></div></div><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="mi" type="button" data-pk="re:' + c.id + '">Race ' + esc(hn) + '</button><button class="mi ghost" type="button" data-pk="buy:' + c.id + '"' + (SAVE.cash < hp ? ' disabled' : '') + '>Buy it back ' + money(hp) + '</button></div>';
     } else {
       h += '<div class="upg" style="grid-template-columns:1fr auto"><div><b>FOR SALE</b><span>' + money(c.price) + ' · you have ' + money(SAVE.cash) + '</span></div><button class="buy" type="button" data-buy="1"' + (SAVE.cash < c.price ? ' disabled' : '') + '>Buy</button></div>';
     }
@@ -8207,7 +8303,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var W = innerWidth, H = innerHeight; renderer.setSize(W, H, false);
     var n = RACE ? RACE.humans.length : 1;
     CAMS.forEach(function (c) { c.aspect = n > 1 ? W / (H / 2) : W / H; c.updateProjectionMatrix(); });
-    if (GAR) { GAR.cam.aspect = W / H; if (W > 860) GAR.cam.setViewOffset(W, H, 210, 0, W, H); else GAR.cam.setViewOffset(W, H, 0, H * 0.28, W, H); GAR.cam.updateProjectionMatrix(); }
+    if (GAR) { GAR.cam.aspect = W / H; if (GAR.pk) GAR.cam.setViewOffset(W, H, 0, H * (W > H ? 0.2 : 0.16), W, H); else if (W > 860) GAR.cam.setViewOffset(W, H, 210, 0, W, H); else GAR.cam.setViewOffset(W, H, 0, H * 0.28, W, H); GAR.cam.updateProjectionMatrix(); }
   }
   window.addEventListener('resize', resize);
   var filmOn = null;
@@ -8237,7 +8333,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
       });
     } else if (garage) {
       var G = garageScene(); G.ang += 0.0035;
-      var r = 8.2; G.cam.position.set(Math.cos(G.ang) * r, 2.2, Math.sin(G.ang) * r); G.cam.lookAt(0, 0.55, 0);
+      var r = G.pk ? (W > H ? 9.4 : 19) : 8.2, ga = G.ang; if (G.pk) G.ang = 0.02 + 0.5 * Math.sin(ga * 0.9); G.cam.position.set(Math.cos(G.ang) * r, 2.2, Math.sin(G.ang) * r); G.cam.lookAt(0, 0.55, 0); G.ang = ga;
       var gg = gfxLevel(); if (gg > 1.5) { gfxCars(true, null); GU.gL.value = 4; GU.gHor.value.set(0x9a6a48); GU.gTop.value.set(0x1a2238); }
       renderer.render(G.scene, G.cam); if (gg > 1.5) { gfxCars(false, null); GU.gL.value = 0; }
     }
@@ -9205,7 +9301,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
   // sound), and any key skips it. ?nofilm (the Arcade's automated checks) leaves it out.
   if (FILM_SRC && !/[?&]nofilm\b/.test(location.search)) filmShow(true);
   // photo-skinned cars build in the background; until one is ready that car is drawn the classic way
-  Object.keys(CAR_PHOTOS).forEach(function (id) { buildPhotoCar(id).then(function () { if (UI.cur === 'sGarage') renderGarage(); }); });
+  Object.keys(CAR_PHOTOS).forEach(function (id) { buildPhotoCar(id).then(function () { if (UI.cur === 'sGarage') renderGarage(); if (UI.cur === 'sPink') renderPink(); }); });
   resize();
   setTimeout(function () { $('loading').hidden = true; }, 350);
   requestAnimationFrame(frame);
@@ -9629,7 +9725,7 @@ body.film #grain,body.film #vig{display:none}   /* the film pass does grain and 
     var talk = stars ? (prev ? null : M.win) : M.lose;
     if (talk) setTimeout(function () { if (STATE === 'results') talkShow(talk, null, null); }, 700);
   }
-  window.__nd = { rep: REP, boss: function (d) { bossMeet(RACE, RACE.bmarks.filter(function (m) { return m.d === d; })[0]); }, talkEnd: function () { talkEnd(); }, outrun: function (i) { outrunStart(RACE, RACE.outs[i], null); }, drag: function (k, o) { startDrag(STRIPS[k], o || {}); }, dragLv: function (n) { DRAG.lv = n; }, get race() { return RACE; }, get state() { return STATE; }, start: function (type, i, opt) { startRace(type, TRACKS[i], opt || {}); }, photo: function () { var o = {}; Object.keys(PHOTO).forEach(function (k) { o[k] = (PHOTO[k].wheels || []).map(function (w) { return [w.x.toFixed(3), w.y.toFixed(3), w.r.toFixed(3)]; }); }); return o; }, film: function (src) { if (src) FILM_SRC = src; return filmShow(false); }, auto: function (on) { AUTO = !!on; if (RACE) RACE.humans.forEach(function (h) { if (on && !h.ai) h.ai = { skill: 1, lane: 0, laneNow: 0, laneT: 2, nitroOn: false }; }); }, speed: function (s) { TS = s; }, _step: function (sec, fn) { for (var i = 0; i < Math.round(sec * 60); i++) { if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); if (fn) fn(i); } }, sim: function (sec) { for (var i = 0; i < Math.round(sec * 60); i++) if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); render(); }, save: function () { return SAVE; }, _STORY: STORY, storyGo: function (ci, mi) { storyStart(ci, mi); }, _storyResults: function () { storyResults(); }, _talk: function () { return TALK; }, card: function () { return photoCanvas().c.toDataURL('image/jpeg', 0.85); }, tracks: TRACKS, build: BUILD, _garage: function (id, p) { STATE = "garage"; garageCar(id, p); }, _ang: function (a) { garageScene().ang = a; render(); }, level: function (n, l) { GFX.force = n; GFX.dbg = l === 'ao' ? 1 : 0; return GFX; }, city: function (opt) { startCity(CITY, opt || {}); }, _HW: HW, _STUNT: STUNT, _TRAPS: TRAPS, _BOARDS: function () { return BOARDS; }, _PROPS: function () { return PROPS; }, _CS: function () { return CS(); }, _surf: function (c) { return surfaceAt(c); }, _push: function (x, z, r, y) { CP_Y = y || 0; var p = cityPush(x, z, r), o = { x: p.x, z: p.z, n: p.n }; CP_Y = 0; return o; }, _sp: function (x, z, r, y) { return stuntPush(x, z, r, y); }, _hgp: function (x, z, r) { return hwGroundPush(x, z, r); }, _open: function () { return OPEN; }, _CITY_RACES: CITY_RACES, _CG: CG, _drive: drive, _newCar: newCar, _CAR: CAR, _ODD: function () { return ODD; }, _WALK: function () { return WALKERS; }, _STATIC: STATIC, _act: function () { ACT.edge = true; }, _fc: function () { return RACE.footCops || []; }, _PEOPLE: PEOPLE, _HERO: HERO, _COPSPR: COPSPR, _CASTS: function () { return CASTS; }, _CASTSPR: CASTSPR, _sheet: sheetLoad, _renderer: function () { return renderer; }, _ledger: function () { return ledgerHtml(RACE); }, _wx: function (k) { if (k) wxStart(RACE, k); return RACE && RACE.wx; }, _job: function () { return { offer: RACE.jobOffer, job: RACE.job }; }, _jobOffer: function (k) { jobOffer(RACE, k); }, _SPECIAL: SPECIAL, _radio: radioSet, _odd: { take: oddTake, near: oddNear }, info: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; } };
+  window.__nd = { pinkOpen: function () { pinkOpen(null); }, menu: function (s) { endRace(); UI.show('sTitle', true); if (s) UI.show(s); }, garage: function () { endRace(); UI.show('sTitle', true); UI.show('sGarage'); }, ui: function () { return UI.cur; }, pause: function () { pause(); }, draw: function () { render(); }, pink: function () { return PINK; }, pk: function () { return UI.pk; }, rep: REP, boss: function (d) { bossMeet(RACE, RACE.bmarks.filter(function (m) { return m.d === d; })[0]); }, talkEnd: function () { talkEnd(); }, outrun: function (i) { outrunStart(RACE, RACE.outs[i], null); }, drag: function (k, o) { startDrag(STRIPS[k], o || {}); }, dragLv: function (n) { DRAG.lv = n; }, get race() { return RACE; }, get state() { return STATE; }, start: function (type, i, opt) { startRace(type, TRACKS[i], opt || {}); }, photo: function () { var o = {}; Object.keys(PHOTO).forEach(function (k) { o[k] = (PHOTO[k].wheels || []).map(function (w) { return [w.x.toFixed(3), w.y.toFixed(3), w.r.toFixed(3)]; }); }); return o; }, film: function (src) { if (src) FILM_SRC = src; return filmShow(false); }, auto: function (on) { AUTO = !!on; if (RACE) RACE.humans.forEach(function (h) { if (on && !h.ai) h.ai = { skill: 1, lane: 0, laneNow: 0, laneT: 2, nitroOn: false }; }); }, speed: function (s) { TS = s; }, _step: function (sec, fn) { for (var i = 0; i < Math.round(sec * 60); i++) { if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); if (fn) fn(i); } }, sim: function (sec) { for (var i = 0; i < Math.round(sec * 60); i++) if (RACE && (STATE === 'race' || STATE === 'results')) updateRace(1 / 60); render(); }, save: function () { return SAVE; }, _STORY: STORY, storyGo: function (ci, mi) { storyStart(ci, mi); }, _storyResults: function () { storyResults(); }, _talk: function () { return TALK; }, card: function () { return photoCanvas().c.toDataURL('image/jpeg', 0.85); }, tracks: TRACKS, build: BUILD, _garage: function (id, p) { STATE = "garage"; garageCar(id, p); }, _ang: function (a) { garageScene().ang = a; render(); }, level: function (n, l) { GFX.force = n; GFX.dbg = l === 'ao' ? 1 : 0; return GFX; }, city: function (opt) { startCity(CITY, opt || {}); }, _HW: HW, _STUNT: STUNT, _TRAPS: TRAPS, _BOARDS: function () { return BOARDS; }, _PROPS: function () { return PROPS; }, _CS: function () { return CS(); }, _surf: function (c) { return surfaceAt(c); }, _push: function (x, z, r, y) { CP_Y = y || 0; var p = cityPush(x, z, r), o = { x: p.x, z: p.z, n: p.n }; CP_Y = 0; return o; }, _sp: function (x, z, r, y) { return stuntPush(x, z, r, y); }, _hgp: function (x, z, r) { return hwGroundPush(x, z, r); }, _open: function () { return OPEN; }, _CITY_RACES: CITY_RACES, _CG: CG, _drive: drive, _newCar: newCar, _CAR: CAR, _ODD: function () { return ODD; }, _WALK: function () { return WALKERS; }, _STATIC: STATIC, _act: function () { ACT.edge = true; }, _fc: function () { return RACE.footCops || []; }, _PEOPLE: PEOPLE, _HERO: HERO, _COPSPR: COPSPR, _CASTS: function () { return CASTS; }, _CASTSPR: CASTSPR, _sheet: sheetLoad, _renderer: function () { return renderer; }, _ledger: function () { return ledgerHtml(RACE); }, _wx: function (k) { if (k) wxStart(RACE, k); return RACE && RACE.wx; }, _job: function () { return { offer: RACE.jobOffer, job: RACE.job }; }, _jobOffer: function (k) { jobOffer(RACE, k); }, _SPECIAL: SPECIAL, _radio: radioSet, _odd: { take: oddTake, near: oddNear }, info: function () { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; } };
 })();
 </script>
 </body>
